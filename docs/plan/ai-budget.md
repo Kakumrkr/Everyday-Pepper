@@ -103,6 +103,7 @@ The user set the cap at the P2 brief (2026-11-26, D-5). It comes from Phase 12's
 - **Runs** are labelled `P18` (`EVAL_PHASE=18`, set by hand as in S56b). S81a adds `18: 1.5` to `PHASE_CAPS_USD` (`packages/ai/src/evals/ledger.ts`) with its ledger test. Until then the runner refuses any Phase 18 run ("Phase 18 has no OpenAI budget").
 - **Expected spend: $0.60–$1.00.** S56b measured about $0.001 a case: a 272-case recording cost $0.32 and 186 cases × 2 pass^3 trials cost $0.35.
   - S81b, about $0.25: probe `client_replies` (~80 cases), one fix round, pass^3 on its hostile and "no" cases.
+    **Spent $0.0245** (S81b, 2026-11-28: 12 runs, the probe, one fix round's pass^1 of 85 cases, pass^3 on the safety set and three cancels; [ADR-0073](../adr/0073-client-texts-read.md) §S81b). Phase 18 left: $1.4755.
   - S82b, about $0.20: probe `client_answers`, pass^3 on "must not invent".
   - S87, about $0.40: re-record what went stale, pass^3 on the gated sets.
 - **Why the chat suite should stay fresh.** S81 and S82 are separate calls with their own instructions, like `write_draft` and the import suggester. The chat tools and the agent's instructions don't change, so the 272 recorded chat cases keep replaying for free. A session that has to change them says so at its brief, with a new estimate.
