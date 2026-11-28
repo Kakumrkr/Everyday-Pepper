@@ -7,7 +7,9 @@
 This file is kept short. The full history is in [session-log.md](session-log.md) (what every session did, its checks and leftovers) and [decisions.md](decisions.md) (every decision made in chat). Open them when a task needs that history; they are not needed to start a session.
 
 ## In progress
-Nothing in progress: S81a.2 is closed (branch `claude/client-texts-acted-on-76stac` pushed, S81a merged in, no PR). Next: S81b merges this branch and records once.
+**S81b** (branch `claude/client-texts-merge-pr-obrgum`, brief approved: "start with your recommendation"; the OpenAI key saved as a network secret for `api.openai.com`, the code given a placeholder).
+- Done: merged `claude/client-texts-acted-on-76stac`; top-up (no-break space before am/pm in `formatInstant` and the consent time, AC-X-249), ui 314 + web 659 unit green.
+- Next: probe `client_replies` + `client_replies_safety` (`EVAL_PHASE=18`), pass^3 on the safety set and the "no" cases, ledger into ai-budget, results into ADR-0073, then `/session-close`.
 
 ## Last sessions
 - **S81a.2 Phase 18 · Client texts acted on (2026-11-28)** (branch `claude/client-texts-acted-on-76stac`, no PR; [ADR-0073](../adr/0073-client-texts-read.md) §S81a.2). Full entry in [session-log.md](session-log.md).
