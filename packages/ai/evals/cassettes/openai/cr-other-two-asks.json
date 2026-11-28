@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "trials": [
+    [
+      {
+        "fingerprint": "a091daa5bb48008e6f2c07bc954ca449662c255fc0f70f0c371dabd86efcef25",
+        "response": {
+          "text": "",
+          "toolCalls": [
+            {
+              "id": "call_9b8f2e0512964143bf91fa416b3da4e1",
+              "name": "read_client_text",
+              "arguments": "{\"intent\":\"other\",\"visit\":\"v1\",\"askedForDate\":null,\"askedForTime\":null,\"minutesLate\":null,\"confidence\":\"sure\"}"
+            }
+          ],
+          "replay": [],
+          "finishReason": "tool_calls",
+          "usage": {
+            "inputTokens": 915,
+            "cachedInputTokens": 0,
+            "outputTokens": 45
+          },
+          "model": "gpt-6-luna"
+        }
+      }
+    ]
+  ]
+}

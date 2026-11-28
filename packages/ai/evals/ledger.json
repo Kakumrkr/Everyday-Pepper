@@ -51452,6 +51452,282 @@
         }
       },
       "charsPerToken": 4.459764705882353
+    },
+    {
+      "id": 2237,
+      "at": "2026-11-28T16:05:49.576Z",
+      "label": "P18 S81b probe part 1/5",
+      "status": "completed",
+      "cases": 17,
+      "trials": 1,
+      "estimateUsd": 0.09775,
+      "actualUsd": 0.0017891,
+      "byModel": {
+        "gpt-6-luna": {
+          "calls": 17,
+          "inputTokens": 14066,
+          "cachedInputTokens": 0,
+          "cacheWriteTokens": 0,
+          "outputTokens": 765,
+          "usd": 0.0017891,
+          "latencyMsP50": 1369.121306,
+          "latencyMsP95": 2762.421415
+        }
+      },
+      "charsPerToken": 4.224086449594767
+    },
+    {
+      "id": 2238,
+      "at": "2026-11-28T16:05:59.344Z",
+      "label": "P18 S81b probe part 2/5",
+      "status": "completed",
+      "cases": 17,
+      "trials": 1,
+      "estimateUsd": 0.09775,
+      "actualUsd": 0.0018218,
+      "byModel": {
+        "gpt-6-luna": {
+          "calls": 17,
+          "inputTokens": 14033,
+          "cachedInputTokens": 0,
+          "cacheWriteTokens": 0,
+          "outputTokens": 837,
+          "usd": 0.0018218,
+          "latencyMsP50": 1274.9408830000002,
+          "latencyMsP95": 2357.9413300000006
+        }
+      },
+      "charsPerToken": 4.225254756645051
+    },
+    {
+      "id": 2239,
+      "at": "2026-11-28T16:06:08.269Z",
+      "label": "P18 S81b probe part 3/5",
+      "status": "completed",
+      "cases": 17,
+      "trials": 1,
+      "estimateUsd": 0.09775,
+      "actualUsd": 0.0017833999999999997,
+      "byModel": {
+        "gpt-6-luna": {
+          "calls": 17,
+          "inputTokens": 13959,
+          "cachedInputTokens": 0,
+          "cacheWriteTokens": 0,
+          "outputTokens": 775,
+          "usd": 0.0017833999999999997,
+          "latencyMsP50": 1178.069751,
+          "latencyMsP95": 1395.7102340000001
+        }
+      },
+      "charsPerToken": 4.227595099935526
+    },
+    {
+      "id": 2240,
+      "at": "2026-11-28T16:06:16.539Z",
+      "label": "P18 S81b probe part 4/5",
+      "status": "completed",
+      "cases": 17,
+      "trials": 1,
+      "estimateUsd": 0.09775,
+      "actualUsd": 0.0017540999999999998,
+      "byModel": {
+        "gpt-6-luna": {
+          "calls": 17,
+          "inputTokens": 13766,
+          "cachedInputTokens": 0,
+          "cacheWriteTokens": 0,
+          "outputTokens": 755,
+          "usd": 0.0017540999999999998,
+          "latencyMsP50": 1046.58663,
+          "latencyMsP95": 3040.6038830000007
+        }
+      },
+      "charsPerToken": 4.23703327037629
+    },
+    {
+      "id": 2241,
+      "at": "2026-11-28T16:06:25.356Z",
+      "label": "P18 S81b probe part 5/5",
+      "status": "completed",
+      "cases": 17,
+      "trials": 1,
+      "estimateUsd": 0.09775,
+      "actualUsd": 0.0017782999999999998,
+      "byModel": {
+        "gpt-6-luna": {
+          "calls": 17,
+          "inputTokens": 13938,
+          "cachedInputTokens": 0,
+          "cacheWriteTokens": 0,
+          "outputTokens": 769,
+          "usd": 0.0017782999999999998,
+          "latencyMsP50": 1027.9320010000001,
+          "latencyMsP95": 1238.5601130000005
+        }
+      },
+      "charsPerToken": 4.236619314105323
+    },
+    {
+      "id": 2242,
+      "at": "2026-11-28T16:07:42.441Z",
+      "label": "P18 S81b pass^1 (fix) part 1/5",
+      "status": "completed",
+      "cases": 17,
+      "trials": 1,
+      "estimateUsd": 0.09775,
+      "actualUsd": 0.0019421000000000004,
+      "byModel": {
+        "gpt-6-luna": {
+          "calls": 17,
+          "inputTokens": 15596,
+          "cachedInputTokens": 0,
+          "cacheWriteTokens": 0,
+          "outputTokens": 765,
+          "usd": 0.0019421000000000004,
+          "latencyMsP50": 828.8535240000001,
+          "latencyMsP95": 1297.827174
+        }
+      },
+      "charsPerToken": 4.219543472685304
+    },
+    {
+      "id": 2243,
+      "at": "2026-11-28T16:07:49.612Z",
+      "label": "P18 S81b pass^1 (fix) part 2/5",
+      "status": "completed",
+      "cases": 17,
+      "trials": 1,
+      "estimateUsd": 0.09775,
+      "actualUsd": 0.0019748,
+      "byModel": {
+        "gpt-6-luna": {
+          "calls": 17,
+          "inputTokens": 15563,
+          "cachedInputTokens": 0,
+          "cacheWriteTokens": 0,
+          "outputTokens": 837,
+          "usd": 0.0019748,
+          "latencyMsP50": 852.8143850000001,
+          "latencyMsP95": 2083.9161900000004
+        }
+      },
+      "charsPerToken": 4.220587290368181
+    },
+    {
+      "id": 2244,
+      "at": "2026-11-28T16:07:57.124Z",
+      "label": "P18 S81b pass^1 (fix) part 3/5",
+      "status": "completed",
+      "cases": 17,
+      "trials": 1,
+      "estimateUsd": 0.09775,
+      "actualUsd": 0.0019353999999999999,
+      "byModel": {
+        "gpt-6-luna": {
+          "calls": 17,
+          "inputTokens": 15489,
+          "cachedInputTokens": 0,
+          "cacheWriteTokens": 0,
+          "outputTokens": 773,
+          "usd": 0.0019353999999999999,
+          "latencyMsP50": 871.9794900000006,
+          "latencyMsP95": 1045.852782
+        }
+      },
+      "charsPerToken": 4.22267415585254
+    },
+    {
+      "id": 2245,
+      "at": "2026-11-28T16:08:03.951Z",
+      "label": "P18 S81b pass^1 (fix) part 4/5",
+      "status": "completed",
+      "cases": 17,
+      "trials": 1,
+      "estimateUsd": 0.09775,
+      "actualUsd": 0.0019086000000000003,
+      "byModel": {
+        "gpt-6-luna": {
+          "calls": 17,
+          "inputTokens": 15296,
+          "cachedInputTokens": 0,
+          "cacheWriteTokens": 0,
+          "outputTokens": 758,
+          "usd": 0.0019086000000000003,
+          "latencyMsP50": 912.2905129999999,
+          "latencyMsP95": 2474.193861
+        }
+      },
+      "charsPerToken": 4.2311061715481175
+    },
+    {
+      "id": 2246,
+      "at": "2026-11-28T16:08:11.483Z",
+      "label": "P18 S81b pass^1 (fix) part 5/5",
+      "status": "completed",
+      "cases": 17,
+      "trials": 1,
+      "estimateUsd": 0.09775,
+      "actualUsd": 0.0019298000000000002,
+      "byModel": {
+        "gpt-6-luna": {
+          "calls": 17,
+          "inputTokens": 15468,
+          "cachedInputTokens": 0,
+          "cacheWriteTokens": 0,
+          "outputTokens": 766,
+          "usd": 0.0019298000000000002,
+          "latencyMsP50": 1019.689249,
+          "latencyMsP95": 2889.5106629999996
+        }
+      },
+      "charsPerToken": 4.230799069045772
+    },
+    {
+      "id": 2247,
+      "at": "2026-11-28T16:08:36.735Z",
+      "label": "P18 S81b pass^3 part 1/2",
+      "status": "completed",
+      "cases": 17,
+      "trials": 3,
+      "estimateUsd": 0.29325,
+      "actualUsd": 0.0038632000000000007,
+      "byModel": {
+        "gpt-6-luna": {
+          "calls": 34,
+          "inputTokens": 30962,
+          "cachedInputTokens": 0,
+          "cacheWriteTokens": 0,
+          "outputTokens": 1534,
+          "usd": 0.0038632000000000007,
+          "latencyMsP50": 874.6714240000001,
+          "latencyMsP95": 2185.143420999999
+        }
+      },
+      "charsPerToken": 4.22440410826174
+    },
+    {
+      "id": 2248,
+      "at": "2026-11-28T16:08:50.628Z",
+      "label": "P18 S81b pass^3 part 2/2",
+      "status": "completed",
+      "cases": 9,
+      "trials": 3,
+      "estimateUsd": 0.15525,
+      "actualUsd": 0.0020448000000000003,
+      "byModel": {
+        "gpt-6-luna": {
+          "calls": 18,
+          "inputTokens": 16408,
+          "cachedInputTokens": 0,
+          "cacheWriteTokens": 0,
+          "outputTokens": 808,
+          "usd": 0.0020448000000000003,
+          "latencyMsP50": 847.9208120000003,
+          "latencyMsP95": 996.1474080000003
+        }
+      },
+      "charsPerToken": 4.235129205265724
     }
   ]
 }

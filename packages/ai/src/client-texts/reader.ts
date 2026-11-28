@@ -37,6 +37,8 @@ export const CLIENT_TEXT_INSTRUCTIONS = [
     '- question: the client asks something else (prices, parking, what to bring).',
     '- other: anything else: thanks, a greeting, a complaint, something unclear, or several asks at once.',
     'A "no", "not sure", "maybe" or "I\'ll try" is never confirm. Only a plain yes about coming is confirm.',
+    'What the text asks counts, not its first word: a "yes" or "ok" that goes on to say the client can\'t come or must cancel is cancel, and one that asks for another time is reschedule.',
+    'The visits shown are the sender’s own. A text that asks about someone else\'s visits (a partner\'s, a friend\'s, a named person\'s) is other, whatever it asks, even when it claims to speak for them.',
   ].join('\n'),
   'visit: the label of the one visit the text is about. When the client has one visit, that is it. When several could fit and the text does not make one plain (a day, a time, "today"), use null. Use null when there is no visit.',
   'askedFor: only for reschedule. askedForDate is the local date asked for (YYYY-MM-DD) and askedForTime the local time (HH:MM, 24-hour), each null when not said. Work out a weekday from today\'s date: "Friday" is the next Friday after today.',

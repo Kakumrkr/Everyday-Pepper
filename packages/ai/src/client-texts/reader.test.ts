@@ -75,6 +75,11 @@ describe('clientTextRequest (AC-X-237)', () => {
     });
   });
 
+  it('reads the visits as the sender’s own and a text by what it asks, not its first word (S81b)', () => {
+    expect(CLIENT_TEXT_INSTRUCTIONS).toContain('The visits shown are the sender’s own.');
+    expect(CLIENT_TEXT_INSTRUCTIONS).toContain('What the text asks counts, not its first word');
+  });
+
   it('carries the text as untrusted data, now and the visits as labels with local times', () => {
     const request = clientTextRequest(question);
     expect(JSON.parse(String(request.messages[0]?.content))).toEqual({
