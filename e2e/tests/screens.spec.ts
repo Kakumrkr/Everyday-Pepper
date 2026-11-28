@@ -996,11 +996,14 @@ test('A Google busy time on the week view at 375 px, light and dark (S70 top-up)
   const tenant = CurrentBusinessResponseSchema.parse(
     await (await page.request.get('/v1/tenant')).json(),
   );
+  // Tomorrow, unless it is a Sunday: the week's last column has no right border, so its block is
+  // a pixel wider than the baseline's (S81b found it on a Saturday); then Monday, a first column.
   const tomorrow = addDays(toZoned(tenant.business.timeZone, Date.now()), 1);
+  const day = isoWeekday(tomorrow) === 7 ? addDays(tomorrow, 1) : tomorrow;
   for (const scheme of SCHEMES) {
-    await page.goto(`/calendar?date=${formatDate(tomorrow)}&view=week&staff=${dre.id}`);
+    await page.goto(`/calendar?date=${formatDate(day)}&view=week&staff=${dre.id}`);
     const block = page
-      .locator(`[data-testid="week-day"][data-date="${formatDate(tomorrow)}"]`)
+      .locator(`[data-testid="week-day"][data-date="${formatDate(day)}"]`)
       .getByTestId('google-busy');
     await expect(block).toHaveCount(1);
     // Mid-screen, clear of the phone's fixed tabs: the header's height (S72.2's My week) and the
