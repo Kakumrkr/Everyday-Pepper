@@ -1,11 +1,12 @@
 import type { ClientTexts } from '@pepper/contracts';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   consentDayLabel,
   consentHowLabel,
   consentMomentLabel,
   lastTextLine,
   textsSummary,
+  profileTimeLabel,
 } from './client-texts';
 
 // The profile's "Text messages" words (S61.2, AC-X-66).
@@ -132,7 +133,25 @@ describe('textsSummary', () => {
 
 describe('the record’s labels', () => {
   it('shows the moment to the minute and the day with its year, in the business’s zone', () => {
-    expect(consentMomentLabel(ZONE, CONSENT.givenAt)).toBe('Thu, Nov 12, 2026, 11:30 PM');
+    expect(consentMomentLabel(ZONE, CONSENT.givenAt)).toBe('Thu, Nov 12, 2026, 11:30\u00a0pm');
+    // Whatever space this runtime's Intl puts before "PM" (a plain one in some), "pm" keeps to its time (S81b).
+    const plain = vi.spyOn(Intl.DateTimeFormat.prototype, 'formatToParts').mockReturnValue([
+      { type: 'weekday', value: 'Thu' },
+      { type: 'literal', value: ', ' },
+      { type: 'month', value: 'Nov' },
+      { type: 'literal', value: ' ' },
+      { type: 'day', value: '12' },
+      { type: 'literal', value: ', ' },
+      { type: 'year', value: '2026' },
+      { type: 'literal', value: ', ' },
+      { type: 'hour', value: '11' },
+      { type: 'literal', value: ':' },
+      { type: 'minute', value: '30' },
+      { type: 'literal', value: ' ' },
+      { type: 'dayPeriod', value: 'PM' },
+    ]);
+    expect(consentMomentLabel(ZONE, CONSENT.givenAt)).toBe('Thu, Nov 12, 2026, 11:30\u00a0pm');
+    plain.mockRestore();
     expect(consentDayLabel('America/Los_Angeles', CONSENT.givenAt)).toBe('Nov 12, 2026');
   });
 
@@ -163,7 +182,7 @@ describe('lastTextLine (AC-X-78)', () => {
 
   it('says what went, when, in the business’s time zone, and that it arrived', () => {
     expect(lastTextLine(last({}), ZONE)).toBe(
-      'Last text: the reminder the day before, sent Tue, Nov 10, 3:10 PM. Delivered.',
+      'Last text: the reminder the day before, sent Tue, Nov 10, 3:10\u00a0pm. Delivered.',
     );
   });
 
@@ -175,13 +194,13 @@ describe('lastTextLine (AC-X-78)', () => {
 
   it('says when a held text will go', () => {
     expect(lastTextLine(last({ state: 'waiting' }), ZONE)).toBe(
-      'Next text: the reminder the day before, waiting to go Tue, Nov 10, 3:10 PM.',
+      'Next text: the reminder the day before, waiting to go Tue, Nov 10, 3:10\u00a0pm.',
     );
   });
 
   it('says sent with no report yet, and not delivered', () => {
     expect(lastTextLine(last({ state: 'sent' }), ZONE)).toBe(
-      'Last text: the reminder the day before, sent Tue, Nov 10, 3:10 PM. No delivery report yet.',
+      'Last text: the reminder the day before, sent Tue, Nov 10, 3:10\u00a0pm. No delivery report yet.',
     );
     expect(lastTextLine(last({ state: 'not_delivered' }), ZONE)).toContain(
       'Not delivered: their carrier turned it away.',
@@ -195,6 +214,18 @@ describe('lastTextLine (AC-X-78)', () => {
     expect(notSent('no_consent')).toContain('Not sent: they hadn’t said yes to texts.');
     expect(notSent('not_textable')).toContain('Not sent: their number can’t get texts.');
     expect(notSent('failed')).toContain('Not sent: the text service failed.');
-    expect(notSent(null)).toMatch(/PM\. Not sent\.$/);
+    expect(notSent(null)).toMatch(/pm\. Not sent\.$/);
+  });
+});
+
+describe('profileTimeLabel (S81a top-up, AC-X-241; S81a.2, AC-X-248)', () => {
+  it('writes a thread time the way Home’s cards do, lower-case am and pm', () => {
+    expect(profileTimeLabel(ZONE, '2026-11-28T14:11:00.000Z')).toBe('Sat, Nov 28, 9:11\u00a0am');
+    expect(profileTimeLabel(ZONE, '2026-11-28T23:05:00.000Z')).toBe('Sat, Nov 28, 6:05\u00a0pm');
+    // Midnight and noon in the business's zone, not the server's.
+    expect(profileTimeLabel(ZONE, '2026-11-29T05:00:00.000Z')).toBe('Sun, Nov 29, 12:00\u00a0am');
+    expect(profileTimeLabel('America/Los_Angeles', '2026-11-28T20:00:00.000Z')).toBe(
+      'Sat, Nov 28, 12:00\u00a0pm',
+    );
   });
 });

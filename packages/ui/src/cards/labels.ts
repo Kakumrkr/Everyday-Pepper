@@ -192,7 +192,10 @@ export function formatWhen(date: string, time: string): string {
   return `${formatDate(date)} · ${formatTime(time)}`;
 }
 
-/** A UTC instant in the business's zone: "Tue, Oct 27, 2:00 pm". */
+/**
+ * A UTC instant in the business's zone: "Tue, Oct 27, 2:00 pm". A no-break space
+ * keeps "am"/"pm" on the line of its time, so "9:53 am" never wraps apart.
+ */
 export function formatInstant(iso: string, timeZone: string): string {
   const parts = Object.fromEntries(
     new Intl.DateTimeFormat('en-US', {
@@ -208,7 +211,7 @@ export function formatInstant(iso: string, timeZone: string): string {
       .map((part) => [part.type, part.value]),
   );
   const dayPeriod = (parts['dayPeriod'] ?? '').toLowerCase();
-  return `${String(parts['weekday'])}, ${String(parts['month'])} ${String(parts['day'])}, ${String(parts['hour'])}:${String(parts['minute'])} ${dayPeriod}`;
+  return `${String(parts['weekday'])}, ${String(parts['month'])} ${String(parts['day'])}, ${String(parts['hour'])}:${String(parts['minute'])}\u00a0${dayPeriod}`;
 }
 
 /** One line of a change: what it was and what it becomes (`null`: not shown on that side). */

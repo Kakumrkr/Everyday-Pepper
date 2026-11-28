@@ -13,6 +13,7 @@ import { ImportsModule } from './imports/imports.module.js';
 import { calendarProviderFor } from '@pepper/google-calendar';
 import { JobsModule } from './jobs/jobs.module.js';
 import { OutboxModule } from './outbox/outbox.module.js';
+import { clientTextRunnerFor } from './outbox/client-texts.js';
 import { episodeWriterFor } from './outbox/episodes.js';
 import { WebPusher } from './push/web-pusher.js';
 import { WaitlistModule } from './waitlist/waitlist.module.js';
@@ -34,6 +35,14 @@ export class AppModule {
           pollMs: config.outboxPollMs,
           pusher: config.push === null ? null : new WebPusher(config.push),
           episodes: config.episodes === null ? null : episodeWriterFor(config.episodes),
+          // The routine model reads client texts (S81a.2); the api queues them only with OpenAI.
+          clientTexts:
+            config.clientTexts === null
+              ? null
+              : clientTextRunnerFor({
+                  ...config.clientTexts,
+                  outboxKey: outboxKeyFrom(config.outboxSecret),
+                }),
           sms: smsSenderFor(config.sms, (line) => {
             smsLogger.log(line);
           }),

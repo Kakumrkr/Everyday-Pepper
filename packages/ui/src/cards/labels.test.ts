@@ -35,7 +35,13 @@ describe('dates and times in the business’s words', () => {
     expect(formatTime('17:15')).toBe('5:15 pm');
     expect(formatWhen('2026-10-27', '14:30')).toBe('Tue, Oct 27 · 2:30 pm');
     // 18:00 UTC is 2 pm in New York in October (EDT).
-    expect(formatInstant('2026-10-27T18:00:00.000Z', TZ)).toBe('Tue, Oct 27, 2:00 pm');
+    expect(formatInstant('2026-10-27T18:00:00.000Z', TZ)).toBe('Tue, Oct 27, 2:00\u00a0pm');
+  });
+
+  it('never lets "am" or "pm" wrap away from its time', () => {
+    const morning = formatInstant('2026-11-28T14:53:00.000Z', TZ);
+    expect(morning).toMatch(/9:53\u00a0am$/);
+    expect(morning).not.toMatch(/\d am/);
   });
 });
 
@@ -299,7 +305,7 @@ describe('emailLine', () => {
         TZ,
         now,
       ),
-    ).toBe('The confirmation to Maria L. goes at 10:02 am, unless you undo.');
+    ).toBe('The confirmation to Maria L. goes at 10:02\u00a0am, unless you undo.');
     expect(
       emailLine({ template: 'rescheduled', status: 'sent', sendsAt: null }, 'Maria L.', TZ, now),
     ).toBe('Maria L. was already emailed the new time.');
@@ -321,7 +327,7 @@ describe('undoLine', () => {
   it('shows the window while it is open, nothing after', () => {
     const until = '2026-10-28T14:00:00.000Z';
     expect(undoLine(until, TZ, at('2026-10-27T14:00:00.000Z'))).toBe(
-      'You can undo this until Wed, Oct 28, 10:00 am.',
+      'You can undo this until Wed, Oct 28, 10:00\u00a0am.',
     );
     expect(undoLine(until, TZ, at('2026-10-29T00:00:00.000Z'))).toBeNull();
     expect(undoLine(null, TZ, 0)).toBeNull();

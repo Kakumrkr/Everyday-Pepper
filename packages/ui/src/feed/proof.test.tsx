@@ -108,12 +108,12 @@ describe('WeekProof', () => {
 describe('eveningLines', () => {
   it("counts tomorrow from the first time, in the business's zone, and names who is at risk", () => {
     expect(eveningLines(wrap(), NY)).toEqual({
-      title: 'Tomorrow: 7 visits, the first at 9:00 am',
+      title: 'Tomorrow: 7 visits, the first at 9:00\u00a0am',
       atRisk: [
         {
           key: '0199f0a4-7c1e-7d2a-9b3c-4d5e6f700031',
           title: 'Sam Diaz',
-          meta: '11:00 am · missed 2 of 5 visits',
+          meta: '11:00\u00a0am · missed 2 of 5 visits',
         },
       ],
       more: null,
@@ -137,16 +137,16 @@ describe('eveningLines', () => {
         NY,
       ).atRisk[0]?.meta;
     expect(meta({ signal: 'missed_before', points: 2, misses: 1, visits: 1 })).toBe(
-      '11:00 am · missed 1 of 1 visit',
+      '11:00\u00a0am · missed 1 of 1 visit',
     );
-    expect(meta({ signal: 'first_visit', points: 1 })).toBe('11:00 am · first visit');
+    expect(meta({ signal: 'first_visit', points: 1 })).toBe('11:00\u00a0am · first visit');
     expect(meta({ signal: 'booked_far_ahead', points: 1, days: 21 })).toBe(
-      '11:00 am · booked 21 days ahead',
+      '11:00\u00a0am · booked 21 days ahead',
     );
     expect(meta({ signal: 'online_no_deposit', points: 1 })).toBe(
-      '11:00 am · booked online, no deposit',
+      '11:00\u00a0am · booked online, no deposit',
     );
-    expect(meta({ signal: 'not_confirmed', points: 1 })).toBe('11:00 am · not confirmed yet');
+    expect(meta({ signal: 'not_confirmed', points: 1 })).toBe('11:00\u00a0am · not confirmed yet');
   });
 
   it('says how many more are at risk than it names', () => {

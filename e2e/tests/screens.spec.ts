@@ -107,15 +107,18 @@ async function fixUndoDay(page: Page): Promise<void> {
 
 /**
  * A client's yes to texts at fixed dates for the shots (S62 CI): the real ones are the run's own,
- * and their length ("8:05 AM" or "10:05 AM", "Nov 2" or "Nov 12") decides whether the masked line
+ * and their length ("8:05 am" or "10:05 am", "Nov 2" or "Nov 12") decides whether the masked line
  * wraps, so the section's and the sheet's heights moved with the clock. The longest forms.
  */
 async function fixConsentMoments(part: Locator): Promise<void> {
   const fixed: [RegExp, string][] = [
     [/^Said yes /, 'Said yes Nov 12, 2026 on your booking page.'],
-    [/^[A-Z][a-z]{2}, [A-Z][a-z]{2} \d/, 'Wed, Nov 12, 2026, 10:08 AM'],
+    [/^[A-Z][a-z]{2}, [A-Z][a-z]{2} \d/, 'Wed, Nov 12, 2026, 10:08\u00a0am'],
     // S62.2 (AC-X-78): the opt-in text's moment and state depend on the run's clock and worker.
-    [/^(Last|Next) text: /, 'Last text: the welcome text, sent Wed, Nov 12, 10:08 AM. Delivered.'],
+    [
+      /^(Last|Next) text: /,
+      'Last text: the welcome text, sent Wed, Nov 12, 10:08\u00a0am. Delivered.',
+    ],
   ];
   for (const [pattern, text] of fixed) {
     const element = part.getByText(pattern);
@@ -993,11 +996,14 @@ test('A Google busy time on the week view at 375 px, light and dark (S70 top-up)
   const tenant = CurrentBusinessResponseSchema.parse(
     await (await page.request.get('/v1/tenant')).json(),
   );
+  // Tomorrow, unless it is a Sunday: the week's last column has no right border, so its block is
+  // a pixel wider than the baseline's (S81b found it on a Saturday); then Monday, a first column.
   const tomorrow = addDays(toZoned(tenant.business.timeZone, Date.now()), 1);
+  const day = isoWeekday(tomorrow) === 7 ? addDays(tomorrow, 1) : tomorrow;
   for (const scheme of SCHEMES) {
-    await page.goto(`/calendar?date=${formatDate(tomorrow)}&view=week&staff=${dre.id}`);
+    await page.goto(`/calendar?date=${formatDate(day)}&view=week&staff=${dre.id}`);
     const block = page
-      .locator(`[data-testid="week-day"][data-date="${formatDate(tomorrow)}"]`)
+      .locator(`[data-testid="week-day"][data-date="${formatDate(day)}"]`)
       .getByTestId('google-busy');
     await expect(block).toHaveCount(1);
     // Mid-screen, clear of the phone's fixed tabs: the header's height (S72.2's My week) and the

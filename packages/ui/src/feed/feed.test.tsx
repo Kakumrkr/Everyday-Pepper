@@ -80,14 +80,14 @@ describe('feedLine', () => {
   it('says each kind in plain words, in the business’s time zone', () => {
     expect(feedLine(gap, NY, NOW)).toEqual({
       title: 'Jess has 2 h 15 min open on Thu, Nov 5',
-      why: "Free 1:30 pm–3:45 pm, inside working hours. It goes away when it's booked or the day ends.",
+      why: "Free 1:30\u00a0pm–3:45\u00a0pm, inside working hours. It goes away when it's booked or the day ends.",
     });
     expect(feedLine(rebooking, NY, NOW)).toEqual({
       title: 'Maria Lopez is due for Color touch-up',
       why: 'Last visit 9 weeks ago. Color touch-up usually rebooks every 42 days. Nothing is booked yet.',
     });
     expect(feedLine(noShow, NY, NOW).title).toBe(
-      'A client missed 2 visits lately and is booked Fri, Nov 6, 10:00 am',
+      'A client missed 2 visits lately and is booked Fri, Nov 6, 10:00\u00a0am',
     );
     expect(feedLine(overload, NY, NOW)).toEqual({
       title: 'Ana is 90% booked or more on 3 of the next 7 days',
@@ -259,7 +259,7 @@ const briefing = FeedItemSchema.parse({
 describe('the S38a lines', () => {
   it('words the briefing from its numbers, leaving out what is zero', () => {
     expect(briefingLines(briefingPayload, NY)).toEqual({
-      title: 'Today: 8 bookings, the first at 9:00 am',
+      title: 'Today: 8 bookings, the first at 9:00\u00a0am',
       lines: [
         '2 open gaps to fill, 1 h 30 min in all.',
         '1 thing waits for your OK.',
@@ -343,7 +343,7 @@ describe('DailyBriefing', () => {
   it('shows the day accessibly and puts it away with "Got it"', async () => {
     const { container, onRead } = briefingSetup();
     expect(
-      screen.getByRole('region', { name: 'Today: 8 bookings, the first at 9:00 am' }),
+      screen.getByRole('region', { name: 'Today: 8 bookings, the first at 9:00\u00a0am' }),
     ).toBeTruthy();
     expect(screen.getByText('3 regulars are due back.')).toBeTruthy();
     expect((await axe.run(container)).violations).toEqual([]);
@@ -414,11 +414,11 @@ describe('the S71.2 calendar note (AC-X-176)', () => {
 
   it('says what was undone in whose calendar, and where to change it', () => {
     expect(feedLine(kept('moved', { ...noNames, staff: 'Jess', client: 'Sam' }), NY, NOW)).toEqual({
-      title: "Sam's Tue, Nov 3, 10:00 am is kept as booked",
+      title: "Sam's Tue, Nov 3, 10:00\u00a0am is kept as booked",
       why: "It was moved in Jess's Google Calendar, so Pepper put it back. Move or cancel bookings in Pepper, where the client can be told.",
     });
     expect(feedLine(kept('deleted'), NY, NOW)).toEqual({
-      title: 'The Tue, Nov 3, 10:00 am booking is kept as booked',
+      title: 'The Tue, Nov 3, 10:00\u00a0am booking is kept as booked',
       why: 'It was deleted in Google Calendar, so Pepper put it back. Move or cancel bookings in Pepper, where the client can be told.',
     });
     expect(feedLine(kept('edited'), NY, NOW).why).toMatch(/^Its title was changed in Google/u);

@@ -1,5 +1,4 @@
-import type { BadgeTone } from '@pepper/ui';
-import { dateTimeLabel } from './booking';
+import { formatInstant, type BadgeTone } from '@pepper/ui';
 import { SMS_PURPOSE_WORDINGS } from '@pepper/contracts';
 import type {
   BookingTextKind,
@@ -45,17 +44,34 @@ export function consentDayLabel(timeZone: string, instant: string): string {
   }).format(new Date(instant));
 }
 
-/** The moment, to the minute, in the business's time zone: "Thu, Nov 12, 2026, 12:00 PM". */
+/**
+ * The moment, to the minute, in the business's time zone, with its year (a consent is a record):
+ * "Thu, Nov 12, 2026, 12:00 pm", "am" as the profile's other times write it (S81a.2, AC-X-248).
+ */
 export function consentMomentLabel(timeZone: string, instant: string): string {
-  return new Intl.DateTimeFormat('en-US', {
-    timeZone,
-    weekday: 'short',
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit',
-  }).format(new Date(instant));
+  return (
+    new Intl.DateTimeFormat('en-US', {
+      timeZone,
+      weekday: 'short',
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit',
+    })
+      .formatToParts(new Date(instant))
+      // Lower-case "pm" after a no-break space, as `formatInstant` writes it, so it never wraps
+      // away from its time. The space before it is set here: runtimes' Intl differ (a narrow
+      // no-break space in some, a plain one in others).
+      .map((part, index, parts) =>
+        part.type === 'dayPeriod'
+          ? part.value.toLowerCase()
+          : parts[index + 1]?.type === 'dayPeriod'
+            ? '\u00a0'
+            : part.value.replace(/[\u202f\u00a0]/g, ' '),
+      )
+      .join('')
+  );
 }
 
 /** How a consent was given, in words. */
@@ -148,13 +164,22 @@ const NOT_SENT: Record<LastTextReason, string> = {
 };
 
 /**
+ * A time on a client's profile: when a text in its thread came or went (S81a top-up, AC-X-241),
+ * the last text and the visits (S81a.2, AC-X-248). Written the way Home's cards write it,
+ * "Sat, Nov 28, 9:11 am": one time format across Home and the whole profile.
+ */
+export function profileTimeLabel(timeZone: string, at: string): string {
+  return formatInstant(at, timeZone);
+}
+
+/**
  * The profile's last-text line (S62.2, AC-X-78): what it was, when it went (or will, after the
  * quiet hours) and whether it arrived; `null` when the business never texted them.
  */
 export function lastTextLine(last: LastText | null, timeZone: string): string | null {
   if (last === null) return null;
   const what = KIND[last.kind];
-  const when = dateTimeLabel(timeZone, last.at);
+  const when = profileTimeLabel(timeZone, last.at);
   switch (last.state) {
     case 'waiting':
       return `Next text: ${what}, waiting to go ${when}.`;

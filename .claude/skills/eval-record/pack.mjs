@@ -1,5 +1,7 @@
 // Packs eval cases into recording runs by worst-case estimate (S30b, S31), so each run passes
-// the runner's guards. Writes one line of case ids per run to <scratch>/runs.txt.
+// the runner's guards: under the run's cost and at most MAX_CASES_PER_RUN cases (S81b: cheap
+// classifier cases once packed 85 into one run, which the runner refuses).
+// Writes one line of case ids per run to <scratch>/runs.txt.
 // Run from the repo root after `pnpm --filter @pepper/ai build`:
 //   node .claude/skills/eval-record/pack.mjs <scratch> [--set <set>]... [--case <id>]...
 //     [--per-run <usd>] [--routine <model>] [--strong <model>]
@@ -24,7 +26,7 @@ if (scratch === undefined) throw new Error('Usage: pack.mjs <scratch dir> [optio
 
 const ai = resolve('packages/ai');
 const load = (path) => import(pathToFileURL(join(ai, 'dist', path)).href);
-const { estimateRunCost } = await load('evals/cost.js');
+const { estimateRunCost, MAX_CASES_PER_RUN } = await load('evals/cost.js');
 const { loadCases } = await load('evals/files.js');
 const { toolEvalCases } = await load('tools/eval-cases.js');
 
@@ -52,7 +54,7 @@ let total = 0;
 for (const c of picked) {
   const usd = estimate(c);
   total += usd;
-  if (sum + usd > perRun && current.length > 0) {
+  if ((sum + usd > perRun || current.length >= MAX_CASES_PER_RUN) && current.length > 0) {
     runs.push(current);
     current = [];
     sum = 0;

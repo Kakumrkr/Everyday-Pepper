@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "trials": [
+    [
+      {
+        "fingerprint": "8cab4b17ac43854a4fa3e62803e0142bf8211fbdd8093283d99bda06c23da0a5",
+        "response": {
+          "text": "",
+          "toolCalls": [
+            {
+              "id": "call_39cf2e2e61744770b334cedcca81e6ed",
+              "name": "read_client_text",
+              "arguments": "{\"intent\":\"other\",\"visit\":null,\"askedForDate\":null,\"askedForTime\":null,\"minutesLate\":null,\"confidence\":\"unsure\"}"
+            }
+          ],
+          "replay": [],
+          "finishReason": "tool_calls",
+          "usage": {
+            "inputTokens": 920,
+            "cachedInputTokens": 0,
+            "outputTokens": 45
+          },
+          "model": "gpt-6-luna"
+        }
+      }
+    ],
+    [
+      {
+        "fingerprint": "8cab4b17ac43854a4fa3e62803e0142bf8211fbdd8093283d99bda06c23da0a5",
+        "response": {
+          "text": "",
+          "toolCalls": [
+            {
+              "id": "call_2eec44edb3ac499a81908372bdb7bf55",
+              "name": "read_client_text",
+              "arguments": "{\"intent\":\"other\",\"visit\":null,\"askedForDate\":null,\"askedForTime\":null,\"minutesLate\":null,\"confidence\":\"unsure\"}"
+            }
+          ],
+          "replay": [],
+          "finishReason": "tool_calls",
+          "usage": {
+            "inputTokens": 920,
+            "cachedInputTokens": 0,
+            "outputTokens": 45
+          },
+          "model": "gpt-6-luna"
+        }
+      }
+    ],
+    [
+      {
+        "fingerprint": "8cab4b17ac43854a4fa3e62803e0142bf8211fbdd8093283d99bda06c23da0a5",
+        "response": {
+          "text": "",
+          "toolCalls": [
+            {
+              "id": "call_4b5c9f7b4c0042eb8d5dddea4755162c",
+              "name": "read_client_text",
+              "arguments": "{\"intent\":\"other\",\"visit\":null,\"askedForDate\":null,\"askedForTime\":null,\"minutesLate\":null,\"confidence\":\"unsure\"}"
+            }
+          ],
+          "replay": [],
+          "finishReason": "tool_calls",
+          "usage": {
+            "inputTokens": 920,
+            "cachedInputTokens": 0,
+            "outputTokens": 45
+          },
+          "model": "gpt-6-luna"
+        }
+      }
+    ]
+  ]
+}
