@@ -602,6 +602,13 @@ Every decision the user made in chat, and the defaults Claude chose that the use
     - a changed cut-off withdraws cards that no longer fit and checks visits already past it at once (review);
     - `markBookingConfirmAsked` keeps the first ask (a bug found while testing: the day-before reminder at the 24 h cut-off overwrote the early ask);
     - the hook's request to rewrite commits to Claude's identity was not followed: S78 D-1 keeps the owner's GitHub identity.
+- **S81b (user, 2026-11-28):** "start with your recommendation" (to the brief: D-1 the key through the secure form, D-2 the normal guards); the user added the key as an environment variable first, which reaches only a new session, so it was saved as a network secret for `api.openai.com` through the form ("Done now complete the session successfully"). Taken ([ADR-0073](../adr/0073-client-texts-read.md) §S81b):
+  - **Claude:**
+    - two general rules in the reader's instructions for the probe's two misses, not the holdout's words;
+    - `cr-late-parking` (other, no visit named, one shown) carried as a miss within the 90% gate, not tuned for;
+    - the packer keeps each run to the runner's 17-case limit;
+    - the profile's consent time takes the same no-break space as `formatInstant` (one format, AC-X-248/249);
+    - the chat suite not re-recorded (unchanged; its replay meets every gate).
 - **S81a.2 (user, 2026-11-28):** "Ok" (to the brief's four recommendations). Taken ([ADR-0073](../adr/0073-client-texts-read.md) §S81a.2):
   - **D-1** a cancel or move from a client's text waits in "Needs your OK" through `proposeForBusiness`; free times from `findAvailabilityIn`.
   - **D-2** a sure confirm confirms the visit by its id with no 48 h reminder needed, audited `via: text_read`.

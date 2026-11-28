@@ -60,12 +60,15 @@ export function consentMomentLabel(timeZone: string, instant: string): string {
       minute: '2-digit',
     })
       .formatToParts(new Date(instant))
-      // Lower-case "pm" after a no-break space, as `formatInstant` writes it, so it never
-      // wraps away from its time (Intl puts a narrow no-break one before it).
-      .map((part) =>
+      // Lower-case "pm" after a no-break space, as `formatInstant` writes it, so it never wraps
+      // away from its time. The space before it is set here: runtimes' Intl differ (a narrow
+      // no-break space in some, a plain one in others).
+      .map((part, index, parts) =>
         part.type === 'dayPeriod'
           ? part.value.toLowerCase()
-          : part.value.replace(/[\u202f\u00a0]/g, '\u00a0'),
+          : parts[index + 1]?.type === 'dayPeriod'
+            ? '\u00a0'
+            : part.value.replace(/[\u202f\u00a0]/g, ' '),
       )
       .join('')
   );

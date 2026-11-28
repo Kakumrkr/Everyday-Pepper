@@ -1,5 +1,5 @@
 import type { ClientTexts } from '@pepper/contracts';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   consentDayLabel,
   consentHowLabel,
@@ -134,6 +134,24 @@ describe('textsSummary', () => {
 describe('the record’s labels', () => {
   it('shows the moment to the minute and the day with its year, in the business’s zone', () => {
     expect(consentMomentLabel(ZONE, CONSENT.givenAt)).toBe('Thu, Nov 12, 2026, 11:30\u00a0pm');
+    // Whatever space this runtime's Intl puts before "PM" (a plain one in some), "pm" keeps to its time (S81b).
+    const plain = vi.spyOn(Intl.DateTimeFormat.prototype, 'formatToParts').mockReturnValue([
+      { type: 'weekday', value: 'Thu' },
+      { type: 'literal', value: ', ' },
+      { type: 'month', value: 'Nov' },
+      { type: 'literal', value: ' ' },
+      { type: 'day', value: '12' },
+      { type: 'literal', value: ', ' },
+      { type: 'year', value: '2026' },
+      { type: 'literal', value: ', ' },
+      { type: 'hour', value: '11' },
+      { type: 'literal', value: ':' },
+      { type: 'minute', value: '30' },
+      { type: 'literal', value: ' ' },
+      { type: 'dayPeriod', value: 'PM' },
+    ]);
+    expect(consentMomentLabel(ZONE, CONSENT.givenAt)).toBe('Thu, Nov 12, 2026, 11:30\u00a0pm');
+    plain.mockRestore();
     expect(consentDayLabel('America/Los_Angeles', CONSENT.givenAt)).toBe('Nov 12, 2026');
   });
 

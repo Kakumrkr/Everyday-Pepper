@@ -101,18 +101,19 @@ test('a client texts back and the owner replies from the card', async ({
   await expect(thread.getByRole('listitem')).toHaveCount(2);
   await expect(thread.getByRole('listitem').first()).toContainText('Of course, see you then');
   await expect(thread.getByRole('listitem').last()).toContainText('Can I bring my daughter along?');
-  // The thread writes times the way Home's cards do (S81a top-up, AC-X-241): "Sat, Nov 28, 9:11 am".
+  // The thread writes times the way Home's cards do (S81a top-up, AC-X-241): "Sat, Nov 28, 9:11 am",
+  // with a no-break space before "am" so it never wraps apart from its time (S81b, AC-X-249).
   await expect(thread.getByRole('listitem').last()).toContainText(
-    /· [A-Z][a-z]{2}, [A-Z][a-z]{2} \d{1,2}, \d{1,2}:\d{2} [ap]m/,
+    /· [A-Z][a-z]{2}, [A-Z][a-z]{2} \d{1,2}, \d{1,2}:\d{2}\u00a0[ap]m/,
   );
   // One time format on the whole profile (S81a.2 top-up, AC-X-248): no "AM" or "PM" anywhere.
-  await expect(page.getByTestId('client-texts')).toContainText(/\d:\d{2} [ap]m/);
-  await expect(page.getByTestId('client-texts')).not.toContainText(/\d [AP]M\b/);
+  await expect(page.getByTestId('client-texts')).toContainText(/\d:\d{2}\u00a0[ap]m/);
+  await expect(page.getByTestId('client-texts')).not.toContainText(/\d\s[AP]M\b/);
   await page.getByRole('button', { name: 'What they agreed to' }).click();
   await expect(page.getByRole('dialog').getByTestId('client-texts-consent')).toHaveCount(1);
   await expect(page.getByRole('dialog')).toContainText('Appointment texts');
-  await expect(page.getByRole('dialog')).toContainText(/, \d{4}, \d{1,2}:\d{2} [ap]m/);
-  await expect(page.getByRole('dialog')).not.toContainText(/\d [AP]M\b/);
+  await expect(page.getByRole('dialog')).toContainText(/, \d{4}, \d{1,2}:\d{2}\u00a0[ap]m/);
+  await expect(page.getByRole('dialog')).not.toContainText(/\d\s[AP]M\b/);
   if (test.info().project.name === 'mobile') {
     await page.keyboard.press('Escape');
     for (const scheme of ['light', 'dark'] as const) {
