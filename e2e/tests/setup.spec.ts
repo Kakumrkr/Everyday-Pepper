@@ -308,7 +308,8 @@ test('clients: the owner finds a client, sees the coming visit on the profile, e
 
   await expect(page.getByRole('heading', { name: 'Maria Lopez', level: 1 })).toBeVisible();
   await expect(page.getByTestId('client-contact')).toContainText('maria@example.test');
-  await expect(page.getByTestId('upcoming-visits')).toContainText('10:00 AM');
+  // The profile writes times as the cards do, "am" kept to its time (AC-X-248, AC-X-249).
+  await expect(page.getByTestId('upcoming-visits')).toContainText('10:00\u00a0am');
   await expect(page.getByTestId('upcoming-visits')).toContainText('Haircut with Jess');
   await fitsTheScreen(page);
 

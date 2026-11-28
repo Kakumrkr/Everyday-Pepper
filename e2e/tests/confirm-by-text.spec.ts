@@ -124,8 +124,12 @@ test('a client replies C to the reminder and the visit says "Confirmed by text"'
     '[data-testid="booking-confirmed-when"]',
     '[data-testid="calendar-day"]',
   ].join(', ');
+  // The page behind the sheet too (S81b's CI): its calendar scrolls to the visit's hour, and a
+  // row of it shows above the sheet's rounded corners. Only the sheet and its scrim, the open
+  // dialog's two parts (both `data-state`), are left on the page.
+  const behindTheSheet = 'body > *:not([data-state])';
   await page.addStyleTag({
-    content: `${movesWithToday} { visibility: hidden; white-space: nowrap; }`,
+    content: `${movesWithToday} { visibility: hidden; white-space: nowrap; } ${behindTheSheet} { visibility: hidden; }`,
   });
   for (const scheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
