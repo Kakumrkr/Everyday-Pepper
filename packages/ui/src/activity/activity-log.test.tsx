@@ -127,7 +127,10 @@ describe('activity words', () => {
         }),
         NY,
       ),
-    ).toEqual({ title: 'Waitlist offer', meta: '10:15\u00a0am, approved by Ana · 2 emails wait to go' });
+    ).toEqual({
+      title: 'Waitlist offer',
+      meta: '10:15\u00a0am, approved by Ana · 2 emails wait to go',
+    });
     expect(
       activityLine(
         receipt({
