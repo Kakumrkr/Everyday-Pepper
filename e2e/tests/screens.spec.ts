@@ -113,9 +113,9 @@ async function fixUndoDay(page: Page): Promise<void> {
 async function fixConsentMoments(part: Locator): Promise<void> {
   const fixed: [RegExp, string][] = [
     [/^Said yes /, 'Said yes Nov 12, 2026 on your booking page.'],
-    [/^[A-Z][a-z]{2}, [A-Z][a-z]{2} \d/, 'Wed, Nov 12, 2026, 10:08 am'],
+    [/^[A-Z][a-z]{2}, [A-Z][a-z]{2} \d/, 'Wed, Nov 12, 2026, 10:08\u00a0am'],
     // S62.2 (AC-X-78): the opt-in text's moment and state depend on the run's clock and worker.
-    [/^(Last|Next) text: /, 'Last text: the welcome text, sent Wed, Nov 12, 10:08 am. Delivered.'],
+    [/^(Last|Next) text: /, 'Last text: the welcome text, sent Wed, Nov 12, 10:08\u00a0am. Delivered.'],
   ];
   for (const [pattern, text] of fixed) {
     const element = part.getByText(pattern);

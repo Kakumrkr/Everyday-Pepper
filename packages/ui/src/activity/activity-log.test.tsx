@@ -111,7 +111,7 @@ describe('activity words', () => {
   it('says what was done, when, by whose OK and what it sent', () => {
     expect(activityLine(receipt(), NY)).toEqual({
       title: 'Moved Maria Lopez to Thu, Nov 5, 3:00 pm',
-      meta: '10:15 am, on its own, as Autonomy allows · emailed 1 client',
+      meta: '10:15\u00a0am, on its own, as Autonomy allows · emailed 1 client',
     });
     expect(
       activityLine(
@@ -127,7 +127,7 @@ describe('activity words', () => {
         }),
         NY,
       ),
-    ).toEqual({ title: 'Waitlist offer', meta: '10:15 am, approved by Ana · 2 emails wait to go' });
+    ).toEqual({ title: 'Waitlist offer', meta: '10:15\u00a0am, approved by Ana · 2 emails wait to go' });
     expect(
       activityLine(
         receipt({
@@ -140,17 +140,17 @@ describe('activity words', () => {
         }),
         NY,
       ).meta,
-    ).toBe('10:15 am, after approval · 1 email taken back · undone at 10:45 am');
+    ).toBe('10:15\u00a0am, after approval · 1 email taken back · undone at 10:45\u00a0am');
   });
 
   it('says a card was approved by text, by the viewer or by a lead (S63.2, AC-X-91)', () => {
     expect(activityLine(receipt({ outcome: 'propose', approvedVia: 'text' }), NY).meta).toBe(
-      '10:15 am, approved by text · emailed 1 client',
+      '10:15\u00a0am, approved by text · emailed 1 client',
     );
     expect(
       activityLine(receipt({ outcome: 'propose', approvedVia: 'text', approvedByName: 'Ana' }), NY)
         .meta,
-    ).toBe('10:15 am, approved by Ana by text · emailed 1 client');
+    ).toBe('10:15\u00a0am, approved by Ana by text · emailed 1 client');
   });
 
   it('heads each local day: today, yesterday (also across a DST change), then the date', () => {

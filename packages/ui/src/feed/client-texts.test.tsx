@@ -71,18 +71,18 @@ function renderCards(overrides: Partial<ClientTextCardsProps> = {}) {
 describe('feedLine for a client text', () => {
   it('says who texted when, and the visit it is likely about', () => {
     expect(feedLine(item(), NY, NOW)).toEqual({
-      title: 'Maria L. texted at 9:42 am',
-      why: 'Likely about their next visit: Thu, Nov 5, 2:00 pm for Haircut with Jess.',
+      title: 'Maria L. texted at 9:42\u00a0am',
+      why: 'Likely about their next visit: Thu, Nov 5, 2:00\u00a0pm for Haircut with Jess.',
     });
     expect(feedLine(item({ count: 3, nextVisitStartsAt: null }), NY, NOW)).toEqual({
-      title: 'Maria L. sent 3 texts, the last at 9:42 am',
+      title: 'Maria L. sent 3 texts, the last at 9:42\u00a0am',
       why: 'No visit booked. Reply to answer by text.',
     });
   });
 
   it('names the day of a text from an earlier day', () => {
     expect(feedLine(item(), NY, NOW + 3 * 86_400_000).title).toBe(
-      'Maria L. texted Mon, Nov 2, 9:42 am',
+      'Maria L. texted Mon, Nov 2, 9:42\u00a0am',
     );
   });
 
@@ -102,7 +102,7 @@ describe('what Pepper did with a text (S81a.2, AC-X-247)', () => {
 
   it('names the visit it was about once read', () => {
     expect(feedLine(item({ outcome: { kind: 'confirmed' } }), NY, NOW).why).toBe(
-      'About their visit Thu, Nov 5, 2:00 pm for Haircut with Jess.',
+      'About their visit Thu, Nov 5, 2:00\u00a0pm for Haircut with Jess.',
     );
     // More than one visit fits: still only likely.
     expect(feedLine(item({ outcome: { kind: 'which_visit' } }), NY, NOW).why).toMatch(/^Likely/);
@@ -120,7 +120,7 @@ describe('what Pepper did with a text (S81a.2, AC-X-247)', () => {
       'I lined up the cancel. It waits in Needs your OK, and Maria L. gets an email once you OK it.',
     );
     expect(line({ kind: 'move_waiting', to: '2026-11-05T20:00:00.000Z' as never })).toBe(
-      'I lined up a move to Thu, Nov 5, 3:00 pm. It waits in Needs your OK, and Maria L. gets an email once you OK it.',
+      'I lined up a move to Thu, Nov 5, 3:00\u00a0pm. It waits in Needs your OK, and Maria L. gets an email once you OK it.',
     );
     expect(line({ kind: 'which_visit' })).toBe(
       'Maria L. has more than one visit booked. Reply to ask which one.',
@@ -134,11 +134,11 @@ describe('what Pepper did with a text (S81a.2, AC-X-247)', () => {
       '2026-11-06T14:30:00.000Z',
     ];
     expect(line({ kind: 'free_times', times: friday as never })).toBe(
-      'Free with Jess: Fri, Nov 6, 9:00 am, 9:15 am or 9:30 am. Reply to offer one.',
+      'Free with Jess: Fri, Nov 6, 9:00\u00a0am, 9:15\u00a0am or 9:30\u00a0am. Reply to offer one.',
     );
     const twoDays = ['2026-11-06T14:00:00.000Z', '2026-11-09T14:00:00.000Z'];
     expect(line({ kind: 'free_times', times: twoDays as never })).toBe(
-      'Free with Jess: Fri, Nov 6, 9:00 am or Mon, Nov 9, 9:00 am. Reply to offer one.',
+      'Free with Jess: Fri, Nov 6, 9:00\u00a0am or Mon, Nov 9, 9:00\u00a0am. Reply to offer one.',
     );
   });
 
@@ -150,7 +150,7 @@ describe('what Pepper did with a text (S81a.2, AC-X-247)', () => {
     );
     expect(nameless({ kind: 'which_visit' })).toMatch(/^The client has more/);
     expect(nameless({ kind: 'free_times', times: ['2026-11-06T14:00:00.000Z'] as never })).toBe(
-      'Free then: Fri, Nov 6, 9:00 am. Reply to offer one.',
+      'Free then: Fri, Nov 6, 9:00\u00a0am. Reply to offer one.',
     );
   });
 

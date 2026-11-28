@@ -266,7 +266,7 @@ describe('the grouped card (AC-W4-3)', () => {
     setup([kept, gap(RANDY, 'Randy', '2026-11-04', 120, 9000)], { quiet: true });
     const cards = screen.getAllByTestId('feed-suggestion');
     expect(cards).toHaveLength(1);
-    expect(cards[0]?.textContent).toContain("Sam's Tue, Nov 3, 10:00 am is kept as booked");
+    expect(cards[0]?.textContent).toContain("Sam's Tue, Nov 3, 10:00\u00a0am is kept as booked");
     expect(screen.getByTestId('feed-quiet').textContent).toContain('Quiet for now.');
   });
 });
