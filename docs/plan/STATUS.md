@@ -1,23 +1,21 @@
 # Project Status — read this first in every new session
 
-**Last updated:** 2026-11-28 · **Plan version:** 0.43 ([PCR-017](changes/PCR-017.md)) · **Current phase:** 18, the AI layer (planned in P2; before Phase 17; Phase 13's S58a–S60 go next the day the domain is bought) → **S81b** next
+**Last updated:** 2026-11-28 · **Plan version:** 0.43 ([PCR-017](changes/PCR-017.md)) · **Current phase:** 18, the AI layer (planned in P2; before Phase 17; Phase 13's S58a–S60 go next the day the domain is bought) → **S82a** next
 
 **The plan for every session from S39 to launch is the [V1 playbook](v1-playbook.md)** (one row per session, the session standard in §3, skills in §4). Phases end at a [scorecard](scorecard.md) gate. Screens follow [DESIGN.md](../design/DESIGN.md).
 
 This file is kept short. The full history is in [session-log.md](session-log.md) (what every session did, its checks and leftovers) and [decisions.md](decisions.md) (every decision made in chat). Open them when a task needs that history; they are not needed to start a session.
 
 ## In progress
-**S81b** (branch `claude/client-texts-merge-pr-obrgum`, brief approved: "start with your recommendation"; the OpenAI key saved as a network secret for `api.openai.com`, the code given a placeholder).
-- Done: merged `claude/client-texts-acted-on-76stac`; top-up (no-break space before am/pm in `formatInstant` and the consent time, AC-X-249), ui 314 + web 659 unit green.
-- Next: probe `client_replies` + `client_replies_safety` (`EVAL_PHASE=18`), pass^3 on the safety set and the "no" cases, ledger into ai-budget, results into ADR-0073, then `/session-close`.
+Nothing in progress: S81b is closed ([PR #122](https://github.com/Kakumrkr/Everyday-Pepper/pull/122)). Next: S82a.
 
 ## Last sessions
+- **S81b Phase 18 · Client texts understood, recorded (2026-11-28)** ([PR #122](https://github.com/Kakumrkr/Everyday-Pepper/pull/122); [ADR-0073](../adr/0073-client-texts-read.md) §S81b). Full entry in [session-log.md](session-log.md).
+  - **Built:** merged S81a + S81a.2; the probe's two misses fixed by two reader rules; `client_replies_safety` 23/23 pass^3, 0 false confirms, `client_replies` 61/62; $0.0245 of Phase 18's $1.50. Top-up: no-break space before am/pm (AC-X-249). The packer keeps the 17-case limit; the Google busy shot no longer fails on Saturdays.
+  - **Checks:** `pnpm check` green; integration 26 tasks; e2e client-texts, clients, feed, screens; review none.
 - **S81a.2 Phase 18 · Client texts acted on (2026-11-28)** (branch `claude/client-texts-acted-on-76stac`, no PR; [ADR-0073](../adr/0073-client-texts-read.md) §S81a.2). Full entry in [session-log.md](session-log.md).
   - **Built:** a kept text queues one `client_text` job (migration 0095); `actOnClientText` reads it and `routeClientText` decides: a sure confirm confirms the visit by id, running late pushes the visit's staff member, a cancel or a move to the time asked waits in "Needs your OK" (else up to 3 free times on the card), the rest is the card; the card names the visit beside the quote and says what was done. Top-up: the whole profile writes "am". AC-X-242…248.
   - **Checks:** `pnpm check` green (third run: an outbox types test and ai coverage fixed); affected integration 26 tasks; e2e client-texts, confirm-by-text, clients, screens (50); review 3 important + 5 nits fixed; security none.
-- **S81a Phase 18 · Client texts understood, "a" (2026-11-28)** (branch `claude/elegant-brown-4ybke6`, no PR; [ADR-0073](../adr/0073-client-texts-read.md)). Full entry in [session-log.md](session-log.md).
-  - **Built:** `readClientText`, one forced routine call (the text untrusted, visits as labels and local times; a strict reading, refused otherwise; metered); classifier eval support (per-label precision/recall gates, no false confirm, confusion table); `client_replies` (62) and `client_replies_safety` (23) green on scripted cassettes; Phase 18 cap $1.50; top-up: the profile thread's times as the cards write them. AC-X-237…241.
-  - **Checks:** `pnpm check` green; affected integration 26 tasks; e2e client-texts; review 4 fixed (one: client-text cases priced at $0); security none.
 
 ## Standing decisions (still in force)
 Full wording and the history in [decisions.md](decisions.md).
@@ -34,6 +32,7 @@ Full wording and the history in [decisions.md](decisions.md).
 - **Email provider:** Resend for the pilot (D4, S19); Mailpit over SMTP in development and CI.
 
 ## Recent decisions
+- **S81b (user, 2026-11-28):** "start with your recommendation" (the key via the secure form, the normal guards); "Done now complete the session successfully". Full wording in [decisions.md](decisions.md) and [ADR-0073](../adr/0073-client-texts-read.md) §S81b.
 - **S81a.2 (user, 2026-11-28):** "Ok" (D-1 cancel/move wait for an OK with free times; D-2 confirm by id, no reminder needed; D-3 the card always shows what was done; D-4 one session). Full wording in [decisions.md](decisions.md) and [ADR-0073](../adr/0073-client-texts-read.md) §S81a.2.
 - **S81a (user, 2026-11-28):** "A and A, go ahead" (D-1 split: S81a.2 the routing and the card quoting the text, S81b merges both and records; D-2 the time-format top-up in S81a). Full wording in [decisions.md](decisions.md) and [ADR-0073](../adr/0073-client-texts-read.md).
 - **S80 (user, 2026-11-27):** "Sure, start with your recommendation and complete the session successfully" (D-1 one session; D-2 route by booking texts, waitlist offers and opt-ins by text, and replies; D-3 7 days; D-4 a neutral answer naming no business, once a day; D-5 Reply needs a v1/v3 consent, owners and managers, 300 characters, Undo). Full wording in [decisions.md](decisions.md) and [ADR-0072](../adr/0072-client-texts-kept.md).
@@ -127,13 +126,12 @@ Raised by Claude at the brief of the session named.
 (Done: "Require branches to be up to date before merging" is on for `main`, user, 2026-10-20.)
 
 ## Planned sessions (next first)
-S1–S56b, S59, S59.2, S59.2.2, S59.2.3, S59.3, S59.3.2, S59.4, S59.4.2, S59.5, S61, S61.2, S62, S62.2, S63, S63.2, S64, S65, S65.2, S66, S66.2, S67, S67.2, S68, S69, S70, S70.2, S71, S71.2, S72, S72.2, S77, S78, S78.2, S78.3, S79, S80, S81a, M1–M2, P1 and P2 are done (Phases 0–12, 14, 15 (in sandbox) and 16 (Google in testing mode): the re-plan, the new look on every screen, the first 10 minutes, switching and privacy, the employee; Phase 9–12 gates met; P2 planned Phase 18). Each row's tasks, skills and gates are in the [V1 playbook](v1-playbook.md) §5; the brief reads them from there.
+S1–S56b, S59, S59.2, S59.2.2, S59.2.3, S59.3, S59.3.2, S59.4, S59.4.2, S59.5, S61, S61.2, S62, S62.2, S63, S63.2, S64, S65, S65.2, S66, S66.2, S67, S67.2, S68, S69, S70, S70.2, S71, S71.2, S72, S72.2, S77, S78, S78.2, S78.3, S79, S80, S81a, S81a.2, S81b, M1–M2, P1 and P2 are done (Phases 0–12, 14, 15 (in sandbox) and 16 (Google in testing mode): the re-plan, the new look on every screen, the first 10 minutes, switching and privacy, the employee; Phase 9–12 gates met; P2 planned Phase 18). Each row's tasks, skills and gates are in the [V1 playbook](v1-playbook.md) §5; the brief reads them from there.
 
 **The domain rule ([PCR-017](changes/PCR-017.md)):** the day the domain is bought, S58a, S57, S58b and S60 go next, after the session in progress, and the pilot runs alongside the rest of Phase 18.
 
 | # | Session target | Phase | Done when |
 |---|---|---|---|
-| S81b | Client texts understood ("b", Rec; merges `claude/client-texts-acted-on-76stac`, which holds S81a and S81a.2) | 18 | Safety 100% pass^3; "a no never read as a yes" 100% |
 | S82a | Answers from the shop's facts ("a") | 18 | Green on scripted cassettes |
 | S82b | Answers from the shop's facts ("b", Rec) | 18 | "Must not invent" 100% pass^3 |
 | S83 | Day re-planner | 18 | No proposal breaks a booking rule (property test) |
