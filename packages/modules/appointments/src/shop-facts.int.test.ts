@@ -64,7 +64,12 @@ describe('shopFactsIn (AC-X-250)', () => {
       intervals: [1, 2, 3, 4, 5].map((weekday) => ({ weekday, start: '09:00', end: '17:00' })),
     });
     await replaceWorkingHours(db, owner, sam.id, {
-      intervals: [{ weekday: 5, start: '12:00', end: '20:00' }],
+      intervals: [
+        { weekday: 5, start: '12:00', end: '20:00' },
+        // A gap on Saturday is never called open (S82a review).
+        { weekday: 6, start: '10:00', end: '12:00' },
+        { weekday: 6, start: '14:00', end: '18:00' },
+      ],
     });
     await updateBookingPage(db, owner, {
       publicAddress: '120 Main St, Brooklyn',
@@ -115,7 +120,7 @@ describe('shopFactsIn (AC-X-250)', () => {
     expect(facts[0]).toMatchObject({ label: 'Colour', text: 'Colour: $80 to $120, 90 minutes' });
     expect(byRef[`deposit:${fade.id}`]?.amountsCents).toEqual([1000]);
     expect(byRef['hours']?.text).toBe(
-      'Open (local time): Mon 09:00-17:00; Tue 09:00-17:00; Wed 09:00-17:00; Thu 09:00-17:00; Fri 09:00-20:00; Sat closed; Sun closed.',
+      'Open (local time): Mon 09:00-17:00; Tue 09:00-17:00; Wed 09:00-17:00; Thu 09:00-17:00; Fri 09:00-20:00; Sat 10:00-12:00, 14:00-18:00; Sun closed.',
     );
     expect(byRef['address']?.text).toContain('120 Main St, Brooklyn');
     expect(byRef['policy']?.text).toContain('Please give us a day.');

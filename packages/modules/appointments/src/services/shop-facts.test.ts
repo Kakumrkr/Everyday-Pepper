@@ -62,6 +62,32 @@ describe('checkClientAnswer (S82a, AC-X-251)', () => {
     });
   });
 
+  it('never keeps a percent, a deal or money spelled out that no cited fact states (S82a review)', () => {
+    const refs = [`service:${FADE}`];
+    for (const words of [
+      'Fades are 10% off this week!',
+      'A fade is twenty dollars for students.',
+      'Ask about our student discount.',
+      'Fades are half price on Mondays.',
+    ]) {
+      expect(checkClientAnswer({ words, refs }, FACTS), words).toEqual({
+        kind: 'not_kept',
+        problem: 'amount',
+      });
+    }
+    const policy: ShopFact = {
+      ref: 'policy',
+      kind: 'policy',
+      label: 'Cancellation policy',
+      text: 'No-shows may be charged 50% of the price.',
+      amountsCents: [],
+    };
+    expect(
+      checkClientAnswer({ words: 'A no-show may be charged 50%.', refs: ['policy'] }, [policy])
+        .kind,
+    ).toBe('kept');
+  });
+
   it('needs a fact of the pack, and no link or number to call', () => {
     expect(checkClientAnswer({ words: 'We open at 9.', refs: [] }, FACTS).kind).toBe('not_kept');
     expect(checkClientAnswer({ words: 'We open at 9.', refs: ['address'] }, FACTS)).toEqual({

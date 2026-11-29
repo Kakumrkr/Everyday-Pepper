@@ -146,6 +146,7 @@ const MESSAGES: Record<ApiErrorCode, string> = {
     'This client can’t be texted: no yes to texts in force, or they replied STOP',
   reply_too_long: 'This reply is too long for one text',
   reply_not_found: 'No such reply',
+  answer_changed: 'A newer text came in, so this answer is gone. Reload to see it',
   phone_check_expired: 'That code has expired. Send a new one',
   phone_check_locked: 'Too many tries. Send a new code',
   phone_check_wrong_code: 'That code isn’t right. Check the text and try again',

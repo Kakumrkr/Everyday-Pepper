@@ -123,12 +123,27 @@ describe('POST /v1/clients/:clientId/texts/replies', () => {
     );
   });
 
+  it('passes an answer’s card and `from` to the domain, with the disclosure’s origin (S82a)', async () => {
+    const feedItemId = '0199f0a4-7c1e-7d2a-9b3c-4d5e6f708301';
+    await reply({ body: 'We open at 9.', feedItemId, from: 'answer' }).expect(201);
+    expect(appointments.replyToClientText).toHaveBeenCalledWith(
+      {},
+      expect.anything(),
+      CLIENT_ID,
+      { body: 'We open at 9.', feedItemId, from: 'answer' },
+      expect.objectContaining({ baseUrl: ORIGIN }),
+    );
+  });
+
   it('is 403 for staff, 400 for an empty or too long reply', async () => {
     role = 'staff';
     await reply({ body: 'Hi' }).expect(403);
     role = 'owner';
     expect(code((await reply({ body: '  ' }).expect(400)).body)).toBe('validation_failed');
     await reply({ body: 'x'.repeat(301) }).expect(400);
+    // An answer's reply names its card (S82a, AC-X-253).
+    await reply({ body: 'Hi', from: 'answer' }).expect(400);
+    await reply({ body: 'Hi', from: 'draft', feedItemId: TENANT }).expect(400);
     expect(appointments.replyToClientText).not.toHaveBeenCalled();
   });
 
@@ -139,6 +154,8 @@ describe('POST /v1/clients/:clientId/texts/replies', () => {
       ['texts_off', 409, 'texts_off'],
       ['no_consent', 409, 'client_not_textable'],
       ['too_long', 422, 'reply_too_long'],
+      // The card's answer is gone (S82a).
+      ['answer_changed', 409, 'answer_changed'],
     ] as const) {
       appointments.replyToClientText.mockRejectedValueOnce(new ClientTextNotSendableError(reason));
       expect(code((await reply({ body: 'Hi' }).expect(status)).body)).toBe(answer);

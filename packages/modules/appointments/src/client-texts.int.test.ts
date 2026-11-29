@@ -553,7 +553,7 @@ describe('an answer sent from the card (S82a, AC-X-253)', () => {
         { body: 'We open at 9.', feedItemId, from: 'answer' },
         options(b),
       ),
-    ).rejects.toBeInstanceOf(ClientTextNotSendableError);
+    ).rejects.toMatchObject({ reason: 'answer_changed' });
     const ana = await createClient(db, b.owner, { name: 'Ana Ruiz', email: 'ana@example.test' });
     await expect(
       replyToClientText(

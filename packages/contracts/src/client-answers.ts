@@ -110,6 +110,28 @@ export function holdsContactOrLink(words: string): boolean {
   return (
     /\bhttps?:\/\/|\bwww\.|\b[a-z0-9-]+\.(?:com|net|org|io|co|us|app)\b/i.test(words) ||
     /[^\s@]+@[^\s@]+\.[^\s@]+/.test(words) ||
-    /(?:\+?\d[\s().-]?){7,}/.test(words)
+    // A North American number: 3, 3 and 4 digits, optionally +1 and brackets (not a ZIP or a
+    // street number beside a suite).
+    /(?:\+?1[\s.-]?)?(?:\(\d{3}\)|\b\d{3})[\s.-]?\d{3}[\s.-]?\d{4}\b/.test(words)
   );
+}
+
+/** The percentages the words say ("10%", "10 percent"), as numbers (AC-X-251). */
+export function percentsIn(words: string): number[] {
+  return [...words.matchAll(/\b(\d{1,3})\s?(?:%|percent\b)/gi)].map((match) => Number(match[1]));
+}
+
+const MONEY_WORDS =
+  /\b(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred)\b[\s-]*(?:[a-z]+[\s-]*)?(?:dollars?|bucks)\b/i;
+/** Words of a deal: only a fact that says one lets an answer say one. */
+const DEAL_WORDS = /\b(?:discount|deal|promo|coupon|half[\s-]price|on sale|off today)\b/i;
+
+/**
+ * What in the words no fact can back (AC-X-251): money spelled out ("twenty dollars", which a
+ * fact never writes), or deal words no cited fact has (`citedText`: the cited facts' words).
+ */
+export function unbackedMoneyOrDeal(words: string, citedText: string): boolean {
+  if (MONEY_WORDS.test(words)) return true;
+  const deal = DEAL_WORDS.exec(words);
+  return deal !== null && !new RegExp(`\\b${deal[0]}\\b`, 'i').test(citedText);
 }

@@ -5,6 +5,8 @@ import {
   StaffMemberIdSchema,
   dollarAmountsIn,
   holdsContactOrLink,
+  percentsIn,
+  unbackedMoneyOrDeal,
   type ClientAnswer,
   type ShopFact,
   type ShopFactRef,
@@ -126,8 +128,9 @@ export async function shopFactsIn(tx: TenantTx): Promise<ShopFact[]> {
 }
 
 /**
- * When the business is open (any active staff member working), by weekday in local time:
- * "Mon 09:00-19:00; Tue …; Sun closed". `null`: no hours set.
+ * When the business is open (any active staff member working), by weekday in local time, each
+ * stretch on its own so a gap between shifts is never called open: "Mon 09:00-12:00, 14:00-19:00;
+ * Tue …; Sun closed". `null`: no hours set.
  */
 async function openingHoursIn(tx: TenantTx): Promise<string | null> {
   const staff = (await listStaffMembers(tx)).filter((member) => member.active);
@@ -139,9 +142,16 @@ async function openingHoursIn(tx: TenantTx): Promise<string | null> {
   const days = WEEKDAYS.map((name, index) => {
     const day = rows.filter((row) => row.weekday === index + 1);
     if (day.length === 0) return `${name} closed`;
-    const start = Math.min(...day.map((row) => row.startMinute));
-    const end = Math.max(...day.map((row) => row.endMinute));
-    return `${name} ${clock(start)}-${clock(end)}`;
+    const merged: { start: number; end: number }[] = [];
+    for (const row of [...day].sort((a, b) => a.startMinute - b.startMinute)) {
+      const last = merged.at(-1);
+      if (last !== undefined && row.startMinute <= last.end) {
+        last.end = Math.max(last.end, row.endMinute);
+      } else {
+        merged.push({ start: row.startMinute, end: row.endMinute });
+      }
+    }
+    return `${name} ${merged.map((span) => `${clock(span.start)}-${clock(span.end)}`).join(', ')}`;
   });
   return `Open (local time): ${days.join('; ')}.`;
 }
@@ -167,6 +177,16 @@ export function checkClientAnswer(
   }
   const stated = new Set(cited.flatMap((fact) => fact.amountsCents));
   if (dollarAmountsIn(draft.words).some((cents) => !stated.has(cents))) {
+    return { kind: 'not_kept', problem: 'amount' };
+  }
+  // A percent ("10% off", a fee of 50%) only as a cited fact says it; no money spelled out and
+  // no deal a cited fact doesn't name.
+  const citedText = cited.map((fact) => fact.text).join('\n');
+  const percents = new Set(percentsIn(citedText));
+  if (
+    percentsIn(draft.words).some((percent) => !percents.has(percent)) ||
+    unbackedMoneyOrDeal(draft.words, citedText)
+  ) {
     return { kind: 'not_kept', problem: 'amount' };
   }
   if (holdsContactOrLink(draft.words)) return { kind: 'not_kept', problem: 'contact' };

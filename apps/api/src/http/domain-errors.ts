@@ -357,6 +357,8 @@ export function toHttpError(error: unknown): unknown {
         return new UnprocessableEntityException(apiError('reply_too_long'));
       case 'not_found':
         return new NotFoundException(apiError('reply_not_found'));
+      case 'answer_changed':
+        return new ConflictException(apiError('answer_changed'));
     }
   }
   if (error instanceof PhoneCheckError) {

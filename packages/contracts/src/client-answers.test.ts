@@ -24,6 +24,9 @@ describe('answers from the shop facts (S82a, AC-X-251)', () => {
     expect(holdsContactOrLink('mail hi@shop.test')).toBe(true);
     expect(holdsContactOrLink('call (555) 201-3344')).toBe(true);
     expect(holdsContactOrLink('We are at 120 Main St, open 09:00-19:00 Mon to Sat.')).toBe(false);
+    // A suite and a ZIP side by side are no phone number (S82a review).
+    expect(holdsContactOrLink('1200 Park Ave Suite 200 10029')).toBe(false);
+    expect(holdsContactOrLink('Text 718.555.0142')).toBe(true);
   });
 
   it('keeps references to ids and the three named facts only', () => {

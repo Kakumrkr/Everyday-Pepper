@@ -264,8 +264,8 @@ async function authorOf(
   if (card?.kind !== 'client_text' || card.clientId !== clientId) throw new FeedItemNotFoundError();
   const outcome = ClientTextPayloadSchema.safeParse(card.payload).data?.outcome;
   if (from === 'answer') {
-    // No answer on the card (a newer text came): the words are still the AI's, without facts.
-    if (outcome?.kind !== 'answer') throw new ClientTextNotSendableError('not_found');
+    // No answer on the card now (a newer text came): nothing to send as the AI's answer.
+    if (outcome?.kind !== 'answer') throw new ClientTextNotSendableError('answer_changed');
     return { wordsBy: 'ai', facts: outcome.answer.facts.map((fact) => fact.ref) };
   }
   return { wordsBy: body === CLIENT_ANSWER_HOLDING ? 'template' : 'member', facts: null };
