@@ -116,7 +116,7 @@ export function ClientTextsGallery() {
             key={item.id}
             aria-label={title}
             className="flex flex-col gap-2"
-            data-testid={`client-text-${title.toLowerCase().replaceAll(' ', '-')}`}
+            data-testid={`gallery-client-text-${title.toLowerCase().replaceAll(' ', '-')}`}
           >
             <ClientTextCards
               items={[item]}
