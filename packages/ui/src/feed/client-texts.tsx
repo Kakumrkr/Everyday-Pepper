@@ -1,6 +1,13 @@
 'use client';
 
-import { CLIENT_TEXT_REPLY_MAX, type FeedInsight, type FeedItem } from '@pepper/contracts';
+import {
+  CLIENT_ANSWER_HOLDING,
+  CLIENT_TEXT_REPLY_MAX,
+  type ClientAnswer,
+  type ClientReplyFrom,
+  type FeedInsight,
+  type FeedItem,
+} from '@pepper/contracts';
 import { useEffect, useId, useState, type ReactNode } from 'react';
 import { Receipt } from '../kit/blocks.js';
 import { Button, buttonStyle } from '../kit/button.js';
@@ -30,7 +37,12 @@ export interface ClientTextCardsProps {
   businessName: string;
   timeZone: string;
   now: number;
-  onReply: (item: ClientTextItem, body: string) => Promise<ClientTextReplyResult>;
+  /** `from`: the card's answer or holding reply it came from (S82a), edited or not. */
+  onReply: (
+    item: ClientTextItem,
+    body: string,
+    from?: ClientReplyFrom,
+  ) => Promise<ClientTextReplyResult>;
   onUndo: (item: ClientTextItem, replyId: string) => Promise<ClientTextUndoResult>;
   /** "Done": the card closes (`null`) or says why not. */
   onDone: (item: ClientTextItem) => Promise<string | null>;
@@ -67,15 +79,25 @@ interface Queued {
 
 type ReplyState =
   | { step: 'idle' }
-  | { step: 'writing'; body: string; error: string | null; busy: boolean }
+  | {
+      step: 'writing';
+      body: string;
+      error: string | null;
+      busy: boolean;
+      /** Prefilled from the card's answer or holding reply (S82a). */
+      from?: ClientReplyFrom;
+    }
   | { step: 'queued'; queued: Queued };
 
 /** The reply's steps: write, send (queued), and back to idle when Undo takes it back. */
-function useReply(onReply: (body: string) => Promise<ClientTextReplyResult>) {
+function useReply(
+  onReply: (body: string, from?: ClientReplyFrom) => Promise<ClientTextReplyResult>,
+) {
   const [state, setState] = useState<ReplyState>({ step: 'idle' });
-  const send = async (body: string) => {
-    setState({ step: 'writing', body, error: null, busy: true });
-    const result = await onReply(body.trim());
+  const send = async (body: string, from?: ClientReplyFrom) => {
+    const writing = { step: 'writing' as const, body, error: null, busy: true };
+    setState(from === undefined ? writing : { ...writing, from });
+    const result = await (from === undefined ? onReply(body.trim()) : onReply(body.trim(), from));
     if (result.ok) {
       const soon = Date.parse(result.sendsAt) - Date.now() < 60_000;
       setState({
@@ -83,7 +105,8 @@ function useReply(onReply: (body: string) => Promise<ClientTextReplyResult>) {
         queued: { replyId: result.replyId, sendsAt: result.sendsAt, soon },
       });
     } else {
-      setState({ step: 'writing', body, error: result.message, busy: false });
+      const failed = { step: 'writing' as const, body, error: result.message, busy: false };
+      setState(from === undefined ? failed : { ...failed, from });
     }
   };
   return { state, setState, send };
@@ -102,7 +125,12 @@ function ClientTextCard({
   const titleId = useId();
   const [closed, setClosed] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const { state, setState, send } = useReply((body) => onReply(item, body));
+  const { state, setState, send } = useReply((body, from) =>
+    from === undefined ? onReply(item, body) : onReply(item, body, from),
+  );
+  const outcome = item.payload.outcome;
+  const answer = outcome?.kind === 'answer' ? outcome.answer : null;
+  const holding = outcome?.kind === 'holding';
   const line = feedLine(item, timeZone, now);
   const done = clientTextOutcomeLine(item, timeZone);
   const client = item.names.client ?? 'this client';
@@ -162,38 +190,95 @@ function ClientTextCard({
           onChange={(body) => {
             setState({ ...state, body, error: null });
           }}
-          onSend={(body) => void send(body)}
+          onSend={(body) => void send(body, state.from)}
           onCancel={() => {
             setState({ step: 'idle' });
           }}
         />
       ) : (
-        <div className="mt-1 flex flex-wrap gap-2">
-          <Button
-            size="sm"
-            icon="send"
-            onClick={() => {
-              setError(null);
-              setState({ step: 'writing', body: '', error: null, busy: false });
-            }}
-          >
-            Reply
-          </Button>
-          {renderClientLink(item)}
-          <button
-            type="button"
-            className={buttonStyle({ variant: 'quiet', size: 'sm' })}
-            onClick={() => {
-              setError(null);
-              void onDone(item).then((failed) => {
-                if (failed === null) setClosed(true);
-                else setError(failed);
-              });
-            }}
-          >
-            Done
-          </button>
-        </div>
+        <>
+          {answer === null ? null : <DraftAnswer answer={answer} />}
+          <div className="mt-1 flex flex-wrap gap-2">
+            {answer !== null ? (
+              <>
+                <Button
+                  size="sm"
+                  icon="send"
+                  onClick={() => {
+                    setError(null);
+                    void send(answer.words, 'answer');
+                  }}
+                >
+                  Send answer
+                </Button>
+                <button
+                  type="button"
+                  className={buttonStyle({ variant: 'secondary', size: 'sm' })}
+                  onClick={() => {
+                    setError(null);
+                    setState({
+                      step: 'writing',
+                      body: answer.words,
+                      error: null,
+                      busy: false,
+                      from: 'answer',
+                    });
+                  }}
+                >
+                  Edit
+                </button>
+              </>
+            ) : holding ? (
+              <>
+                <Button
+                  size="sm"
+                  icon="send"
+                  onClick={() => {
+                    setError(null);
+                    void send(CLIENT_ANSWER_HOLDING, 'holding');
+                  }}
+                >
+                  Send “I’ll check”
+                </Button>
+                <button
+                  type="button"
+                  className={buttonStyle({ variant: 'secondary', size: 'sm' })}
+                  onClick={() => {
+                    setError(null);
+                    setState({ step: 'writing', body: '', error: null, busy: false });
+                  }}
+                >
+                  Reply
+                </button>
+              </>
+            ) : (
+              <Button
+                size="sm"
+                icon="send"
+                onClick={() => {
+                  setError(null);
+                  setState({ step: 'writing', body: '', error: null, busy: false });
+                }}
+              >
+                Reply
+              </Button>
+            )}
+            {renderClientLink(item)}
+            <button
+              type="button"
+              className={buttonStyle({ variant: 'quiet', size: 'sm' })}
+              onClick={() => {
+                setError(null);
+                void onDone(item).then((failed) => {
+                  if (failed === null) setClosed(true);
+                  else setError(failed);
+                });
+              }}
+            >
+              Done
+            </button>
+          </div>
+        </>
       )}
       {error === null ? null : (
         <p role="alert" className="m-0 type-body text-danger">
@@ -201,6 +286,48 @@ function ClientTextCard({
         </p>
       )}
     </article>
+  );
+}
+
+/**
+ * The answer Pepper drafted from the shop's facts (S82a, AC-X-252): its words, as they will go
+ * (before the business's name and the AI line), and *Why?*, the facts it used.
+ */
+function DraftAnswer({ answer }: { answer: ClientAnswer }) {
+  const [why, setWhy] = useState(false);
+  const listId = useId();
+  return (
+    <div
+      className="flex flex-col gap-2 rounded-md border border-line p-4"
+      data-testid="client-text-answer"
+    >
+      <p className="m-0 type-caption text-ink-3">Draft answer</p>
+      <p className="m-0 type-body break-words whitespace-pre-wrap text-ink">{answer.words}</p>
+      <button
+        type="button"
+        className={`${buttonStyle({ variant: 'quiet', size: 'sm' })} self-start`}
+        aria-expanded={why}
+        aria-controls={listId}
+        onClick={() => {
+          setWhy(!why);
+        }}
+      >
+        Why?
+      </button>
+      {why ? (
+        <div id={listId} className="flex flex-col gap-1">
+          <p className="m-0 type-caption text-ink-2">From your shop’s facts:</p>
+          <ul className="m-0 flex list-disc flex-col gap-1 pl-5 type-body text-ink-2">
+            {answer.facts.map((fact) => (
+              <li key={fact.ref}>{fact.label}</li>
+            ))}
+          </ul>
+          <p className="m-0 type-caption text-ink-3">
+            Sent, it ends with “Written with AI help” and a link to how Pepper uses AI.
+          </p>
+        </div>
+      ) : null}
+    </div>
   );
 }
 
@@ -358,7 +485,11 @@ function ReplyForm({
     >
       <Textarea
         label={`Your reply to ${client}`}
-        hint={`Goes by text from ${businessName}. Quiet hours hold it until 8:00 AM.`}
+        hint={
+          state.from === 'answer'
+            ? `Goes by text from ${businessName}, ending with “Written with AI help”. Quiet hours hold it until 8:00 AM.`
+            : `Goes by text from ${businessName}. Quiet hours hold it until 8:00 AM.`
+        }
         value={state.body}
         maxLength={CLIENT_TEXT_REPLY_MAX}
         // The field opens for writing: focus moves into it.

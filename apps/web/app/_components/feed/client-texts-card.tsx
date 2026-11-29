@@ -1,6 +1,11 @@
 'use client';
 
-import { ClientTextReplySchema, ClientTextUndoSchema, type FeedResponse } from '@pepper/contracts';
+import {
+  ClientTextReplySchema,
+  ClientTextUndoSchema,
+  type ClientReplyFrom,
+  type FeedResponse,
+} from '@pepper/contracts';
 import {
   buttonStyle,
   ClientTextCards,
@@ -17,10 +22,13 @@ export async function sendReply(
   clientId: string,
   body: string,
   feedItemId?: string,
+  from?: ClientReplyFrom,
 ): Promise<ClientTextReplyResult> {
   const answer = await sendJson('POST', `/v1/clients/${clientId}/texts/replies`, {
     body,
     ...(feedItemId === undefined ? {} : { feedItemId }),
+    // The card's answer it came from (S82a): the api reads the answer from the card itself.
+    ...(feedItemId === undefined || from === undefined ? {} : { from }),
   });
   if (!answer.ok) return { ok: false, message: answer.message };
   const reply = ClientTextReplySchema.parse(answer.data);
@@ -65,11 +73,11 @@ export function ClientTextsCard({
       businessName={businessName}
       timeZone={timeZone}
       now={Date.now()}
-      onReply={async (item, body) => {
+      onReply={async (item, body, from) => {
         const clientId = item.subjects.clientId;
         return clientId === null
           ? { ok: false, message: 'This client is gone.' }
-          : sendReply(clientId, body, item.id);
+          : sendReply(clientId, body, item.id, from);
       }}
       onUndo={async (item, replyId) => {
         const clientId = item.subjects.clientId;
