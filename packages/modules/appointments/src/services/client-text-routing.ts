@@ -16,7 +16,7 @@ export interface RoutableVisit {
 export type CardReason =
   /** The reader wasn't sure, refused, or had no budget. */
   | 'not_sure'
-  /** A question or something else: a person answers. */
+  /** Something else: a person answers. */
   | 'no_action'
   /** More than one visit fits and the text names none. */
   | 'which_visit'
@@ -32,6 +32,8 @@ export type ClientTextRoute =
       visit: RoutableVisit;
       askedFor: { date: string | null; time: string | null } | null;
     }
+  /** A sure question (S82a, AC-X-250): an answer from the shop's facts, for a person to send. */
+  | { kind: 'answer' }
   | { kind: 'card'; reason: CardReason };
 
 /**
@@ -49,9 +51,8 @@ export function routeClientText(input: {
 }): ClientTextRoute {
   const { reading, now, timeZone } = input;
   if (reading?.confidence !== 'sure') return { kind: 'card', reason: 'not_sure' };
-  if (reading.intent === 'question' || reading.intent === 'other') {
-    return { kind: 'card', reason: 'no_action' };
-  }
+  if (reading.intent === 'question') return { kind: 'answer' };
+  if (reading.intent === 'other') return { kind: 'card', reason: 'no_action' };
   const today = formatDate(toZoned(timeZone, now.getTime()));
   const isToday = (visit: RoutableVisit) =>
     formatDate(toZoned(timeZone, visit.startsAt.getTime())) === today;

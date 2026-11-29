@@ -1,4 +1,4 @@
-import { createBooking } from '@pepper/appointments';
+import { createBooking, shopFactsIn } from '@pepper/appointments';
 import {
   BookingIdSchema,
   ClientTextCardPayloadSchema,
@@ -85,6 +85,12 @@ const answer = (reading: Reading) =>
       },
     ],
     usage: { inputTokens: 600, cachedInputTokens: 0, outputTokens: 30 },
+  });
+
+const written = (draft: { answer: string | null; facts: string[] }) =>
+  scriptedResponse({
+    toolCalls: [{ id: 'c2', name: 'answer_client_text', arguments: JSON.stringify(draft) }],
+    usage: { inputTokens: 900, cachedInputTokens: 0, outputTokens: 40 },
   });
 
 function deps(w: World, provider: ScriptedProvider): ClientTextActorDeps {
@@ -295,6 +301,49 @@ describe('a client text read and acted on (AC-X-242…247)', () => {
     );
     expect(result).toEqual({ kind: 'routed', route: 'card', read: 'no_budget' });
     expect(await confirmedAt(w, today)).toBeNull();
+  });
+
+  it('drafts a checked answer to a question from the shop’s facts, sending nothing (S82a)', async () => {
+    const w = await newWorld(db);
+    const facts = await withTenant(db, w.tenantId, (tx) => shopFactsIn(tx));
+    const at = facts.findIndex((fact) => fact.ref === `service:${w.haircut.id}`);
+    const haircut = facts[at];
+    if (haircut === undefined) throw new Error('no haircut fact');
+    // The fact's own words: its price, if the world gives one, as the domain wrote it.
+    const words = `We do it: ${haircut.text}.`;
+    const provider = new ScriptedProvider([
+      answer({ intent: 'question', visit: null }),
+      written({ answer: words, facts: [`f${String(at + 1)}`] }),
+    ]);
+    const textId = await kept(w, 'How much is a haircut?', null);
+    const result = await actOnClientText(deps(w, provider), w.tenantId, { textId });
+    expect(result).toEqual({ kind: 'routed', route: 'answer', read: 'read' });
+    expect(await outcomeOf(w)).toEqual({
+      kind: 'answer',
+      answer: { words, facts: [{ ref: haircut.ref, label: haircut.label }] },
+    });
+    // The writer saw the facts by label and the text as untrusted, never Maria or an id.
+    const sent = JSON.stringify(provider.requests[1]);
+    expect(sent).toContain('untrusted');
+    expect(sent).not.toContain(w.haircut.id);
+    expect(sent).not.toContain('Maria');
+    expect(await pending(w)).toEqual([]);
+  });
+
+  it('offers the holding reply when no fact covers it or the answer makes a price up', async () => {
+    const w = await newWorld(db);
+    for (const draft of [
+      { answer: null, facts: [] },
+      { answer: 'Nails are $5 today!', facts: ['f1'] },
+    ]) {
+      const textId = await kept(w, 'Do you do nails?', null);
+      const provider = new ScriptedProvider([
+        answer({ intent: 'question', visit: null }),
+        written(draft),
+      ]);
+      await actOnClientText(deps(w, provider), w.tenantId, { textId });
+      expect(await outcomeOf(w)).toEqual({ kind: 'holding' });
+    }
   });
 
   it('puts a cancel in "Needs your OK", never cancelling by itself', async () => {

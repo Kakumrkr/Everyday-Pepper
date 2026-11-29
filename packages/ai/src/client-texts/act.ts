@@ -3,6 +3,7 @@ import {
   findAvailabilityIn,
   routeClientText,
   runningLatePush,
+  shopFactsIn,
   type ClientTextRoute,
   type RoutableVisit,
   type TemplateRuleDefaultsOf,
@@ -39,6 +40,7 @@ import {
 import { cancelBooking, moveBooking } from '../tools/catalog/bookings.js';
 import { writeRunner } from '../tools/runner.js';
 import type { ToolDeps } from '../tools/tool.js';
+import { answerClientText } from './answer.js';
 import { readClientText, type ClientTextReaderDeps } from './reader.js';
 
 // A kept client text, read and acted on (S81a.2, ADR-0073; AC-X-242…247): the worker's
@@ -123,22 +125,41 @@ export async function actOnClientText(
     timeZone,
   });
 
+  // A question (S82a, ADR-0074): the facts read, then the answer drafted outside a transaction.
+  const answered = route.kind === 'answer' ? await answer(deps, tenantId, text.body) : null;
+
   await withTenant(db, tenantId, async (tx) => {
-    const shown = await act(
-      tx,
-      deps,
-      { tenantId, textId: text.id, clientId: text.clientId },
-      route,
-      { timeZone, now },
-    );
+    const shown =
+      answered ??
+      (await act(tx, deps, { tenantId, textId: text.id, clientId: text.clientId }, route, {
+        timeZone,
+        now,
+      }));
     if (shown === null) return;
     await setClientTextCardOutcome(tx, {
       textId: text.id,
       outcome: shown,
-      ...(route.kind !== 'card' && { visit: route.visit }),
+      ...('visit' in route && { visit: route.visit }),
     });
   });
   return { kind: 'routed', route: route.kind, read: outcome.kind };
+}
+
+/**
+ * The card's answer to a question (AC-X-250, AC-X-251): the shop's facts read, then one drafted
+ * and checked; the holding reply when none covers it, the draft doesn't check or there's no
+ * budget. Never sent here: a person sends it from the card (`message.client_answer` asks).
+ */
+async function answer(
+  deps: ClientTextActorDeps,
+  tenantId: TenantId,
+  question: string,
+): Promise<ClientTextCardOutcome> {
+  const facts = await withTenant(deps.db, tenantId, (tx) => shopFactsIn(tx));
+  const outcome = await answerClientText(deps, tenantId, question, facts);
+  return outcome.kind === 'answer'
+    ? { kind: 'answer', answer: outcome.answer }
+    : { kind: 'holding' };
 }
 
 /** Does what the route says; what the card then says (`null`: nothing to add). */
@@ -150,6 +171,9 @@ async function act(
   at: { timeZone: string; now: Date },
 ): Promise<ClientTextCardOutcome | null> {
   switch (route.kind) {
+    // Drafted before the transaction (`answer`).
+    case 'answer':
+      return null;
     case 'card':
       return route.reason === 'which_visit' ? { kind: 'which_visit' } : null;
     case 'confirm': {
