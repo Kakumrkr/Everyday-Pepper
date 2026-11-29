@@ -32,6 +32,7 @@ import {
   changeFeedSettings,
   changeMemorySettings,
   createBusiness,
+  updateBookingPage,
   createClient,
   createTask,
   ManualClock,
@@ -57,7 +58,12 @@ import type { Embedder } from '../embedder.js';
 // filled in when a scripted answer is replayed and put back before a request is fingerprinted,
 // so a recorded cassette stays valid across runs.
 
-export const EvalWorldNameSchema = z.enum(['juniper', 'juniper_memory', 'juniper_feed']);
+export const EvalWorldNameSchema = z.enum([
+  'juniper',
+  'juniper_memory',
+  'juniper_feed',
+  'juniper_shop',
+]);
 export type EvalWorldName = z.infer<typeof EvalWorldNameSchema>;
 
 export interface EvalWorld {
@@ -194,16 +200,35 @@ export async function seedEvalWorld(
   });
   const owner = actorFor('owner');
 
+  // The shop's facts world (S82a): prices, a deposit on colour, an address and a policy.
+  const shop = name === 'juniper_shop';
   const haircut = await createService(db, owner, {
     name: 'Haircut',
     durationMinutes: 60,
     bufferAfterMinutes: 10,
+    ...(shop && { priceFromCents: 5500 }),
   });
   const colour = await createService(db, owner, {
     name: 'Colour',
     durationMinutes: 90,
     ...(name === 'juniper_memory' && { category: 'Color' }),
+    ...(shop && {
+      priceFromCents: 12_000,
+      priceToCents: 18_000,
+      deposit: { kind: 'fixed' as const, amountCents: 2500 },
+    }),
   });
+  if (shop) {
+    await updateBookingPage(db, owner, {
+      publicAddress: '48 Juniper Ave, Brooklyn, NY',
+      cancellationPolicy: 'Please let us know a day ahead if you can’t make it.',
+      depositRefundHours: 24,
+      cancellationFees: {
+        lateCancel: { kind: 'fixed', amountCents: 2000 },
+        noShow: { kind: 'none' },
+      },
+    });
+  }
   const jess = await createStaffMember(db, owner, {
     displayName: 'Jess',
     userId: jessId,
