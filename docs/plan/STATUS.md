@@ -7,7 +7,10 @@
 This file is kept short. The full history is in [session-log.md](session-log.md) (what every session did, its checks and leftovers) and [decisions.md](decisions.md) (every decision made in chat). Open them when a task needs that history; they are not needed to start a session.
 
 ## In progress
-Nothing in progress: S81b is closed ([PR #122](https://github.com/Kakumrkr/Everyday-Pepper/pull/122)). Next: S82a.
+**S82a · Answers from the shop's facts ("a"; branch `claude/sweet-carson-o5s4pz`, no PR).** Brief approved (user, 2026-11-29: "Start with your recommendations and complete the session successfully": D-1 the draft on the client-text card, sent by the Reply path; D-2 an edited draft is still AI words with the disclosure; D-3 business facts only, never a client's; D-4 one session, the eval set and legal move to S82a.2 if the context runs long).
+- Design: the domain builds a fact pack (services and prices, opening hours, address, cancellation policy, deposit terms, the owner's saved business facts), the model sees it by labels (f1…) and the text as untrusted, and answers with the labels it used; the domain checks every label, every $ amount against the cited facts and no link or contact, else the card offers the holding reply ("I'll check with the team", template words). `message.client_answer` asks only until S82b's pass^3. A sent answer keeps its fact refs (migration 0096) and ends with the AI disclosure.
+- Tasks: 1 ACs (AC-X-250…255, ADR-0074) · 2 contracts · 3 fact pack + check · 4 answer writer · 5 wiring (act, route, reply path) · 6 card UI with Why? · 7 top-up: `/dev/gallery/client-texts` screenshot of every outcome · 8 `client_answers` + `_safety` sets, scripted cassettes · 9 legal, export, deletion.
+- Done: 1 ACs and traceability. Next: task 2 (contracts).
 
 ## Last sessions
 - **S81b Phase 18 · Client texts understood, recorded (2026-11-28)** ([PR #122](https://github.com/Kakumrkr/Everyday-Pepper/pull/122); [ADR-0073](../adr/0073-client-texts-read.md) §S81b). Full entry in [session-log.md](session-log.md).
