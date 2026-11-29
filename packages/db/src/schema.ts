@@ -1641,16 +1641,17 @@ export const pushSubscriptions = pgTable(
 // once written, only a record's status fields may change (triggers in migration 0034).
 
 /**
- * The eighteen actions on the dial, for the checks (`AutonomyActionSchema`; S31: `rule.change`;
+ * The nineteen actions on the dial, for the checks (`AutonomyActionSchema`; S31: `rule.change`;
  * S37: `waitlist.change`; S55.2: `message.review_request`; S56a: `booking.no_show`,
- * `message.client`; S68: `payment.no_show_fee`; S78.2: `booking.release`).
+ * `message.client`; S68: `payment.no_show_fee`; S78.2: `booking.release`; S82a:
+ * `message.client_answer`).
  */
 const autonomyActionList = sql.raw(
   "'booking.create', 'booking.move', 'booking.cancel', 'booking.no_show', 'booking.release', " +
     "'booking_request.accept', 'time.block', 'client_note.save', 'rule.change', 'task.create', " +
     "'waitlist.change', 'message.confirmation', 'message.rebooking_nudge', " +
     "'message.waitlist_offer', 'message.bulk', 'message.review_request', 'message.client', " +
-    "'payment.no_show_fee'",
+    "'message.client_answer', 'payment.no_show_fee'",
 );
 const trustCode = (column: SQLWrapper) => sql`${column} ~ '^[a-z][a-z0-9_.:-]{0,63}$'`;
 const trustJsonSize = (column: SQLWrapper) => sql`octet_length(${column}::text) <= 8192`;
@@ -3621,6 +3622,11 @@ export const clientTexts = pgTable(
     sentByUserId: uuid('sent_by_user_id'),
     // The card the reply closed, opened again by Undo (none for a reply from the profile).
     feedItemId: uuid('feed_item_id'),
+    // `out` (S82a, ADR-0074): who wrote the words (`member`, `ai`: the card's answer, edited or
+    // not; `template`: the holding reply unchanged), and the facts an answer used (references
+    // only, `ShopFactRefSchema`), shown again in the client's export.
+    wordsBy: text('words_by'),
+    answerFacts: jsonb('answer_facts'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
@@ -3649,6 +3655,14 @@ export const clientTexts = pgTable(
     check(
       'client_texts_provider_known',
       sql`${table.provider} IS NULL OR ${table.provider} IN ('twilio', 'sandbox')`,
+    ),
+    check(
+      'client_texts_words_by_known',
+      sql`(${table.direction} = 'out') = (${table.wordsBy} IS NOT NULL) AND (${table.wordsBy} IS NULL OR ${table.wordsBy} IN ('member', 'ai', 'template'))`,
+    ),
+    check(
+      'client_texts_answer_facts_shape',
+      sql`${table.answerFacts} IS NULL OR (${table.wordsBy} = 'ai' AND jsonb_typeof(${table.answerFacts}) = 'array' AND jsonb_array_length(${table.answerFacts}) BETWEEN 1 AND 6 AND octet_length(${table.answerFacts}::text) <= 1024)`,
     ),
     check(
       'client_texts_provider_event_format',

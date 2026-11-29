@@ -335,6 +335,8 @@ describe('whose a text is (sms_reply_target, AC-X-229, AC-X-230)', () => {
         userId: newId(),
         feedItemId: null,
         at: new Date(now.getTime() - HOUR),
+        wordsBy: 'member',
+        answerFacts: null,
       });
     });
     expect((await smsReplyTarget(db, replied, now))?.tenantId).toBe(tenantA);

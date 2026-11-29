@@ -39,6 +39,7 @@ export const ACTION_LABEL: Record<AutonomyAction, string> = {
   'message.bulk': 'Message to many clients',
   'message.review_request': 'Review request',
   'message.client': 'Message to a client',
+  'message.client_answer': 'Answer to a client',
   'payment.no_show_fee': 'No-show fee',
 };
 
@@ -61,6 +62,7 @@ export const DIAL_LABEL: Record<AutonomyAction, string> = {
   'message.bulk': 'One message to more than 10 clients',
   'message.review_request': 'Asking clients for a review after a visit',
   'message.client': 'A message you ask me to send a client (running late, a reminder, a note)',
+  'message.client_answer': 'Answering a client’s question by text from your shop’s facts',
   'payment.no_show_fee': 'Charge a no-show the fee your policy allows',
 };
 
@@ -72,6 +74,8 @@ export const LOCKED_HELP: Partial<Record<AutonomyAction, string>> = {
   'booking.release':
     'Always needs your OK: the client is told, any deposit is refunded, and it can’t be undone.',
   'rule.change': 'Always needs your OK: a new rule changes when clients can book.',
+  'message.client_answer':
+    'Always needs your OK for now: you read each answer and its facts before it goes to a client.',
   'message.bulk':
     'Always needs your OK when more than 10 people would get it. This protects your clients from a costly mistake.',
   'payment.no_show_fee':
@@ -368,6 +372,9 @@ export function changeRows(
       add('What', null, MESSAGE_KIND_LABEL[text(after, 'kind') ?? ''] ?? null);
       add('Visit', null, span(after, 'time', 'endTime'));
       add('Message', null, text(after, 'message'));
+      return rows;
+    case 'message.client_answer':
+      // Never a proposal (S82a): an answer waits on the client's text card itself.
       return rows;
     case 'booking.release': {
       // `release_unconfirmed_booking` (S78.2): the visit, its top risk reason (S77, AC-X-213)

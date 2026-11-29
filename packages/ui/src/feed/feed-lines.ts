@@ -229,6 +229,11 @@ export function clientTextOutcomeLine(
         : `Free with ${staff}: ${freeTimes(outcome.times, timeZone)}. Reply to offer one.`;
     case 'which_visit':
       return `${item.names.client ?? 'The client'} has more than one visit booked. Reply to ask which one.`;
+    // A question (S82a, AC-X-252): the answer or the holding reply shows below this line.
+    case 'answer':
+      return 'I drafted an answer from your shop’s facts. Send it, or edit it first.';
+    case 'holding':
+      return 'None of your shop’s facts answers this, so I wrote no answer. Send “I’ll check with the team”, or reply yourself.';
   }
 }
 

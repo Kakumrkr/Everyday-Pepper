@@ -35,6 +35,8 @@ export interface ClientRepliesOptions {
   outboxKey: Buffer;
   /** Whether this deployment sends texts (`SMS_PROVIDER` set). */
   texts: boolean;
+  /** The public origin (`AUTH_BASE_URL`), for an AI answer's disclosure link (S82a). */
+  baseUrl: string;
   clock?: Clock;
 }
 
@@ -82,6 +84,7 @@ export class ClientRepliesController {
         replyToClientText(this.db, actorOf(tenant), clientId, request, {
           texts: this.options.texts,
           outboxKey: this.options.outboxKey,
+          baseUrl: this.options.baseUrl,
           clock: this.clock(),
         }),
       ),

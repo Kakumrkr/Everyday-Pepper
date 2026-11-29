@@ -83,6 +83,7 @@ export class AppModule {
         ClientRepliesModule.forRoot({
           outboxKey: outboxKeyFrom(config.outboxSecret),
           texts: config.textsOn,
+          baseUrl: config.auth.baseUrl,
         }),
         PaymentsModule.forRoot({
           config: config.payments,

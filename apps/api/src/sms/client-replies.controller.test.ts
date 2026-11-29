@@ -69,7 +69,7 @@ beforeAll(async () => {
     imports: [
       FakeConnectionsModule,
       AuthModule.forRoot({ baseUrl: ORIGIN, secret: 'x'.repeat(32) }),
-      ClientRepliesModule.forRoot({ outboxKey: Buffer.alloc(32, 7), texts: true }),
+      ClientRepliesModule.forRoot({ outboxKey: Buffer.alloc(32, 7), texts: true, baseUrl: ORIGIN }),
     ],
   })
     .overrideProvider(AuthService)

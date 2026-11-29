@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { ServiceIdSchema, StaffMemberIdSchema } from './appointments.js';
 import { BookingIdSchema } from './bookings.js';
+import { ClientAnswerSchema } from './client-answers.js';
 import { CLIENT_TEXT_READ_LIMITS } from './client-text-reading.js';
 import { ClientIdSchema } from './clients.js';
 import { MailingAddressSchema } from './drafts.js';
@@ -165,8 +166,8 @@ export type DailyBriefingPayload = z.infer<typeof DailyBriefingPayloadSchema>;
 /**
  * What Pepper did with the card's latest text once it was read (S81a.2, ADR-0073; AC-X-247):
  * confirmed the visit, told its staff member the client is late, a cancel or a move waiting for
- * an OK ("Needs your OK"), the free times near the one asked for, or more than one visit fits.
- * Absent: not read (no model), or nothing to say.
+ * an OK ("Needs your OK"), the free times near the one asked for, or more than one visit fits;
+ * for a question, an answer to send or the holding reply (S82a). Absent: not read (no model), or nothing to say.
  */
 export const ClientTextCardOutcomeSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('confirmed') }).strict(),
@@ -182,6 +183,10 @@ export const ClientTextCardOutcomeSchema = z.discriminatedUnion('kind', [
     .object({ kind: z.literal('free_times'), times: z.array(UtcDateTimeSchema).min(1).max(3) })
     .strict(),
   z.object({ kind: z.literal('which_visit') }).strict(),
+  // A question (S82a, ADR-0074; AC-X-252): a checked answer from the shop's facts, waiting for
+  // a person to send it, or the holding reply when no fact covers it.
+  z.object({ kind: z.literal('answer'), answer: ClientAnswerSchema }).strict(),
+  z.object({ kind: z.literal('holding') }).strict(),
 ]);
 export type ClientTextCardOutcome = z.infer<typeof ClientTextCardOutcomeSchema>;
 

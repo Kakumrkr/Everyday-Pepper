@@ -231,6 +231,10 @@ export interface BusinessExportData {
     direction: string;
     body: string;
     sentByUserId: string | null;
+    /** A reply's author (S82a): `member`, `ai` or `template`; `null` for a client's text. */
+    wordsBy: string | null;
+    /** The facts an AI answer used, as references (S82a, AC-X-253). */
+    answerFacts: unknown;
     createdAt: Date;
   }[];
   /** Consents to the business's texts (S61, ADR-0065 §7): its TCPA records, revoked ones too. */

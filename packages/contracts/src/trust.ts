@@ -39,6 +39,7 @@ export const AutonomyActionSchema = z.enum([
   'message.bulk',
   'message.review_request',
   'message.client',
+  'message.client_answer',
   'payment.no_show_fee',
 ]);
 export type AutonomyAction = z.infer<typeof AutonomyActionSchema>;
@@ -195,6 +196,17 @@ export const AUTONOMY_ACTIONS = {
     defaultLevel: 'ask',
     allowsAuto: true,
     permission: 'bookings.manage',
+    undo: UNTIL_SENT,
+  },
+  // An answer to a client's question from the shop's facts (S82a, ADR-0074): it reaches a
+  // client in words the AI wrote, so a person sends it ("ask" only until S82b's recording
+  // shows the model never invents one, pass^3).
+  'message.client_answer': {
+    riskTier: 'external_or_irreversible',
+    defaultLevel: 'ask',
+    allowsAuto: false,
+    askOnly: true,
+    permission: 'clients.manage',
     undo: UNTIL_SENT,
   },
   'message.bulk': {

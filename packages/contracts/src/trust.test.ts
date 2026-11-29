@@ -71,6 +71,7 @@ describe('AUTONOMY_ACTIONS', () => {
       'message.bulk': 'ask',
       'message.review_request': 'ask',
       'message.client': 'ask',
+      'message.client_answer': 'ask',
       'payment.no_show_fee': 'ask',
     });
   });
@@ -82,6 +83,7 @@ describe('AUTONOMY_ACTIONS', () => {
     expect(locked).toEqual([
       'booking.release',
       'rule.change',
+      'message.client_answer',
       'message.bulk',
       'payment.no_show_fee',
     ]);

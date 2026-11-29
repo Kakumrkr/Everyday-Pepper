@@ -1,8 +1,10 @@
 import {
   ClientIdSchema,
+  ShopFactRefSchema,
   SmsPhoneSchema,
   TenantIdSchema,
   type ClientId,
+  type ShopFactRef,
   type TenantId,
 } from '@pepper/contracts';
 import { and, asc, desc, eq, gt, sql } from 'drizzle-orm';
@@ -88,8 +90,16 @@ export async function insertClientTextReply(
     /** The card the reply closed (Undo opens it again); `null` from the profile. */
     feedItemId: string | null;
     at: Date;
+    /** Who wrote the words (S82a): a member, the AI (the card's answer) or a template. */
+    wordsBy: 'member' | 'ai' | 'template';
+    /** The facts an AI answer used (references only); `null` for any other reply. */
+    answerFacts: readonly ShopFactRef[] | null;
   },
 ): Promise<ClientTextRow> {
+  const keepsFacts = input.answerFacts !== null;
+  if (keepsFacts !== (input.wordsBy === 'ai' && (input.answerFacts?.length ?? 0) > 0)) {
+    throw new Error('Only an AI answer keeps its facts, and it keeps at least one');
+  }
   const [row] = await tx
     .insert(clientTexts)
     .values({
@@ -99,6 +109,11 @@ export async function insertClientTextReply(
       outboxMessageId: Id.parse(input.outboxMessageId),
       sentByUserId: Id.parse(input.userId),
       feedItemId: input.feedItemId === null ? null : Id.parse(input.feedItemId),
+      wordsBy: input.wordsBy,
+      answerFacts:
+        input.answerFacts === null
+          ? null
+          : input.answerFacts.map((ref) => ShopFactRefSchema.parse(ref)),
       createdAt: input.at,
     })
     .returning();
@@ -214,6 +229,8 @@ export async function listClientTextsForExport(tx: TenantTx): Promise<
     direction: string;
     body: string;
     sentByUserId: string | null;
+    wordsBy: string | null;
+    answerFacts: unknown;
     createdAt: Date;
   }[]
 > {
@@ -224,6 +241,8 @@ export async function listClientTextsForExport(tx: TenantTx): Promise<
       direction: clientTexts.direction,
       body: clientTexts.body,
       sentByUserId: clientTexts.sentByUserId,
+      wordsBy: clientTexts.wordsBy,
+      answerFacts: clientTexts.answerFacts,
       createdAt: clientTexts.createdAt,
     })
     .from(clientTexts)
