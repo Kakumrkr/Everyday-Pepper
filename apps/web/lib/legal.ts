@@ -40,7 +40,7 @@ export const LEGAL_DRAFT_NOTICE =
   'It describes how Pepper works today and waits for a lawyer’s review, so it isn’t in force yet. The company’s legal name, address and governing state are added before it is.';
 
 /** The date both texts last changed. */
-const UPDATED = '2026-11-27';
+const UPDATED = '2026-11-29';
 
 /** Where a person writes to us: the help centre's form, open without an account. */
 const CONTACT = { text: 'Write to us', href: HELP_CONTACT_PATH } as const;
@@ -135,6 +135,9 @@ export const PRIVACY: LegalDocument = {
         ),
         p(
           `A text whose words the AI wrote says so too: its last line starts “${SMS_AI_DISCLOSURE_LEAD}” and links here.`,
+        ),
+        p(
+          'If you text a business that uses Pepper, its AI may read your text to see what it asks: a yes, a cancel, another time, running late or a question. It is shown your words and the times of your next visits, never your name or number. For a question, it may draft an answer from the business’s own facts only (its services and prices, opening hours, address, policies and deposits, and notes the business saved about itself), and a person at the business reads the draft and chooses to send it. If no fact answers it, the business replies itself. The business keeps which facts an answer used, with the text, for 90 days.',
         ),
         list(
           'Don’t want invitations like it? Each has an unsubscribe link at the bottom, and one tap stops them all from that business. A note about your appointment comes straight from the business: reply to it, or ask them.',
