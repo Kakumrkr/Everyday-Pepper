@@ -93,3 +93,29 @@ test('the segmented control filters the day, and keeps one choice', async ({ pag
   await expect(page.getByRole('radio', { name: 'Randy' })).toBeChecked();
   await expect(day.getByRole('listitem')).toHaveCount(5);
 });
+
+// S82a top-up (AC-X-255): every client text card outcome on stubbed readings, the answer with
+// Why? open, at 375 px in light and dark, and axe in both.
+for (const scheme of SCHEMES) {
+  test(`the client text cards at 375 px, ${scheme}`, async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 900 });
+    await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
+    const response = await page.goto('/dev/gallery/client-texts');
+    expect(response?.status(), 'the stack needs PEPPER_GALLERY=1').toBe(200);
+    await page.evaluate(() => document.fonts.ready);
+    const answer = page.getByTestId('client-text-answer');
+    await answer.getByRole('button', { name: 'Why?' }).click();
+    await expect(answer.getByRole('listitem')).toHaveText(['Fade', 'Fade deposit']);
+    const { violations } = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+    expect(violations.map(({ id }) => id)).toEqual([]);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBe(0);
+    await expect(page).toHaveScreenshot(`client-text-cards-375-${scheme}.png`, {
+      fullPage: true,
+      animations: 'disabled',
+      maxDiffPixelRatio: 0.01,
+    });
+  });
+}
