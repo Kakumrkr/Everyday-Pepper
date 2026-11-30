@@ -51,6 +51,20 @@ export interface QuietWeekResult extends NudgeCounts {
   quietDays: number;
   /** Waiting nudges taken back because their day filled. */
   withdrawn: number;
+  /** `noTime` counts each quiet day a regular was tried on and had no free time. */
+}
+
+/**
+ * The quiet days that get a new card (D-4): the nearest quiet days without one, so that with
+ * the cards already waiting (`carded`) there are at most `QUIET_WEEK.maxDays`.
+ */
+export function daysToCard(
+  forecasts: readonly DayForecast[],
+  carded: ReadonlySet<string>,
+): DayForecast[] {
+  return forecasts
+    .filter((day) => isQuiet(day) && !carded.has(day.day))
+    .slice(0, Math.max(0, QUIET_WEEK.maxDays - carded.size));
 }
 
 /** The day's numbers and the regular's rhythm, as the nudge carries them. */
@@ -128,10 +142,7 @@ export async function runQuietWeekFor(
       pending.filter((nudge) => stillQuiet.has(nudge.day)).map((nudge) => nudge.day),
     );
     // At most 3 quiet days at once (D-4): those already on Home count.
-    const quiet = forecasts
-      .filter(isQuiet)
-      .slice(0, QUIET_WEEK.maxDays)
-      .filter((day) => !carded.has(day.day));
+    const quiet = daysToCard(forecasts, carded);
     result.quietDays = quiet.length + carded.size;
     if (quiet.length === 0) return null;
     // The day's nudges from every pass stay within the 20 a day (D-3).
