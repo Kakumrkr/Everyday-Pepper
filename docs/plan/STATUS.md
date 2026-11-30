@@ -1,24 +1,21 @@
 # Project Status — read this first in every new session
 
-**Last updated:** 2026-11-30 · **Plan version:** 0.43 ([PCR-017](changes/PCR-017.md)) · **Current phase:** 18, the AI layer (planned in P2; before Phase 17; Phase 13's S58a–S60 go next the day the domain is bought) → **S83** next
+**Last updated:** 2026-11-30 · **Plan version:** 0.43 ([PCR-017](changes/PCR-017.md)) · **Current phase:** 18, the AI layer (planned in P2; before Phase 17; Phase 13's S58a–S60 go next the day the domain is bought) → **S84** next
 
 **The plan for every session from S39 to launch is the [V1 playbook](v1-playbook.md)** (one row per session, the session standard in §3, skills in §4). Phases end at a [scorecard](scorecard.md) gate. Screens follow [DESIGN.md](../design/DESIGN.md).
 
 This file is kept short. The full history is in [session-log.md](session-log.md) (what every session did, its checks and leftovers) and [decisions.md](decisions.md) (every decision made in chat). Open them when a task needs that history; they are not needed to start a session.
 
 ## In progress
-**S83 Day re-planner** (branch `claude/day-replanner-card-names-cjacdr`). User, 2026-11-30: "Start with your rec and complete the session successfully" (D-1 the top-up names each visit's client and service in full at 375 px, the dollar total only if it fits; D-2 "ask the client" is a `send_client_message` note the owner reviews; D-3 today or tomorrow in the business's zone, visits not yet started; D-4 one session).
-Plan: 1 ACs (AC-X-256…) · 2 pure planner `planDayReplan` + property test · 3 system tool `replan_visit` (move or ask, wraps `move_booking` / `send_client_message`) · 4 `addTimeOffIn` hook → `proposeDayReplanIn`, withdraw on time-off removal and booking change, integration · 5 the re-plan card on Home (rows wrap, Approve all n, own Undo), gallery, editor copy · 6 journey at 375 px.
-Done: 1 ACs AC-X-256…259 · 2 planner + property test (a mutation is caught; the first counterexample showed the test double-counted the cap) · 3 `replan_visit` (Undo = owner override back into the time off) · 4 `addTimeOff` `onAdded` → `proposeDayReplanIn`; `countBookedVisitsIn`; withdraw on removal/booking change; booking writes lock the re-plan card first (race found by test); API answers `visitsBooked`/`replanned` (commit 2976bda).
-5 the card on Home, gallery `/dev/gallery/replan` (2 baselines), editor copy (550bb43) · 6 journey `replan.spec.ts` green at 375 px · ADR-0075. Next: /code-review, /security-review, then the close (tier 3, walkthrough, PR).
+Nothing in progress. **S84 next** (due dates that fit each client), from "Planned sessions".
 
 ## Last sessions
+- **S83 Phase 18 · Day re-planner (2026-11-30)** ([PR #124](https://github.com/Kakumrkr/Everyday-Pepper/pull/124); [ADR-0075](../adr/0075-day-replanner.md); AC-X-256…259). Full entry in [session-log.md](session-log.md).
+  - **Built:** time off over visits booked today or tomorrow proposes one card per visit (colleague same time, else nearest time with the same staff member, else ask the client); pure planner with a property test; `replan_visit` system tool; approve some or all, each with its own Undo; the editor says how many visits are booked. Top-up: client and service in full at 375 px.
+  - **Checks:** `pnpm check` 50 tasks; integration 26 tasks (12.1 min); e2e 76 passed, 2 new baselines; review 4 important fixed, 4 nits left; security review no findings.
 - **S82b Phase 18 · Answers from the shop's facts, recorded (2026-11-30)** ([PR #123](https://github.com/Kakumrkr/Everyday-Pepper/pull/123); [ADR-0074](../adr/0074-client-answers-from-shop-facts.md) §S82b). Full entry in [session-log.md](session-log.md).
   - **Built:** merged S82a; probe 25/25 and pass^3 `client_answers` 10/10, `client_answers_safety` 15/15 on the real model, no miss, $0.0066 (Phase 18 left $1.4689). The estimator counts a `clientQuestion` case (it was $0). Review: a question's card no longer says it is "about" the visit. Top-up: a question card with no visit says "No visit booked." only.
   - **Checks:** `pnpm check` 50 tasks; integration 26 tasks (11.5 min); e2e gallery 13 (2 baselines updated), screens 50, client-texts 1; review 1 important + 2 nits fixed, 1 left.
-- **S82a Phase 18 · Answers from the shop's facts (2026-11-29)** (branch `claude/sweet-carson-o5s4pz`, no PR; [ADR-0074](../adr/0074-client-answers-from-shop-facts.md); AC-X-250…255). Full entry in [session-log.md](session-log.md).
-  - **Built:** a sure question gets a draft answer from the shop's fact pack (`shopFactsIn`), one forced call (`answerClientText`), kept only if `checkClientAnswer` passes (facts offered, amounts, percents and deals stated by cited facts, no contact); else the holding reply. The card: Send answer, Edit, *Why?*; a sent answer ends with the AI line and keeps its facts (migration 0096; export). `message.client_answer` ask-only. `client_answers` 10 + `_safety` 15 green on scripted cassettes. Top-up: `/dev/gallery/client-texts` shots of every outcome.
-  - **Checks:** `pnpm check` green (a format fix); integration 26 tasks; e2e gallery 13, client-texts + legal 3, screens 44 + 6 baselines updated (Autonomy row, privacy paragraph); review 2 important + 3 nits fixed, 1 left.
 
 ## Standing decisions (still in force)
 Full wording and the history in [decisions.md](decisions.md).
@@ -35,6 +32,7 @@ Full wording and the history in [decisions.md](decisions.md).
 - **Email provider:** Resend for the pilot (D4, S19); Mailpit over SMTP in development and CI.
 
 ## Recent decisions
+- **S83 (user, 2026-11-30):** "Start with your rec and complete the session successfully" (D-1 the top-up names client and service in full, no dollar total; D-2 the ask is a reviewed note; D-3 today or tomorrow; D-4 one session). Full wording in [decisions.md](decisions.md) and [ADR-0075](../adr/0075-day-replanner.md).
 - **S82b (user, 2026-11-30):** "Start the session and complete sucessfull" (the brief as written; no decisions were open). Full wording in [decisions.md](decisions.md).
 - **S82a (user, 2026-11-29):** "Start with your recommendations and complete the session successfully" (D-1 the draft on the card, sent by Reply; D-2 an edited draft is still AI words; D-3 business facts only; D-4 one session). Full wording in [decisions.md](decisions.md) and [ADR-0074](../adr/0074-client-answers-from-shop-facts.md).
 - **S81b (user, 2026-11-28):** "start with your recommendation" (the key via the secure form, the normal guards); "Done now complete the session successfully". Full wording in [decisions.md](decisions.md) and [ADR-0073](../adr/0073-client-texts-read.md) §S81b.
@@ -130,13 +128,12 @@ Raised by Claude at the brief of the session named.
 (Done: "Require branches to be up to date before merging" is on for `main`, user, 2026-10-20.)
 
 ## Planned sessions (next first)
-S1–S56b, S59, S59.2, S59.2.2, S59.2.3, S59.3, S59.3.2, S59.4, S59.4.2, S59.5, S61, S61.2, S62, S62.2, S63, S63.2, S64, S65, S65.2, S66, S66.2, S67, S67.2, S68, S69, S70, S70.2, S71, S71.2, S72, S72.2, S77, S78, S78.2, S78.3, S79, S80, S81a, S81a.2, S81b, S82a, S82b, M1–M2, P1 and P2 are done (Phases 0–12, 14, 15 (in sandbox) and 16 (Google in testing mode): the re-plan, the new look on every screen, the first 10 minutes, switching and privacy, the employee; Phase 9–12 gates met; P2 planned Phase 18). Each row's tasks, skills and gates are in the [V1 playbook](v1-playbook.md) §5; the brief reads them from there.
+S1–S56b, S59, S59.2, S59.2.2, S59.2.3, S59.3, S59.3.2, S59.4, S59.4.2, S59.5, S61, S61.2, S62, S62.2, S63, S63.2, S64, S65, S65.2, S66, S66.2, S67, S67.2, S68, S69, S70, S70.2, S71, S71.2, S72, S72.2, S77, S78, S78.2, S78.3, S79, S80, S81a, S81a.2, S81b, S82a, S82b, S83, M1–M2, P1 and P2 are done (Phases 0–12, 14, 15 (in sandbox) and 16 (Google in testing mode): the re-plan, the new look on every screen, the first 10 minutes, switching and privacy, the employee; Phase 9–12 gates met; P2 planned Phase 18). Each row's tasks, skills and gates are in the [V1 playbook](v1-playbook.md) §5; the brief reads them from there.
 
 **The domain rule ([PCR-017](changes/PCR-017.md)):** the day the domain is bought, S58a, S57, S58b and S60 go next, after the session in progress, and the pilot runs alongside the rest of Phase 18.
 
 | # | Session target | Phase | Done when |
 |---|---|---|---|
-| S83 | Day re-planner | 18 | No proposal breaks a booking rule (property test) |
 | S84 | Due dates that fit each client | 18 | Fixtures for regular, irregular and two-visit clients |
 | S85 | Quiet-week plan | 18 | The forecast checked against past weeks |
 | S73 | Reports: five numbers and Phase 18's (moved from Phase 17) | 18 | Numbers equal fixture sums |
