@@ -140,6 +140,7 @@ describe('QuietCard', () => {
       </QuietCard>,
     );
     expect(screen.queryByRole('button', { name: /Send all/ })).toBeNull();
+    expect(screen.getByText(/Each gets an email with one open time/)).toBeTruthy();
     expect(screen.getByText('Sent')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Undo' })).toBeTruthy();
   });

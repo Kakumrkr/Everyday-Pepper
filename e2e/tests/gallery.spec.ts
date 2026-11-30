@@ -189,6 +189,9 @@ for (const scheme of SCHEMES) {
     await expect(
       page.getByTestId('gallery-quiet-new').getByRole('heading', { level: 3 }),
     ).toHaveText('Thursday, Dec 10 is 10% booked. Offer Thursday times to 1 due regular?');
+    await expect(page.getByTestId('gallery-quiet-new')).toContainText(
+      'They get an email with one open time.',
+    );
     for (const line of await page
       .locator('[data-testid="quiet-first"], [data-testid="quiet-who"]')
       .all()) {

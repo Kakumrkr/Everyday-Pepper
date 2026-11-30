@@ -193,8 +193,9 @@ export function QuietCard({
           {lines.first}
         </p>
         <p className="m-0 type-body text-ink-2">
-          {lines.usual === null ? '' : `${lines.usual} `}Each gets an email with one open time.
-          Nothing is sent until you tap.
+          {lines.usual === null ? '' : `${lines.usual} `}
+          {regulars === 1 ? 'They get' : 'Each gets'} an email with one open time. Nothing is sent
+          until you tap.
         </p>
       </div>
       {pending > 1 && onSendAll !== undefined ? (
