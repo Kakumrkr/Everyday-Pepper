@@ -294,10 +294,20 @@ describe('an answer from the shop’s facts (S82a, AC-X-252)', () => {
     },
   };
 
-  it('with no visit, does not ask for a reply the draft already is (S82b top-up)', () => {
-    expect(feedLine(item({ outcome: ANSWER, nextVisitStartsAt: null }), NY, NOW).why).toBe(
-      'No visit booked.',
-    );
+  it('with no visit, does not ask for a reply the card already offers (S82b top-up)', () => {
+    for (const outcome of [ANSWER, { kind: 'holding' as const }]) {
+      expect(feedLine(item({ outcome, nextVisitStartsAt: null }), NY, NOW).why).toBe(
+        'No visit booked.',
+      );
+    }
+  });
+
+  it('never says a question is about the visit, only that one is booked (S82b review)', () => {
+    for (const outcome of [ANSWER, { kind: 'holding' as const }]) {
+      expect(feedLine(item({ outcome }), NY, NOW).why).toBe(
+        'Likely about their next visit: Thu, Nov 5, 2:00 pm for Haircut with Jess.',
+      );
+    }
   });
 
   it('shows the draft, sends it as the answer, and Why? lists its facts', async () => {

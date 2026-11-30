@@ -182,15 +182,17 @@ export function feedLine(item: FeedItem, timeZone: string, now: number): FeedLin
           : `${client} sent ${count(texts, 'text')}, the last ${when}`;
       const service = item.names.service === null ? '' : ` for ${item.names.service}`;
       const withStaff = item.names.staff === null ? '' : ` with ${item.names.staff}`;
-      // S81a.2 (AC-X-247): once read, the card is about the visit the text was about.
+      // S81a.2 (AC-X-247): once read, the card is about the visit the text was about. A question
+      // (S82a's answer or holding reply) isn't about a visit, so it keeps the "likely" line.
       const outcome = item.payload.outcome;
-      const read = outcome !== undefined && outcome.kind !== 'which_visit';
+      const question = outcome?.kind === 'answer' || outcome?.kind === 'holding';
+      const read = outcome !== undefined && outcome.kind !== 'which_visit' && !question;
       return {
         title: sent,
         why:
           nextVisitStartsAt === null
-            ? // S82b: a drafted answer is already the reply; don't ask for one.
-              outcome?.kind === 'answer'
+            ? // S82b: the card already offers the reply; don't ask for one.
+              question
               ? 'No visit booked.'
               : 'No visit booked. Reply to answer by text.'
             : read
