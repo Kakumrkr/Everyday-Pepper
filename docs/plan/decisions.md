@@ -702,3 +702,13 @@ Every decision the user made in chat, and the defaults Claude chose that the use
     - two known limits handed to S78 (a business's cancel counts against the client; `not_confirmed` without a reminder).
 - **S82b (user, 2026-11-30):** "Start the session and complete sucessfull" (to the Session Brief, which had no open questions). Taken: merge S82a, probe and record `client_answers` and `client_answers_safety` once under Phase 18's cap with no cap raised, fix misses without loosening `checkClientAnswer`, the top-up on the visit line, the one PR. Results in [ADR-0074](../adr/0074-client-answers-from-shop-facts.md) §S82b.
 - **S83 (user, 2026-11-30):** "Start with your rec and complete the session successfully" (to the Session Brief). Taken: D-1 the top-up names each visit's client and service in full at 375 px, the dollar total left out (the playbook row's top-up, not needed for the card to work); D-2 "ask the client" is a `send_client_message` note the owner reviews, no new kind of text; D-3 today or tomorrow in the business's zone, visits not yet started; D-4 one session. Claude, in the session: Undo puts a visit back as the owner's override (its old place is inside the time off); booking writes lock the re-plan card before the booking (a race the tests found); the chat's `block_time` doesn't propose a re-plan (it would change a chat tool). Full design in [ADR-0075](../adr/0075-day-replanner.md).
+- **S84 (user, 2026-11-30):** "Start with your recommendation and complete the session successfully" (to the Session Brief). Taken:
+  - **D-1** the client's own gaps come first from 3 visits, whatever the service says.
+  - **D-2** one visit gives nothing, even when the service names an interval.
+  - **D-3** the usual range is the 25th to 75th percentile of the last 8 gaps; slipping starts at the range's end, at least a week after the due day; with two visits, the service's interval ±25%.
+  - **D-4** one session.
+  - **Claude (review):**
+    - two bookings on one day are one visit;
+    - while a client's nudge waits on an OK, a moved due day opens no second card;
+    - the two-visit line names the service's own interval, not the ±25% band.
+  - Results in [ADR-0076](../adr/0076-due-dates-from-client-rhythm.md).
