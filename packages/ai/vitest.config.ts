@@ -31,6 +31,10 @@ export default defineConfig({
         // The release card's proposal in the reminder job's transaction (S78.2): proven against
         // Postgres in `drafts/release.int.test.ts`; its words are the ui labels' (unit-tested).
         'src/drafts/release.ts',
+        // The day re-plan's cards in the time off's transaction (S83): proven against Postgres in
+        // `drafts/replan.int.test.ts`; its choices are the planner's (property-tested in
+        // appointments) and its words the ui's `replanLines`.
+        'src/drafts/replan.ts',
         // A client text's job in the business's transactions (S81a.2): proven against Postgres in
         // `client-texts/act.int.test.ts`; its decisions are `routeClientText`'s (unit-tested in
         // appointments) and its words the ui's `clientTextOutcomeLine`.
