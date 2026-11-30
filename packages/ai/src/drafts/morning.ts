@@ -20,6 +20,7 @@ import {
   toZoned,
   type AvailableSlot,
   type TemplateDrafts,
+  type QuietDayNudge,
   type TemplateId,
   type TenantId,
   type TrustJson,
@@ -76,6 +77,16 @@ export interface MorningDraftsOptions extends Omit<DraftWriterDeps, 'provider'> 
   draftsOf: (templateId: TemplateId | null) => TemplateDrafts;
   insightsOf: InsightsOptions['insightsOf'];
   templateRuleDefaults?: TemplateRuleDefaultsOf;
+  /**
+   * The quiet-week pass (S85, ADR-0077; `runQuietWeekFor`), run right after the morning's
+   * nudges as the same AI, when the nudges ran and the budget lasted. The worker sets it; the
+   * evals' worlds don't, so their cassettes stay as they were.
+   */
+  quietWeek?: (
+    db: Database,
+    tenantId: TenantId,
+    context: { ai: Actor; deps: ToolDeps },
+  ) => Promise<{ drafted: number; failed: number }>;
 }
 
 export type MorningDraftsResult =
@@ -131,7 +142,7 @@ export function proposalFailureOf(error: unknown): 'refused' | 'failed' {
 }
 
 /** A due regular with what the writer and the nudge need. */
-interface Candidate {
+export interface Candidate {
   item: DraftableRebooking;
   slot: AvailableSlot;
   serviceId: string;
@@ -186,7 +197,7 @@ export async function runMorningDraftsFor(
     ? await withTenant(db, tenantId, (tx) =>
         candidatesFor(tx, ai, {
           timeZone: claim.tenant.timeZone,
-          tomorrow,
+          day: tomorrow,
           now,
           business: { name: claim.tenant.name, voice: claim.drafts.voice },
           templateRuleDefaults: options.templateRuleDefaults,
@@ -207,18 +218,77 @@ export async function runMorningDraftsFor(
     emails: options.emails,
   };
   // Candidates exist only with a model (`parts.nudges`).
-  const writer = options.provider;
+  if (options.provider !== null) {
+    await proposeNudges(db, tenantId, candidates, {
+      ai,
+      deps,
+      writer: { provider: options.provider, reserve: options.reserve },
+      clock: options.clock,
+      keyOf: (candidate) => `nudge.${candidate.item.itemId}.${formatDate(claim.today)}`,
+      result,
+    });
+  }
+
+  // The quiet days ahead (S85): their nudges count in this morning's drafts.
+  if (claim.parts.nudges && result.noBudget === 0 && options.quietWeek !== undefined) {
+    const quiet = await options.quietWeek(db, tenantId, { ai, deps });
+    result.drafted += quiet.drafted;
+    result.failed += quiet.failed;
+  }
+
+  // Yesterday's visits (S55.2): a thank-you asking for a review, when the business has its link.
+  let reviewRequests = 0;
+  let reviewsRefused = 0;
+  if (claim.parts.reviews) {
+    const reviews = await draftReviewRequestsFor(db, tenantId, {
+      ai,
+      deps,
+      timeZone: claim.tenant.timeZone,
+      today: formatDate(claim.today),
+      clock: options.clock,
+    });
+    reviewRequests = reviews.drafted;
+    reviewsRefused = reviews.refused;
+    result.failed += reviews.failed;
+  }
+  return { outcome: 'ran', ...result, reviewRequests, reviewsRefused };
+}
+
+/** What proposing a pass's nudges came to. */
+export interface NudgeCounts {
+  drafted: number;
+  refused: number;
+  noTime: number;
+  noBudget: number;
+  failed: number;
+}
+
+/**
+ * Writes each candidate's words with the routine model (outside any transaction: a model call
+ * never holds one open) and proposes its nudge for an owner's or manager's OK, linked to the
+ * regular's feed item. Stops at the first `no_budget`. The morning drafts and the quiet-week
+ * pass (S85) share it.
+ */
+export async function proposeNudges(
+  db: Database,
+  tenantId: TenantId,
+  candidates: readonly Candidate[],
+  context: {
+    ai: Actor;
+    deps: ToolDeps;
+    writer: DraftWriterDeps;
+    clock: Clock;
+    keyOf: (candidate: Candidate) => string;
+    /** The quiet day a nudge offers its time on (S85), for Home's one card a day. */
+    quietOf?: (candidate: Candidate) => QuietDayNudge;
+    result: NudgeCounts;
+  },
+): Promise<void> {
+  const { result } = context;
   for (const candidate of candidates) {
-    // Never true (no candidates without a model); it narrows `writer` for the call below.
-    if (writer === null) break;
     let written: Awaited<ReturnType<typeof writeDraft>>;
     try {
-      // Outside any transaction: a model call never holds one open.
-      written = await writeDraft(
-        { provider: writer, reserve: options.reserve },
-        tenantId,
-        candidate.facts,
-      );
+      written = await writeDraft(context.writer, tenantId, candidate.facts);
     } catch {
       result.failed += 1;
       continue;
@@ -240,16 +310,17 @@ export async function runMorningDraftsFor(
       draft: written.draft,
       // The model wrote these words: the email says so (S59.5, AC-X-55).
       wordsBy: 'ai',
+      ...(context.quietOf !== undefined && { quiet: context.quietOf(candidate) }),
     };
     try {
       await withTenant(db, tenantId, async (tx) => {
         const proposal = await proposeForBusiness(
           tx,
-          ai,
-          writeRunner(sendRebookingNudge, deps, payload).runner,
+          context.ai,
+          writeRunner(sendRebookingNudge, context.deps, payload).runner,
           {
             payload,
-            idempotencyKey: `nudge.${candidate.item.itemId}.${formatDate(claim.today)}`,
+            idempotencyKey: context.keyOf(candidate),
             explanation: {
               requestMessageId: null,
               steps: [{ tool: 'write_draft', input: {} }],
@@ -265,7 +336,7 @@ export async function runMorningDraftsFor(
             // The client's own name went to the model.
             untrustedContext: true,
           },
-          { clock: options.clock },
+          { clock: context.clock },
         );
         await linkFeedItemToProposal(tx, candidate.item.itemId, proposal.id);
       });
@@ -274,47 +345,35 @@ export async function runMorningDraftsFor(
       result[proposalFailureOf(error)] += 1;
     }
   }
-
-  // Yesterday's visits (S55.2): a thank-you asking for a review, when the business has its link.
-  let reviewRequests = 0;
-  let reviewsRefused = 0;
-  if (claim.parts.reviews) {
-    const reviews = await draftReviewRequestsFor(db, tenantId, {
-      ai,
-      deps,
-      timeZone: claim.tenant.timeZone,
-      today: formatDate(claim.today),
-      clock: options.clock,
-    });
-    reviewRequests = reviews.drafted;
-    reviewsRefused = reviews.refused;
-    result.failed += reviews.failed;
-  }
-  return { outcome: 'ran', ...result, reviewRequests, reviewsRefused };
 }
 
 /**
- * The due regulars who can be emailed, most overdue first, each with a free time tomorrow for
- * their last service (their staff member first, else anyone who offers it) and the facts the
- * writer may know.
+ * The due regulars who can be emailed, most slipping first, each with a free time on `day`
+ * (tomorrow for the morning drafts, a quiet day for S85) for their last service (their staff
+ * member first, else anyone who offers it) and the facts the writer may know. `items`: the
+ * regulars to look at (by default every draftable one); `limit`: candidates at most.
  */
-async function candidatesFor(
+export async function candidatesFor(
   tx: TenantTx,
   ai: Actor,
   context: {
     timeZone: string;
-    tomorrow: string;
+    day: string;
     now: Date;
     business: DraftFacts['business'];
     templateRuleDefaults: TemplateRuleDefaultsOf | undefined;
     clock: Clock;
     result: { noTime: number };
+    items?: readonly DraftableRebooking[];
+    limit?: number;
   },
 ): Promise<Candidate[]> {
-  const items = await listDraftableRebookings(tx, context.now, DRAFT_LIMITS.perBusinessPerDay);
+  const items =
+    context.items ??
+    (await listDraftableRebookings(tx, context.now, DRAFT_LIMITS.perBusinessPerDay));
   if (items.length === 0) return [];
   const [services, staff] = [await listServicesIn(tx, ai), await listStaffIn(tx, ai)];
-  const window = daysOf(context.timeZone, context.tomorrow);
+  const window = daysOf(context.timeZone, context.day);
   const options = {
     clock: context.clock,
     limit: 1,
@@ -324,6 +383,7 @@ async function candidatesFor(
   };
   const candidates: Candidate[] = [];
   for (const item of items) {
+    if (context.limit !== undefined && candidates.length >= context.limit) break;
     const payload = RebookingDuePayloadSchema.safeParse(item.payload);
     const service = services.find((each) => each.id === item.serviceId);
     if (!payload.success || service === undefined) continue;

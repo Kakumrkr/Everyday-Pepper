@@ -712,3 +712,13 @@ Every decision the user made in chat, and the defaults Claude chose that the use
     - while a client's nudge waits on an OK, a moved due day opens no second card;
     - the two-visit line names the service's own interval, not the ±25% band.
   - Results in [ADR-0076](../adr/0076-due-dates-from-client-rhythm.md).
+- **S85 (user, 2026-11-30):** "Start with your recommendation and complete the session successfully" (to the Session Brief). Taken:
+  - **D-1** a day is quiet when its forecast is under 50%, 2 to 14 days out; tomorrow stays with the morning drafts.
+  - **D-2** with fewer than 4 weeks of Pepper history, no forecast: a day is quiet when booked under 30%, 2 to 7 days out.
+  - **D-3** up to 6 regulars a card, inside the 20 nudges a business a day from every pass; a regular is on one card at most.
+  - **D-4** at most 3 quiet-day cards at once, nearest first.
+  - **D-5** a day with a quiet-day card leaves the "open all week" card.
+  - **D-6** one session, no recording (the card is a group of nudges; no feed kind for the AI to read).
+  - **Top-up** (the user's, at the brief): the card names who it asks first and why; the playbook row's "how full the day usually gets" became its body line.
+  - **Claude (in the session):** a proposal lives 24 hours, so a card lasts a day and its regulars aren't asked again within their interval; `morning.ts` and `quiet-week.ts` join the unit-coverage excludes like the other transaction passes (proven on Postgres); commits keep the owner's identity (S78 D-1) when the hook flagged them.
+  - Results in [ADR-0077](../adr/0077-quiet-week-plan.md).

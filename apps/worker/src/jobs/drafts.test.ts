@@ -6,10 +6,15 @@ import { morningDraftsJob } from './drafts.js';
 // The worker's morning drafts job, with the pass and the provider replaced: the pass gets the
 // templates, the links' origin and outbox key, and a metered reservation.
 
-const ai = vi.hoisted(() => ({ runDueMorningDrafts: vi.fn(), OpenAiProvider: vi.fn() }));
+const ai = vi.hoisted(() => ({
+  runDueMorningDrafts: vi.fn(),
+  runQuietWeekFor: vi.fn(),
+  OpenAiProvider: vi.fn(),
+}));
 vi.mock('@pepper/ai', async (original) => ({
   ...(await original<typeof Ai>()),
   runDueMorningDrafts: ai.runDueMorningDrafts,
+  runQuietWeekFor: ai.runQuietWeekFor,
   OpenAiProvider: ai.OpenAiProvider,
 }));
 
@@ -55,5 +60,27 @@ describe('morningDraftsJob', () => {
       { db: true },
       expect.objectContaining({ provider: null }),
     );
+  });
+
+  it('runs the quiet-week pass after each business’s morning nudges, with the same options (S85)', async () => {
+    ai.runDueMorningDrafts.mockResolvedValue({ businesses: 1, drafted: 1, failed: 0 });
+    ai.runQuietWeekFor.mockResolvedValue({ drafted: 2, failed: 0 });
+    const job = morningDraftsJob(
+      { db: true } as never,
+      { openai: null, monthlyTokens: 1000, baseUrl: 'https://app.example' },
+      { outboxKey: Buffer.alloc(32, 1), clock: { now: () => new Date() } },
+    );
+    await job();
+    const [, options] = ai.runDueMorningDrafts.mock.lastCall as [unknown, Ai.MorningDraftsOptions];
+    const context = { ai: { via: 'ai' }, deps: { db: true } } as never;
+    expect(await options.quietWeek?.({ db: true } as never, 't1' as never, context)).toEqual({
+      drafted: 2,
+      failed: 0,
+    });
+    expect(ai.runQuietWeekFor).toHaveBeenCalledWith({ db: true }, 't1', {
+      ai: { via: 'ai' },
+      deps: { db: true },
+      options,
+    });
   });
 });

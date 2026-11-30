@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { LocalDateSchema } from './rules.js';
 import { looksLikeContact, StateFingerprintSchema } from './trust.js';
 
 // Rebooking nudges (Phase 8, S36, ADR-0040): the morning drafts pass turns a regular who is due
@@ -132,3 +133,24 @@ export const UnsubscribeResponseSchema = z.strictObject({
   unsubscribed: z.boolean(),
 });
 export type UnsubscribeResponse = z.infer<typeof UnsubscribeResponseSchema>;
+
+/**
+ * A quiet day's nudge (S85, ADR-0077): the day it offers a time on and why that day, set by the
+ * quiet-week pass only (the nudge is never offered to the model). Home groups the nudges with
+ * the same `day` into one card; `basis` and the range say why the regular was asked.
+ */
+export const QuietDayNudgeSchema = z.strictObject({
+  day: LocalDateSchema,
+  bookedPercent: z.number().int().min(0).max(100),
+  /** `null`: under 4 weeks on Pepper, so no forecast (the card says the booked share only). */
+  forecastPercent: z.number().int().min(0).max(100).nullable(),
+  usualPercent: z.number().int().min(0).max(100).nullable(),
+  basis: z.enum(['service', 'client_median']),
+  intervalDays: z.number().int().min(1),
+  usualFromDays: z.number().int().min(1).nullable(),
+  usualToDays: z.number().int().min(1).nullable(),
+});
+export type QuietDayNudge = z.infer<typeof QuietDayNudgeSchema>;
+
+/** A quiet day's nudges: at most this many regulars a day (D-3). */
+export const QUIET_DAY_LIMITS = { perDay: 6 } as const;

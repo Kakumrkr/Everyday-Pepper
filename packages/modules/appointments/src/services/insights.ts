@@ -173,13 +173,18 @@ export async function loadSnapshot(
   base: Pick<InsightSnapshot, 'now' | 'timeZone' | 'minGapMinutes'>,
   /** The history window's bookings, when the caller has read them already. */
   history?: readonly InsightBooking[],
+  /**
+   * The local days time off is read for, either side of now (the quiet-week forecast, S85,
+   * reads 8 weeks back and 2 weeks ahead); by default the providers' horizon.
+   */
+  timeOffDays: { back: number; ahead: number } = { back: 1, ahead: INSIGHT_HORIZON_DAYS + 1 },
 ): Promise<InsightSnapshot> {
   const staffRows = await listStaffMembers(tx);
   const staffIds = staffRows.map((row) => StaffMemberIdSchema.parse(row.id));
   // A day either side of the horizon covers every local day whatever the time zone.
   const range = {
-    from: new Date(base.now - DAY_MS),
-    to: new Date(base.now + (INSIGHT_HORIZON_DAYS + 1) * DAY_MS),
+    from: new Date(base.now - timeOffDays.back * DAY_MS),
+    to: new Date(base.now + timeOffDays.ahead * DAY_MS),
   };
   const [hours, timeOff, services, bookings, matches] = [
     await listWorkingHoursOf(tx, staffIds),

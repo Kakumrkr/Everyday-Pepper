@@ -1,7 +1,7 @@
 'use client';
 
 import type { AiActionView, AiProposalView, ToolCard } from '@pepper/contracts';
-import { buttonStyle, cx, ReplanCard } from '@pepper/ui';
+import { buttonStyle, cx, QuietCard, ReplanCard } from '@pepper/ui';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useId, useRef, useState } from 'react';
@@ -56,6 +56,13 @@ export function AiActivity({
                 timeZone={timeZone}
                 onPickSlot={toChat}
               />
+            ) : group.kind === 'quiet' ? (
+              <QuietGroup
+                key={group.key}
+                proposals={group.proposals}
+                timeZone={timeZone}
+                onPickSlot={toChat}
+              />
             ) : (
               <LiveChangeCard
                 key={group.proposal.id}
@@ -102,21 +109,11 @@ export function AiActivity({
 }
 
 /**
- * A time off's re-plan (S83, AC-X-258): one card, a live row per visit with its own Approve and
- * Undo, and "Approve all" approving each waiting row exactly as shown, in order, stopping at the
+ * A card of live rows approved together (S83, S85): each row registers how to approve it
+ * exactly as shown, and "approve all" approves each waiting row in order, stopping at the
  * first that isn't done.
  */
-function ReplanGroup({
-  staffName,
-  proposals,
-  timeZone,
-  onPickSlot,
-}: {
-  staffName: string;
-  proposals: AiProposalView[];
-  timeZone: string;
-  onPickSlot: () => void;
-}) {
+function useRowsApproval(proposals: AiProposalView[]) {
   const approvers = useRef(new Map<string, () => Promise<ApproveOutcome>>());
   const [waiting, setWaiting] = useState<ReadonlySet<string>>(
     () => new Set(proposals.filter((p) => p.canDecide).map((p) => p.id)),
@@ -154,13 +151,33 @@ function ReplanGroup({
     setBusy(false);
   }
 
+  return { pending: waiting.size, busy, approveAll, registerFor };
+}
+
+/**
+ * A time off's re-plan (S83, AC-X-258): one card, a live row per visit with its own Approve and
+ * Undo, and "Approve all" approving each waiting row exactly as shown, in order, stopping at the
+ * first that isn't done.
+ */
+function ReplanGroup({
+  staffName,
+  proposals,
+  timeZone,
+  onPickSlot,
+}: {
+  staffName: string;
+  proposals: AiProposalView[];
+  timeZone: string;
+  onPickSlot: () => void;
+}) {
+  const rows = useRowsApproval(proposals);
   return (
     <ReplanCard
       staffName={staffName}
       visits={proposals.length}
-      pending={waiting.size}
-      busy={busy}
-      onApproveAll={() => void approveAll()}
+      pending={rows.pending}
+      busy={rows.busy}
+      onApproveAll={() => void rows.approveAll()}
     >
       {proposals.map((proposal) => (
         <LiveChangeCard
@@ -169,10 +186,50 @@ function ReplanGroup({
           card={snapshotOfProposal(proposal)}
           timeZone={timeZone}
           onPickSlot={onPickSlot}
-          register={registerFor(proposal.id)}
+          register={rows.registerFor(proposal.id)}
         />
       ))}
     </ReplanCard>
+  );
+}
+
+/**
+ * A quiet day's nudges (S85, AC-X-267): one card naming the day and who it asks first, a live
+ * row per regular with its email, Send, Not this and Undo, and "Send all" sending each waiting
+ * row exactly as shown, in order, stopping at the first that isn't sent.
+ */
+function QuietGroup({
+  proposals,
+  timeZone,
+  onPickSlot,
+}: {
+  proposals: AiProposalView[];
+  timeZone: string;
+  onPickSlot: () => void;
+}) {
+  const rows = useRowsApproval(proposals);
+  // Read once: "now 8" weeks on the card doesn't need to tick.
+  const [now] = useState(() => Date.now());
+  return (
+    <QuietCard
+      first={proposals[0]?.after ?? null}
+      regulars={proposals.length}
+      pending={rows.pending}
+      now={now}
+      busy={rows.busy}
+      onSendAll={() => void rows.approveAll()}
+    >
+      {proposals.map((proposal) => (
+        <LiveChangeCard
+          key={proposal.id}
+          variant="quiet"
+          card={snapshotOfProposal(proposal)}
+          timeZone={timeZone}
+          onPickSlot={onPickSlot}
+          register={rows.registerFor(proposal.id)}
+        />
+      ))}
+    </QuietCard>
   );
 }
 

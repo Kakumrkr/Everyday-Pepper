@@ -164,6 +164,53 @@ for (const scheme of SCHEMES) {
   });
 }
 
+// The quiet-week card (S85, AC-X-267, AC-X-268): waiting, partly sent and on a shop new to
+// Pepper, at 375 px in light and dark; the line naming who is asked first wraps, never cut off.
+for (const scheme of SCHEMES) {
+  test(`the quiet-week card at 375 px, ${scheme}`, async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 900 });
+    await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
+    const response = await page.goto('/dev/gallery/quiet-week');
+    expect(response?.status(), 'the stack needs PEPPER_GALLERY=1').toBe(200);
+    await page.evaluate(() => document.fonts.ready);
+    const waiting = page.getByTestId('gallery-quiet-waiting');
+    await expect(waiting.getByRole('heading', { level: 3 })).toHaveText(
+      'Thursday, Dec 10 looks 40% full. Offer Thursday times to 3 due regulars?',
+    );
+    await expect(waiting.getByTestId('quiet-first')).toHaveText(
+      'Asks Alexandria Montgomery-F. first: usually every 5 to 6 weeks, now 8.',
+    );
+    await expect(waiting.getByTestId('quiet-who')).toHaveText([
+      'Alexandria Montgomery-F. · Balayage and gloss',
+      'Darius H. · Skin fade',
+      'Ana R. · Color touch-up',
+    ]);
+    await expect(waiting.getByRole('button', { name: 'Send all 3' })).toBeVisible();
+    await expect(
+      page.getByTestId('gallery-quiet-new').getByRole('heading', { level: 3 }),
+    ).toHaveText('Thursday, Dec 10 is 10% booked. Offer Thursday times to 1 due regular?');
+    await expect(page.getByTestId('gallery-quiet-new')).toContainText(
+      'They get an email with one open time.',
+    );
+    for (const line of await page
+      .locator('[data-testid="quiet-first"], [data-testid="quiet-who"]')
+      .all()) {
+      expect(await line.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(false);
+    }
+    const { violations } = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+    expect(violations.map(({ id }) => id)).toEqual([]);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBe(0);
+    await expect(page).toHaveScreenshot(`quiet-week-card-375-${scheme}.png`, {
+      fullPage: true,
+      animations: 'disabled',
+      maxDiffPixelRatio: 0.01,
+    });
+  });
+}
+
 // Why? open, at 375 px in light and dark, and axe in both.
 for (const scheme of SCHEMES) {
   test(`the client text cards at 375 px, ${scheme}`, async ({ page }) => {
