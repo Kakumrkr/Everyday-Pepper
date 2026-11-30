@@ -12,6 +12,8 @@ import {
 import {
   ChangeCard,
   DraftEditor,
+  ReplanItem,
+  ReplanRow,
   SlotPicker,
   whyModel,
   type ChangeCardProps,
@@ -46,9 +48,12 @@ export function LiveChangeCard({
   timeZone,
   onPickSlot,
   register,
+  variant = 'card',
 }: {
   card: ChangeSnapshot;
   timeZone: string;
+  /** `replan`: one visit's row of a day re-plan card (S83), with the same live state. */
+  variant?: 'card' | 'replan';
   /** A refused approval's nearest free times: picking one asks Pepper again. */
   onPickSlot: (slot: LocalSlot) => void;
   /** Lets a plan approve this card exactly as shown (`null` when it needs no OK). */
@@ -189,6 +194,8 @@ export function LiveChangeCard({
   }
 
   const props = cardProps(card, live, timeZone, now);
+  const Shown = variant === 'replan' ? ReplanRow : ChangeCard;
+  const Wrap = variant === 'replan' ? ReplanItem : 'div';
   const why =
     live.kind === 'proposal'
       ? whyModel(live.proposal.why, live.proposal.action, live.proposal.emails.length)
@@ -196,8 +203,8 @@ export function LiveChangeCard({
         ? whyModel(live.action.why, live.action.action, live.action.emails.length)
         : null;
   return (
-    <div className="flex flex-col gap-3">
-      <ChangeCard
+    <Wrap className="flex flex-col gap-3">
+      <Shown
         {...props}
         busy={busy}
         notice={notice}
@@ -246,7 +253,7 @@ export function LiveChangeCard({
           returnFocus={() => whyButton.current}
         />
       )}
-    </div>
+    </Wrap>
   );
 }
 

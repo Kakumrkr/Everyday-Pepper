@@ -1,12 +1,13 @@
 'use client';
 
 import type { AiActionView, AiProposalView, ToolCard } from '@pepper/contracts';
-import { buttonStyle, cx } from '@pepper/ui';
+import { buttonStyle, cx, ReplanCard } from '@pepper/ui';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useId } from 'react';
+import { useId, useRef, useState } from 'react';
 import { ROUTES } from '../../../lib/account';
-import { LiveChangeCard } from './live-change';
+import { groupsOf } from '../../../lib/replan';
+import { LiveChangeCard, type ApproveOutcome } from './live-change';
 
 /** How many of the latest receipts Home shows. */
 const SHOWN = 5;
@@ -46,14 +47,24 @@ export function AiActivity({
             text="When I need your OK before I change something or message a client, it shows here."
           />
         ) : (
-          proposals.map((proposal) => (
-            <LiveChangeCard
-              key={proposal.id}
-              card={snapshotOfProposal(proposal)}
-              timeZone={timeZone}
-              onPickSlot={toChat}
-            />
-          ))
+          groupsOf(proposals).map((group) =>
+            group.kind === 'replan' ? (
+              <ReplanGroup
+                key={group.key}
+                staffName={group.staffName}
+                proposals={group.proposals}
+                timeZone={timeZone}
+                onPickSlot={toChat}
+              />
+            ) : (
+              <LiveChangeCard
+                key={group.proposal.id}
+                card={snapshotOfProposal(group.proposal)}
+                timeZone={timeZone}
+                onPickSlot={toChat}
+              />
+            ),
+          )
         )}
       </section>
     );
@@ -87,6 +98,81 @@ export function AiActivity({
         Change what I do on my own
       </Link>
     </section>
+  );
+}
+
+/**
+ * A time off's re-plan (S83, AC-X-258): one card, a live row per visit with its own Approve and
+ * Undo, and "Approve all" approving each waiting row exactly as shown, in order, stopping at the
+ * first that isn't done.
+ */
+function ReplanGroup({
+  staffName,
+  proposals,
+  timeZone,
+  onPickSlot,
+}: {
+  staffName: string;
+  proposals: AiProposalView[];
+  timeZone: string;
+  onPickSlot: () => void;
+}) {
+  const approvers = useRef(new Map<string, () => Promise<ApproveOutcome>>());
+  const [waiting, setWaiting] = useState<ReadonlySet<string>>(
+    () => new Set(proposals.filter((p) => p.canDecide).map((p) => p.id)),
+  );
+  const [busy, setBusy] = useState(false);
+  const registers = useRef(
+    new Map<string, (approve: (() => Promise<ApproveOutcome>) | null) => void>(),
+  );
+  const registerFor = (id: string) => {
+    let register = registers.current.get(id);
+    if (register === undefined) {
+      register = (approve) => {
+        if (approve === null) approvers.current.delete(id);
+        else approvers.current.set(id, approve);
+        setWaiting((now) => {
+          if (now.has(id) === (approve !== null)) return now;
+          const next = new Set(now);
+          if (approve === null) next.delete(id);
+          else next.add(id);
+          return next;
+        });
+      };
+      registers.current.set(id, register);
+    }
+    return register;
+  };
+
+  async function approveAll(): Promise<void> {
+    setBusy(true);
+    for (const proposal of proposals) {
+      const approve = approvers.current.get(proposal.id);
+      if (approve === undefined) continue;
+      if ((await approve()) !== 'executed') break;
+    }
+    setBusy(false);
+  }
+
+  return (
+    <ReplanCard
+      staffName={staffName}
+      visits={proposals.length}
+      pending={waiting.size}
+      busy={busy}
+      onApproveAll={() => void approveAll()}
+    >
+      {proposals.map((proposal) => (
+        <LiveChangeCard
+          key={proposal.id}
+          variant="replan"
+          card={snapshotOfProposal(proposal)}
+          timeZone={timeZone}
+          onPickSlot={onPickSlot}
+          register={registerFor(proposal.id)}
+        />
+      ))}
+    </ReplanCard>
   );
 }
 
