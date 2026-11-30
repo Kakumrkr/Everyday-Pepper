@@ -28,4 +28,5 @@ Pepper saw open time only for today and the next six days (`schedule_gaps`), and
 - An owner sees a thin day up to two weeks ahead as one card, and one tap offers its times to the regulars most overdue.
 - Past capacity uses today's working hours: hours history is not kept. A past week with different hours reads a little off; the median damps it.
 - A moved booking keeps its first `created_at`, so it counts as booked earlier than its new day was. Accepted.
+- A card lasts a day, like every proposal (24 hours). Its regulars are not asked again within their interval, whether it was sent or lapsed, so a lapsed card is not made again for the same people.
 - Nothing new is kept or sent beyond the existing nudge: no change to `legal.ts`, the export or the deletion.

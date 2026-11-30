@@ -4,11 +4,13 @@ import {
   ClientIdSchema,
   DRAFT_LIMITS,
   NudgeDraftSchema,
+  QuietDayNudgeSchema,
   ServiceIdSchema,
   StaffMemberIdSchema,
   UtcDateTimeSchema,
   type ClientId,
   type NudgeDraft,
+  type QuietDayNudge,
 } from '@pepper/contracts';
 import {
   ClientNotFoundError,
@@ -59,6 +61,8 @@ const NudgeArgs = z.strictObject({
    * edit keeps it: the words still went through the AI ("written with help from").
    */
   wordsBy: NudgeWordsBySchema,
+  /** A quiet day's nudge (S85, ADR-0077): its day and numbers, for Home's one card a day. */
+  quiet: QuietDayNudgeSchema.optional(),
 });
 export type NudgeArgs = z.infer<typeof NudgeArgs>;
 
@@ -135,6 +139,21 @@ export async function checkNoSensitiveValue(
       words.includes(fact.value.trim().toLowerCase()),
   );
   if (leaked) throw new DraftRefusedError('sensitive', 'The draft names something sensitive');
+}
+
+/** A quiet day's numbers on the card's side (S85): flat, as a change side holds them. */
+function quietSide(quiet: QuietDayNudge, lastVisitAt: string) {
+  return {
+    quietDay: quiet.day,
+    quietBooked: quiet.bookedPercent,
+    quietForecast: quiet.forecastPercent,
+    quietUsual: quiet.usualPercent,
+    rhythmBasis: quiet.basis,
+    rhythmInterval: quiet.intervalDays,
+    rhythmFrom: quiet.usualFromDays,
+    rhythmTo: quiet.usualToDays,
+    lastVisitAt,
+  };
 }
 
 export const sendRebookingNudge: WriteTool = {
@@ -246,6 +265,7 @@ export const sendRebookingNudge: WriteTool = {
         staffName: staff,
         date: offered.date,
         time: offered.time,
+        ...(args.quiet !== undefined && quietSide(args.quiet, args.lastVisitAt)),
       },
       touched: {
         clientUpdatedAt: client.updatedAt.toISOString(),

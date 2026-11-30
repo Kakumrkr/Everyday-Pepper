@@ -28,6 +28,7 @@ import {
   gte,
   inArray,
   isNull,
+  like,
   lt,
   lte,
   ne,
@@ -598,6 +599,56 @@ export async function listDraftableRebookings(
     row.clientId === null
       ? []
       : [{ ...row, itemId: FeedItemIdSchema.parse(row.itemId), clientId: row.clientId }],
+  );
+}
+
+/** A quiet day's nudge's idempotency key starts with this (S85, ADR-0077). */
+export const QUIET_NUDGE_KEY_PREFIX = 'quiet.';
+
+/**
+ * Rebooking nudges the passes proposed since `since` (the morning drafts' and the quiet-week
+ * pass's, not win-back taps, which have their own cap): the day's share of
+ * `DRAFT_LIMITS.perBusinessPerDay`. A superseded one (an edit's predecessor, a withdrawn card)
+ * reached no one and does not count.
+ */
+export async function countPassNudgesSince(tx: TenantTx, since: Date): Promise<number> {
+  const [row] = await tx
+    .select({ count: sql<number>`count(*)::int` })
+    .from(aiActionProposals)
+    .where(
+      and(
+        eq(aiActionProposals.action, NUDGE_ACTION),
+        sql`(${aiActionProposals.idempotencyKey} LIKE 'nudge.%' OR ${aiActionProposals.idempotencyKey} LIKE ${`${QUIET_NUDGE_KEY_PREFIX}%`})`,
+        sql`${aiActionProposals.status} <> 'superseded'`,
+        gt(aiActionProposals.createdAt, since),
+      ),
+    );
+  return row?.count ?? 0;
+}
+
+/** A quiet day's nudge still waiting for an OK (S85): its target and day. */
+export interface PendingQuietNudge {
+  targetKey: string;
+  day: string;
+}
+
+/** The quiet days' nudges waiting for an OK, for the pass to take back a day that filled. */
+export async function listPendingQuietNudges(tx: TenantTx): Promise<PendingQuietNudge[]> {
+  const rows = await tx
+    .select({
+      targetKey: aiActionProposals.targetKey,
+      day: sql<string | null>`${aiActionProposals.payload}->'quiet'->>'day'`,
+    })
+    .from(aiActionProposals)
+    .where(
+      and(
+        eq(aiActionProposals.action, NUDGE_ACTION),
+        eq(aiActionProposals.status, 'pending'),
+        like(aiActionProposals.idempotencyKey, `${QUIET_NUDGE_KEY_PREFIX}%`),
+      ),
+    );
+  return rows.flatMap((row) =>
+    row.day === null ? [] : [{ targetKey: row.targetKey, day: row.day }],
   );
 }
 
