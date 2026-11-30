@@ -90,17 +90,22 @@ function weeksAgo(iso: string, now: number): string {
 /**
  * Why a regular's due day was chosen, in one line (S84, ADR-0076): their usual range and how
  * long it has been, in the same unit ("Usually every 5 to 6 weeks, now 8"); with two visits, the
- * service's ("Usually every 5 to 7 weeks for Color touch-up, now 8"). `null` for an item from
+ * service's own interval ("Color touch-up is usually rebooked every 6 weeks, now 8"). `null` for an item from
  * before S84, which has no range.
  */
 export function rhythmLine(item: FeedItem, now: number): string | null {
   if (item.kind !== 'rebooking_due') return null;
-  const { lastVisitAt, basis, usualFromDays, usualToDays } = item.payload;
+  const { lastVisitAt, basis, intervalDays, usualFromDays, usualToDays } = item.payload;
   if (usualFromDays === undefined || usualToDays === undefined) return null;
+  const days = Math.max(0, (now - Date.parse(lastVisitAt)) / 86_400_000);
+  if (basis === 'service') {
+    // Two visits: the service's own interval, not a range nobody watched.
+    const { words, inUnit } = usualRange(intervalDays, intervalDays);
+    const service = item.names.service ?? 'This service';
+    return `${service} is usually rebooked every ${words}, now ${String(inUnit(days))}`;
+  }
   const { words, inUnit } = usualRange(usualFromDays, usualToDays);
-  const since = inUnit(Math.max(0, (now - Date.parse(lastVisitAt)) / 86_400_000));
-  const whose = basis === 'service' ? ` for ${item.names.service ?? 'this service'}` : '';
-  return `Usually every ${words}${whose}, now ${String(since)}`;
+  return `Usually every ${words}, now ${String(inUnit(days))}`;
 }
 
 export function feedLine(item: FeedItem, timeZone: string, now: number): FeedLine {

@@ -120,10 +120,10 @@ describe('feedLine', () => {
     expect(feedLine(weekly, NY, NOW).why).toBe(
       'Usually every 7 to 10 days, now 12. Nothing is booked yet.',
     );
-    // Two visits: the service's range, named.
+    // Two visits: the service's own interval (42 days), named, not its ±25% band.
     const twoVisits = rhythm({ basis: 'service', usualFromDays: 32, usualToDays: 53 });
     expect(feedLine(twoVisits, NY, NOW).why).toBe(
-      'Usually every 5 to 8 weeks for Color touch-up, now 9. Nothing is booked yet.',
+      'Color touch-up is usually rebooked every 6 weeks, now 9. Nothing is booked yet.',
     );
   });
 

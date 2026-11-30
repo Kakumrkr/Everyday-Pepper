@@ -108,7 +108,7 @@ for (const scheme of SCHEMES) {
     );
     const group = page.getByTestId('gallery-due-group');
     const lines = [
-      'Usually every 6 to 10 weeks for Balayage, gloss and blow-dry finish, now 9.',
+      'Balayage, gloss and blow-dry finish is usually rebooked every 8 weeks, now 9.',
       'Usually every 3 weeks, now 7.',
       'Usually every 7 to 10 days, now 14.',
     ];

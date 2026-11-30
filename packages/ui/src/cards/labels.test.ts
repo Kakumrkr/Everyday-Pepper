@@ -222,7 +222,7 @@ describe('changeRows', () => {
       'They usually come back every 5 to 6 weeks, so they were due on Mon, Oct 26, and nothing is booked.',
     );
     expect(factLine({ kind: 'rebooking_due', value: { ...ranged, basis: 'service' } })).toBe(
-      'With two visits so far, their service usually rebooks every 5 to 6 weeks, so they were due on Mon, Oct 26, and nothing is booked.',
+      'With two visits so far, their service is usually rebooked every 5 weeks, so they were due on Mon, Oct 26, and nothing is booked.',
     );
   });
 

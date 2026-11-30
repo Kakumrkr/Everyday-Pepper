@@ -21,23 +21,27 @@ function due(
   rhythm: { basis: 'client_median' | 'service'; from: number; to: number; interval: number },
   valueCents: number | null,
 ): BoardItem {
+  // The days the rule would give (ADR-0076): due at the usual gap, slipping past the range.
+  const plus = (days: number) =>
+    new Date(Date.parse(lastVisitAt) + days * 86_400_000).toISOString().slice(0, 10);
+  const dueOn = plus(rhythm.interval);
   return {
     ...FeedItemSchema.parse({
       id: id(n),
       status: 'suggestion',
       proposalId: null,
       kind: 'rebooking_due',
-      day: '2026-11-20',
+      day: dueOn,
       expiresAt: '2026-12-31T05:00:00.000Z',
       createdAt: '2026-11-30T11:00:00.000Z',
       payload: {
         lastVisitAt,
         intervalDays: rhythm.interval,
         basis: rhythm.basis,
-        dueOn: '2026-11-20',
+        dueOn,
         usualFromDays: rhythm.from,
         usualToDays: rhythm.to,
-        slippingOn: '2026-11-27',
+        slippingOn: plus(Math.max(rhythm.to, rhythm.interval + 7)),
       },
       subjects: { staffMemberId: id(900), clientId: id(800 + n), bookingId: null, serviceId: null },
       names: { staff: 'Jess', client, service },

@@ -33,7 +33,7 @@ A client who comes every 3 weeks for a 6-week service was nudged 3 weeks late. A
    - The 20-a-day cap now picks the clients furthest past their own range, not the ones with the earliest due day.
    - The fill loop's regulars keep their published order (ADR-0056), on the new due days.
 4. **The words say why, in one line.** The *Why?* names the client's usual range and how long it has been, in the same unit: "Usually every 5 to 6 weeks, now 8."
-   - Under two weeks the line is in days. With two visits it names the service.
+   - Under two weeks the line is in days. With two visits it names the service and its own interval ("Color touch-up is usually rebooked every 6 weeks, now 8"): the ±25% band is a rule for slipping, not something anyone watched (S84 review).
    - The line sits on a regular's own card and as the second line of each row in the grouped card. It wraps and is never cut off at 375 px.
    - The nudge's *Why?* fact says the range too.
    - Items from before S84 keep their old words.
@@ -42,6 +42,9 @@ A client who comes every 3 weeks for a 6-week service was nudged 3 weeks late. A
 ## Consequences
 - **Fewer first-time nudges.** A client with one visit is no longer nudged, even when the service names an interval. A first-timer's follow-up belongs to a later session (win-back, or a "come back" offer).
 - **Due days can move.** A regular whose own rhythm differs from the service's gets a different due day. The feed's dedupe key includes the day, so the old item expires and a new one opens at the next insights pass. The nudge cap counts proposals per client, not per item, so no client is nudged twice for this.
+- **A waiting client gets no second card.** If a regular's due day moves while their nudge waits on an OK, the new item would have a new key. The insights pass now skips a `rebooking_due` candidate whose client has a waiting item (`syncFeedItems`, S84 review), so Home never shows that client twice.
+- **Same-day bookings are one visit.** Two bookings on one local day (a cut, then a beard trim) count once, so a 0-day gap never pulls a rhythm down (S84 review).
+- **Older items sort by their due day.** Until the insights pass rewrites them, items written before S84 sort by their due day, which sits ahead of every slipping day. No pilot data exists yet, and the first pass after the deploy rewrites them.
 - **Win-back is not aligned yet.** "Haven't been back" (`win-back.ts`, ADR-0057) still uses the service's interval first, or the one gap. The two rules can disagree on a client's due day until a later session aligns them.
 - **The rebook-rate metric keeps its own rule.** The pilot's rebook rate (AC-X-52) computes its intervals in SQL, with the service's interval first. It doesn't read the feed, so it is unchanged. Aligning it is left for later, with win-back.
 - **Nothing new is kept.** The range is worked out from bookings the business already holds, and is stored only in the feed item. `legal.ts`, the export and the deletion don't change.

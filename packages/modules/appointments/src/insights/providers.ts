@@ -173,7 +173,8 @@ function medianDays(intervals: number[]): number {
 /**
  * Each client's past visits (confirmed or completed), oldest first, leaving out every client
  * with a confirmed booking from `now` on: who the rebooking rules look at (S35; S54.2's
- * "Haven't been back" shares it, so the two never disagree about a visit).
+ * "Haven't been back" shares it, so the two agree on who visited when. Their due days can
+ * differ: since S84 the feed puts the client's own gaps first, win-back the service's).
  */
 export function clientVisits(
   bookings: readonly InsightBooking[],
@@ -212,7 +213,10 @@ export const rebookingDue: InsightProvider = {
     for (const [clientId, list] of clientVisits(snapshot.bookings, now)) {
       const last = list.at(-1);
       if (last === undefined) continue;
-      const days = list.map((visit) => localDate(timeZone, visit.start));
+      // Visits by local day: two bookings on one day (a cut, then a beard trim) are one visit.
+      const days = list
+        .map((visit) => localDate(timeZone, visit.start))
+        .filter((day, i, all) => i === 0 || formatDate(day) !== formatDate(all[i - 1] ?? day));
       const gaps = days.slice(1).map((day, i) => daysBetween(days[i] ?? day, day));
       const rhythm = clientRhythm(gaps, serviceDays.get(last.serviceId) ?? null);
       if (rhythm === null) continue;

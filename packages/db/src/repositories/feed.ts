@@ -115,7 +115,16 @@ export async function syncFeedItems(
     .from(feedItems)
     .where(and(eq(feedItems.status, 'dismissed'), gt(feedItems.snoozedUntil, now)));
   const snoozed = new Set(snoozedRows.map(snoozeKey));
-  const fresh = candidates.filter((candidate) => !snoozed.has(snoozeKey(candidate)));
+  // A client has one rebooking at a time: while one waits on a nudge's OK, a due day that moved
+  // (their rhythm changed, S84) opens no second card for them.
+  const waitingRows = await tx
+    .select({ kind: feedItems.kind, subjectKey: feedItems.subjectKey })
+    .from(feedItems)
+    .where(and(eq(feedItems.status, 'needs_ok'), eq(feedItems.kind, 'rebooking_due')));
+  const waiting = new Set(waitingRows.map(snoozeKey));
+  const fresh = candidates.filter(
+    (candidate) => !snoozed.has(snoozeKey(candidate)) && !waiting.has(snoozeKey(candidate)),
+  );
 
   let created = 0;
   let updated = 0;
@@ -181,7 +190,8 @@ export async function syncFeedItems(
     )
     .returning({ id: feedItems.id });
 
-  return { created, updated, expired: expired.length, snoozed: candidates.length - fresh.length };
+  const snoozedCount = candidates.filter((candidate) => snoozed.has(snoozeKey(candidate))).length;
+  return { created, updated, expired: expired.length, snoozed: snoozedCount };
 }
 
 function nullableId(value: string | null): string | null {

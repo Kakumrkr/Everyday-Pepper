@@ -295,6 +295,21 @@ describe('rebooking_due', () => {
     expect(iso(item.expiresAt)).toBe('2026-11-23T05:00:00.000Z');
   });
 
+  it('counts two bookings on one day as one visit (S84 review)', () => {
+    // A visit on Aug 11, then a cut and a beard trim booked apart on Sep 15: one gap (35 days),
+    // so two visits and the service's 42 days, not a 0-day gap pulling the rhythm down.
+    const visits = ['2026-08-11T14:00:00Z', '2026-09-15T14:00:00Z', '2026-09-15T15:00:00Z'].map(
+      before,
+    );
+    expect(only(rebookingDue.find(snapshot({ now, bookings: visits }))).payload).toMatchObject({
+      intervalDays: 42,
+      basis: 'service',
+    });
+    // Two bookings on a single day are one visit: nothing to go on yet.
+    const sameDay = ['2026-09-15T14:00:00Z', '2026-09-15T15:00:00Z'].map(before);
+    expect(rebookingDue.find(snapshot({ now, bookings: sameDay }))).toEqual([]);
+  });
+
   it('an irregular client stays due until past their usual range', () => {
     // Gaps 10, 10, 60, 60, 10: the median is 10, the usual range 10 to 60 days, so slipping
     // from day 60 and gone a week later (twice the interval would be long gone).

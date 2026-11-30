@@ -537,6 +537,10 @@ describe('rebooking nudges (S36)', () => {
     expect((await as(ben, (tx) => listWaitingFeedItems(tx))).map((each) => each.id)).not.toContain(
       item.itemId,
     );
+    // Her due day moves (S84: her own rhythm), while the nudge still waits: no second card.
+    const moved = { ...rebooking(sara, jessStaff), day: '2026-10-20' };
+    await sync([rebooking(maria, jessStaff), rebooking(kim, benStaff), moved]);
+    expect(await open()).not.toContain(`rebooking_due:client:${sara}:2026-10-20`);
 
     // The first was superseded (an edit): its replacement takes the same target.
     await settle(first, 'superseded');

@@ -704,10 +704,11 @@ export function factLine(fact: AiWhyFact): string | null {
       if (typeof from !== 'number' || typeof to !== 'number') {
         return `They usually come back every ${String(interval)} days, ${due}`;
       }
-      const { words } = usualRange(from, to);
-      return str('basis') === 'service'
-        ? `With two visits so far, their service usually rebooks every ${words}, ${due}`
-        : `They usually come back every ${words}, ${due}`;
+      if (str('basis') === 'service') {
+        const { words } = usualRange(interval, interval);
+        return `With two visits so far, their service is usually rebooked every ${words}, ${due}`;
+      }
+      return `They usually come back every ${usualRange(from, to).words}, ${due}`;
     }
     case 'win_back': {
       // A one-tap win-back draft (S54.2): how long they've been away, and the visits behind it.
