@@ -53,6 +53,12 @@ const rebooking = FeedItemSchema.parse({
   subjects: { ...noSubjects, clientId: CLIENT, staffMemberId: STAFF },
   names: { staff: 'Jess', client: 'Maria Lopez', service: 'Color touch-up' },
 });
+// The same regular after S84: their own range (AC-X-263).
+const rhythm = (payload: Record<string, unknown>) =>
+  FeedItemSchema.parse({
+    ...rebooking,
+    payload: { ...rebooking.payload, basis: 'client_median', ...payload },
+  });
 const noShow = FeedItemSchema.parse({
   ...base,
   id: '0199f0a4-7c1e-7d2a-9b3c-4d5e6f700103',
@@ -93,6 +99,32 @@ describe('feedLine', () => {
       title: 'Ana is 90% booked or more on 3 of the next 7 days',
       why: 'Wed, Nov 4, Thu, Nov 5, Sat, Nov 7. The fullest is 100% booked.',
     });
+  });
+
+  it("says in one line why a regular's day was chosen: their own range, now (S84)", () => {
+    // Last visit Sep 1, now Nov 2: 62 days, 9 weeks.
+    expect(feedLine(rhythm({ usualFromDays: 35, usualToDays: 42 }), NY, NOW)).toEqual({
+      title: 'Maria Lopez is due for Color touch-up',
+      why: 'Usually every 5 to 6 weeks, now 9. Nothing is booked yet.',
+    });
+    // Both ends round to the same week: one number.
+    expect(feedLine(rhythm({ usualFromDays: 21, usualToDays: 22 }), NY, NOW).why).toBe(
+      'Usually every 3 weeks, now 9. Nothing is booked yet.',
+    );
+    // Under two weeks: days.
+    const weekly = rhythm({
+      usualFromDays: 7,
+      usualToDays: 10,
+      lastVisitAt: '2026-10-21T14:00:00.000Z',
+    });
+    expect(feedLine(weekly, NY, NOW).why).toBe(
+      'Usually every 7 to 10 days, now 12. Nothing is booked yet.',
+    );
+    // Two visits: the service's range, named.
+    const twoVisits = rhythm({ basis: 'service', usualFromDays: 32, usualToDays: 53 });
+    expect(feedLine(twoVisits, NY, NOW).why).toBe(
+      'Usually every 5 to 8 weeks for Color touch-up, now 9. Nothing is booked yet.',
+    );
   });
 
   it('formats durations', () => {

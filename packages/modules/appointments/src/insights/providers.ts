@@ -1,5 +1,6 @@
 import type { ClientId, FeedInsightKind, StaffMemberId, UtcDateTime } from '@pepper/contracts';
 import { mergeIntervals, type Interval } from '../availability/engine.js';
+import { clientRhythm } from './rhythm.js';
 import {
   addDays,
   formatDate,
@@ -196,7 +197,11 @@ export function clientVisits(
   return visits;
 }
 
-/** A regular past their usual return date, with nothing booked, until twice the interval. */
+/**
+ * A regular past their usual return date, with nothing booked, from their own rhythm (S84,
+ * ADR-0076): due on the last visit plus their usual gap, slipping past their usual range, gone
+ * at twice the gap (and always after slipping).
+ */
 export const rebookingDue: InsightProvider = {
   kind: 'rebooking_due',
   find(snapshot) {
@@ -207,22 +212,15 @@ export const rebookingDue: InsightProvider = {
     for (const [clientId, list] of clientVisits(snapshot.bookings, now)) {
       const last = list.at(-1);
       if (last === undefined) continue;
+      const days = list.map((visit) => localDate(timeZone, visit.start));
+      const gaps = days.slice(1).map((day, i) => daysBetween(days[i] ?? day, day));
+      const rhythm = clientRhythm(gaps, serviceDays.get(last.serviceId) ?? null);
+      if (rhythm === null) continue;
+      const { intervalDays, basis, usualFromDays, usualToDays } = rhythm;
       const lastDay = localDate(timeZone, last.start);
-      const ownDays = serviceDays.get(last.serviceId) ?? null;
-      let intervalDays: number;
-      let basis: 'service' | 'client_median';
-      if (ownDays !== null) {
-        intervalDays = ownDays;
-        basis = 'service';
-      } else if (list.length >= CLIENT_MEDIAN.minVisits) {
-        const days = list.map((visit) => localDate(timeZone, visit.start));
-        intervalDays = medianDays(days.slice(1).map((day, i) => daysBetween(days[i] ?? day, day)));
-        basis = 'client_median';
-      } else {
-        continue;
-      }
       const dueOn = addDays(lastDay, intervalDays);
-      const goneOn = addDays(lastDay, intervalDays * 2);
+      const slippingOn = addDays(lastDay, rhythm.slippingDays);
+      const goneOn = addDays(lastDay, rhythm.goneDays);
       if (daysBetween(dueOn, today) < 0 || daysBetween(today, goneOn) <= 0) continue;
       items.push({
         kind: 'rebooking_due',
@@ -235,7 +233,15 @@ export const rebookingDue: InsightProvider = {
           bookingId: last.id,
           serviceId: last.serviceId,
         },
-        payload: { lastVisitAt: utc(last.start), intervalDays, basis, dueOn: formatDate(dueOn) },
+        payload: {
+          lastVisitAt: utc(last.start),
+          intervalDays,
+          basis,
+          dueOn: formatDate(dueOn),
+          usualFromDays,
+          usualToDays,
+          slippingOn: formatDate(slippingOn),
+        },
         expiresAt: startOfDay(timeZone, goneOn),
       });
     }

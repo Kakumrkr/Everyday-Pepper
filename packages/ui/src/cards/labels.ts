@@ -184,6 +184,22 @@ export function formatDate(date: string): string {
   return `${WEEKDAYS[weekday] ?? ''}, ${MONTHS[month - 1] ?? ''} ${String(day)}`;
 }
 
+/**
+ * A client's usual range in words (S84, ADR-0076): whole weeks from two weeks on ("5 to 6
+ * weeks", "3 weeks" when both ends round alike), else days ("7 to 10 days"). `inUnit` turns a
+ * day count into the same unit, so "now 8" reads beside it.
+ */
+export function usualRange(
+  fromDays: number,
+  toDays: number,
+): { words: string; inUnit: (days: number) => number } {
+  const weeks = fromDays >= 14;
+  const inUnit = (days: number) => (weeks ? Math.round(days / 7) : Math.round(days));
+  const [from, to] = [inUnit(fromDays), inUnit(toDays)];
+  const span = from === to ? String(from) : `${String(from)} to ${String(to)}`;
+  return { words: `${span} ${weeks ? 'weeks' : 'days'}`, inUnit };
+}
+
 /** 24-hour `HH:MM` as "2:30 pm". */
 export function formatTime(time: string): string {
   const [hours = 0, minutes = 0] = time.split(':').map(Number);
@@ -680,10 +696,18 @@ export function factLine(fact: AiWhyFact): string | null {
         : `They came in on ${formatDate(date)}, and I haven’t asked them for a review in the last 90 days.`;
     case 'rebooking_due': {
       const interval = value?.['intervalDays'];
+      const [from, to] = [value?.['usualFromDays'], value?.['usualToDays']];
       const dueOn = str('dueOn');
-      return typeof interval !== 'number' || dueOn === null
-        ? null
-        : `They usually come back every ${String(interval)} days, so they were due on ${formatDate(dueOn)}, and nothing is booked.`;
+      if (typeof interval !== 'number' || dueOn === null) return null;
+      const due = `so they were due on ${formatDate(dueOn)}, and nothing is booked.`;
+      // Before S84 a suggestion had no range: its interval alone.
+      if (typeof from !== 'number' || typeof to !== 'number') {
+        return `They usually come back every ${String(interval)} days, ${due}`;
+      }
+      const { words } = usualRange(from, to);
+      return str('basis') === 'service'
+        ? `With two visits so far, their service usually rebooks every ${words}, ${due}`
+        : `They usually come back every ${words}, ${due}`;
     }
     case 'win_back': {
       // A one-tap win-back draft (S54.2): how long they've been away, and the visits behind it.

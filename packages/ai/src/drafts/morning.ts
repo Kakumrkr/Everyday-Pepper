@@ -257,7 +257,7 @@ export async function runMorningDraftsFor(
                 {
                   kind: 'rebooking_due',
                   ref: candidate.item.itemId,
-                  value: RebookingDuePayloadSchema.parse(candidate.item.payload),
+                  value: rebookingFact(candidate.item.payload),
                 },
               ],
               alternatives: [],
@@ -385,4 +385,16 @@ async function candidatesFor(
     });
   }
   return candidates;
+}
+
+/** The suggestion's numbers as the nudge's Why? fact, leaving out the range an older item lacks. */
+function rebookingFact(payload: unknown) {
+  const { usualFromDays, usualToDays, slippingOn, ...fact } =
+    RebookingDuePayloadSchema.parse(payload);
+  return {
+    ...fact,
+    ...(usualFromDays !== undefined && { usualFromDays }),
+    ...(usualToDays !== undefined && { usualToDays }),
+    ...(slippingOn !== undefined && { slippingOn }),
+  };
 }

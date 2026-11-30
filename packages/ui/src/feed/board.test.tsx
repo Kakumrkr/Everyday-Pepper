@@ -50,7 +50,11 @@ function gap(
   };
 }
 
-function due(client: string, valueCents: number | null): BoardItem {
+function due(
+  client: string,
+  valueCents: number | null,
+  range?: { usualFromDays: number; usualToDays: number; slippingOn: string },
+): BoardItem {
   return {
     ...FeedItemSchema.parse({
       ...base,
@@ -60,8 +64,9 @@ function due(client: string, valueCents: number | null): BoardItem {
       payload: {
         lastVisitAt: '2026-09-01T14:00:00.000Z',
         intervalDays: 28,
-        basis: 'service',
+        basis: range === undefined ? 'service' : 'client_median',
         dueOn: '2026-10-13',
+        ...range,
       },
       subjects: { ...noSubjects, clientId: id() },
       names: { staff: null, client, service: 'Skin fade' },
@@ -88,7 +93,12 @@ const RANDY_WEEK = ['2026-11-07', '2026-11-03', '2026-11-05', '2026-11-04', '202
   (day) => gap(RANDY, 'Randy', day, 180, 27000),
 );
 const DRE_DAY = gap(DRE, 'Dre', '2026-11-03', 60, 9000);
-const REGULARS = [due('Maria Lopez', 4500), due('Lee Park', 9000), due('Sam Ortiz', null)];
+// Lee Park's suggestion has S84's range; the other two were written before it.
+const REGULARS = [
+  due('Maria Lopez', 4500),
+  due('Lee Park', 9000, { usualFromDays: 35, usualToDays: 42, slippingOn: '2026-10-20' }),
+  due('Sam Ortiz', null),
+];
 
 describe('boardOf (AC-W4-3, AC-W4-4)', () => {
   it("makes a staff member's open week one card, regulars one card, ranked by dollars", () => {
@@ -198,6 +208,19 @@ describe('the grouped card (AC-W4-3)', () => {
     expect(rows[0]?.textContent).toContain('Tue, Nov 3 · 3 h');
     const result = await axe.run(container, { rules: { 'color-contrast': { enabled: false } } });
     expect(result.violations.map((violation) => violation.id)).toEqual([]);
+  });
+
+  it('says under each regular why their day was chosen, wrapping, never cut off (S84, AC-X-263)', () => {
+    setup(REGULARS);
+    const regulars = screen.getByRole('article', { name: '3 regulars are due back' });
+    const rows = within(regulars).getAllByRole('link');
+    // Last visit Sep 1, now Nov 2: 9 weeks, in the range's unit.
+    expect(rows[0]?.textContent).toContain('Lee Park · Skin fade');
+    const why = within(regulars).getByText('Usually every 5 to 6 weeks, now 9.');
+    // The second line wraps: no truncation class on it (the title row truncates, this never).
+    expect(why.className).not.toMatch(/truncate|line-clamp/);
+    // A suggestion from before S84 shows no second line.
+    expect(rows[1]?.textContent).not.toContain('Usually');
   });
 
   it('dismisses every day with "Dismiss all", and following a row marks it done', async () => {

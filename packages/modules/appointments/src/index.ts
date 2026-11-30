@@ -46,6 +46,7 @@ export * from './services/waitlist.js';
 export * from './services/learned-rules.js';
 export * from './insights/briefing.js';
 export * from './insights/providers.js';
+export * from './insights/rhythm.js';
 export * from './insights/types.js';
 export * from './insights/win-back.js';
 export * from './insights/proof.js';

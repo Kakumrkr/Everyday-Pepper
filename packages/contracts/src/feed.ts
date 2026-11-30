@@ -87,9 +87,17 @@ export const RebookingDuePayloadSchema = z
   .object({
     lastVisitAt: UtcDateTimeSchema,
     intervalDays: z.number().int().min(1),
-    /** `service`: the service's own interval; `client_median`: the client's habit (≥ 3 visits). */
+    /**
+     * `client_median`: the client's own gaps (≥ 3 visits); `service`: the service's interval
+     * (2 visits since S84; before it, any visit count when the service named one).
+     */
     basis: z.enum(['service', 'client_median']),
     dueOn: LocalDateSchema,
+    // The client's usual range and the day they start slipping (S84, ADR-0076). Absent on items
+    // written before S84, which keep their old words.
+    usualFromDays: z.number().int().min(1).optional(),
+    usualToDays: z.number().int().min(1).optional(),
+    slippingOn: LocalDateSchema.optional(),
   })
   .strict();
 

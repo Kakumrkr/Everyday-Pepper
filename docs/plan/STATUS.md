@@ -7,7 +7,9 @@
 This file is kept short. The full history is in [session-log.md](session-log.md) (what every session did, its checks and leftovers) and [decisions.md](decisions.md) (every decision made in chat). Open them when a task needs that history; they are not needed to start a session.
 
 ## In progress
-Nothing in progress. **S84 next** (due dates that fit each client), from "Planned sessions".
+**S84 Due dates that fit each client** (user: "Start with your recommendation", D-1 client's own gaps first, D-2 one visit gives nothing, D-3 range p25–p75 of the last 8 gaps, slipping at the range's end (at least a week after due), two visits: the service interval ±25%, D-4 one session).
+- [x] T1 ACs AC-X-260…263, ADR-0076 · [x] T2 pure `clientRhythm` + fixtures/property test · [x] T3 `rebookingDue` + payload fields (optional, old items still parse; `intervalDays` keeps its meaning) · [x] T4 morning drafts most slipping first (db `feed.int` green); fill loop reads the new dates; appointments integration 333/333 · [x] T5 *Why?* "Usually every 5 to 6 weeks, now 8" on the card and each grouped row; gallery page `/dev/gallery/due` + spec (baselines not yet made).
+- Next: ai integration result, `/code-review`, then `/session-close` (pnpm check, affected integration, gallery spec with new baselines).
 
 ## Last sessions
 - **S83 Phase 18 · Day re-planner (2026-11-30)** ([PR #124](https://github.com/Kakumrkr/Everyday-Pepper/pull/124); [ADR-0075](../adr/0075-day-replanner.md); AC-X-256…259). Full entry in [session-log.md](session-log.md).

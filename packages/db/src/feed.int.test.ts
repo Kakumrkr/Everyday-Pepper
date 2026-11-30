@@ -471,6 +471,41 @@ describe('rebooking nudges (S36)', () => {
     await expect(asWorker((tx) => listDraftableRebookings(tx, NOW, 201))).rejects.toThrow();
   });
 
+  it('drafts the most slipping first, an item from before S84 from its due day (S84)', async () => {
+    const withRange = (clientId: string, dueOn: string, slippingOn?: string): FeedCandidate => {
+      const base = rebooking(clientId, jessStaff);
+      return {
+        ...base,
+        day: dueOn,
+        payload: {
+          ...base.payload,
+          dueOn,
+          ...(slippingOn !== undefined && { usualFromDays: 35, usualToDays: 49, slippingOn }),
+        },
+      };
+    };
+    const order = async () =>
+      (await draftable()).filter((clientId) => clientId === sara || clientId === kim);
+    // Sara was due first, but her rhythm is loose: Kim slips out of his range sooner.
+    await sync([
+      withRange(sara, '2026-10-20', '2026-11-20'),
+      withRange(kim, '2026-10-27', '2026-11-01'),
+    ]);
+    expect(await order()).toEqual([kim, sara]);
+    // An item written before S84 has no slipping day: it counts from its due day.
+    await sync([withRange(sara, '2026-10-20', '2026-11-20'), withRange(kim, '2026-10-27')]);
+    expect(await order()).toEqual([kim, sara]);
+    await sync([withRange(sara, '2026-10-20', '2026-10-21'), withRange(kim, '2026-10-27')]);
+    expect(await order()).toEqual([sara, kim]);
+    // Back to the suite's items.
+    await sync([
+      rebooking(maria, jessStaff),
+      rebooking(sara, jessStaff),
+      rebooking(kim, benStaff),
+      rebooking(lee, jessStaff),
+    ]);
+  });
+
   it('keeps a client with a nudge in their interval away, whatever came of it', async () => {
     const old = await propose(kim, 'kim-old', new Date(NOW.getTime() - 50 * DAY_MS));
     await settle(old, 'expired');

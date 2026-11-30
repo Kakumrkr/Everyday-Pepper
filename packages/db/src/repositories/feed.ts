@@ -544,7 +544,8 @@ export interface DraftableRebooking {
  * Up to `limit` open rebooking suggestions whose client has an email address, has not opted out
  * of marketing email, and got no nudge proposal within their interval (a pending, sent, turned
  * down or expired one all count: at most one nudge per client per interval, playbook D-9).
- * Most overdue first.
+ * The most slipping first: the earliest day past their usual range (S84, ADR-0076; an item
+ * from before S84 has none and counts from its due day), then the due day.
  */
 export async function listDraftableRebookings(
   tx: TenantTx,
@@ -577,7 +578,11 @@ export async function listDraftableRebookings(
         sql`NOT EXISTS (SELECT 1 FROM waitlist_offers o WHERE o.client_id = ${feedItems.clientId} AND o.source = 'regular' AND o.created_at > ${now}::timestamptz - make_interval(days => 7))`,
       ),
     )
-    .orderBy(asc(feedItems.day), asc(feedItems.id))
+    .orderBy(
+      asc(sql`coalesce((${feedItems.payload}->>'slippingOn')::date, ${feedItems.day})`),
+      asc(feedItems.day),
+      asc(feedItems.id),
+    )
     .limit(max);
   return rows.flatMap((row) =>
     row.clientId === null

@@ -94,6 +94,43 @@ test('the segmented control filters the day, and keeps one choice', async ({ pag
   await expect(day.getByRole('listitem')).toHaveCount(5);
 });
 
+// Due regulars (S84, AC-X-263): one regular's card and three grouped, at 375 px in light and
+// dark; each says in one line why their day was chosen, wrapping and never cut off; axe in both.
+for (const scheme of SCHEMES) {
+  test(`the due regulars at 375 px, ${scheme}`, async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 900 });
+    await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
+    const response = await page.goto('/dev/gallery/due');
+    expect(response?.status(), 'the stack needs PEPPER_GALLERY=1').toBe(200);
+    await page.evaluate(() => document.fonts.ready);
+    await expect(page.getByTestId('gallery-due-single')).toContainText(
+      'Usually every 5 to 6 weeks, now 8. Nothing is booked yet.',
+    );
+    const group = page.getByTestId('gallery-due-group');
+    const lines = [
+      'Usually every 6 to 10 weeks for Balayage, gloss and blow-dry finish, now 9.',
+      'Usually every 3 weeks, now 7.',
+      'Usually every 7 to 10 days, now 14.',
+    ];
+    for (const line of lines) {
+      const why = group.getByText(line, { exact: true });
+      await expect(why).toBeVisible();
+      expect(await why.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(false);
+    }
+    const { violations } = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+    expect(violations.map(({ id }) => id)).toEqual([]);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBe(0);
+    await expect(page).toHaveScreenshot(`due-regulars-375-${scheme}.png`, {
+      fullPage: true,
+      animations: 'disabled',
+      maxDiffPixelRatio: 0.01,
+    });
+  });
+}
+
 // S82a top-up (AC-X-255): every client text card outcome on stubbed readings, the answer with
 // The day re-plan card (S83, AC-X-259): waiting, and with rows decided, at 375 px in light and
 // dark; each row names the client and service in full (a long one wraps), axe in both.

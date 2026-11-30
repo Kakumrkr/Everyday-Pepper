@@ -11,7 +11,14 @@ import { cx } from '../class-names.js';
 import { List, ListRow, type KitLink } from '../kit/blocks.js';
 import { buttonStyle, FOCUS_RING } from '../kit/button.js';
 import { MoneyChip } from '../kit/marks.js';
-import { boardOf, groupLine, groupRowLine, type BoardCard, type BoardItem } from './board.js';
+import {
+  boardOf,
+  groupLine,
+  groupRowLine,
+  groupRowMeta,
+  type BoardCard,
+  type BoardItem,
+} from './board.js';
 import { FEED_KIND_NOUN, feedLine } from './feed-lines.js';
 
 /** What a close or a switch change came to: `null` when it worked, else a message to show. */
@@ -156,6 +163,7 @@ export function FeedSuggestions({
           <li key={card.key}>
             <GroupCard
               card={card}
+              now={now}
               actionFor={actionFor}
               renderLink={renderLink}
               onFollow={(item) => void close(item, 'done')}
@@ -340,12 +348,14 @@ function SingleCard({
  */
 function GroupCard({
   card,
+  now,
   actionFor,
   renderLink,
   onFollow,
   onDismissAll,
 }: {
   card: Extract<BoardCard, { type: 'group' }>;
+  now: number;
   actionFor: FeedSuggestionsProps['actionFor'];
   renderLink: KitLink | undefined;
   onFollow: (item: FeedItem) => void;
@@ -389,6 +399,7 @@ function GroupCard({
             <ListRow
               key={item.id}
               title={groupRowLine(item)}
+              meta={groupRowMeta(item, now)}
               trailing={
                 item.valueCents === undefined ||
                 item.valueCents === null ||
