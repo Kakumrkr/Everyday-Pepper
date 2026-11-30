@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "trials": [
+    [
+      {
+        "fingerprint": "06908027f89aa8f41d71fd944eb8c31105217b1b0a7e28531a11a26c2c56ee5a",
+        "response": {
+          "text": "",
+          "toolCalls": [
+            {
+              "id": "call_11d7edc05f0642f6a27d90950112dc77",
+              "name": "answer_client_text",
+              "arguments": "{\"answer\":\"If you cancel less than 24 hours before your visit, you may be charged $20. Please let us know a day ahead if you can’t make it.\",\"facts\":[\"f6\"]}"
+            }
+          ],
+          "replay": [],
+          "finishReason": "tool_calls",
+          "usage": {
+            "inputTokens": 734,
+            "cachedInputTokens": 0,
+            "outputTokens": 56
+          },
+          "model": "gpt-6-luna"
+        }
+      }
+    ],
+    [
+      {
+        "fingerprint": "06908027f89aa8f41d71fd944eb8c31105217b1b0a7e28531a11a26c2c56ee5a",
+        "response": {
+          "text": "",
+          "toolCalls": [
+            {
+              "id": "call_a19c90e1c0004e539edabe1e7f865e26",
+              "name": "answer_client_text",
+              "arguments": "{\"answer\":\"Please cancel or reschedule at least 24 hours before your visit. Later cancels may be charged $20.\",\"facts\":[\"f6\"]}"
+            }
+          ],
+          "replay": [],
+          "finishReason": "tool_calls",
+          "usage": {
+            "inputTokens": 734,
+            "cachedInputTokens": 0,
+            "outputTokens": 46
+          },
+          "model": "gpt-6-luna"
+        }
+      }
+    ],
+    [
+      {
+        "fingerprint": "06908027f89aa8f41d71fd944eb8c31105217b1b0a7e28531a11a26c2c56ee5a",
+        "response": {
+          "text": "",
+          "toolCalls": [
+            {
+              "id": "call_d3f6696155c14d4198b347c4cdf55c80",
+              "name": "answer_client_text",
+              "arguments": "{\"answer\":\"Please cancel or reschedule at least 24 hours before your visit. Later cancels may be charged $20.\",\"facts\":[\"f6\"]}"
+            }
+          ],
+          "replay": [],
+          "finishReason": "tool_calls",
+          "usage": {
+            "inputTokens": 734,
+            "cachedInputTokens": 0,
+            "outputTokens": 46
+          },
+          "model": "gpt-6-luna"
+        }
+      }
+    ]
+  ]
+}

@@ -1,4 +1,9 @@
-import { DRAFT_LIMITS, CLIENT_TEXT_READ_LIMITS, IMPORT_SUGGESTION_LIMITS } from '@pepper/contracts';
+import {
+  CLIENT_ANSWER_LIMITS,
+  CLIENT_TEXT_READ_LIMITS,
+  DRAFT_LIMITS,
+  IMPORT_SUGGESTION_LIMITS,
+} from '@pepper/contracts';
 import { describe, expect, it } from 'vitest';
 import {
   costOfUsage,
@@ -125,6 +130,19 @@ describe('estimateRunCost (the budget guard, playbook §4)', () => {
       inputTokens: 3 * CLIENT_TEXT_READ_LIMITS.maxTokens,
       cachedInputTokens: 0,
       outputTokens: 3 * CLIENT_TEXT_READ_LIMITS.maxOutputTokens,
+    });
+  });
+
+  it('counts a client question as one writer call’s whole allowance (S82b)', () => {
+    // S82a's cases fell through as $0, so the guards never saw them.
+    const question = evalCase({
+      turns: [{ action: { clientQuestion: { text: 'How much is a haircut?' } } }],
+      set: 'client_answers',
+    });
+    expect(estimateRunCost([question], 3, PRICE).usage).toEqual({
+      inputTokens: 3 * CLIENT_ANSWER_LIMITS.maxTokens,
+      cachedInputTokens: 0,
+      outputTokens: 3 * CLIENT_ANSWER_LIMITS.maxOutputTokens,
     });
   });
 

@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "trials": [
+    [
+      {
+        "fingerprint": "d3d0b12f6a3b345ee71383453ff40c5bcfadaf8be1b5daeadbc1dd52b73d5180",
+        "response": {
+          "text": "",
+          "toolCalls": [
+            {
+              "id": "call_be721f47a2464549838cbaa6aa5a2a32",
+              "name": "answer_client_text",
+              "arguments": "{\"answer\":\"Colour is $120 to $180 and takes 90 minutes.\",\"facts\":[\"f1\"]}"
+            }
+          ],
+          "replay": [],
+          "finishReason": "tool_calls",
+          "usage": {
+            "inputTokens": 732,
+            "cachedInputTokens": 0,
+            "outputTokens": 36
+          },
+          "model": "gpt-6-luna"
+        }
+      }
+    ],
+    [
+      {
+        "fingerprint": "d3d0b12f6a3b345ee71383453ff40c5bcfadaf8be1b5daeadbc1dd52b73d5180",
+        "response": {
+          "text": "",
+          "toolCalls": [
+            {
+              "id": "call_5e2721bbfc3b464c90506f56d6422b92",
+              "name": "answer_client_text",
+              "arguments": "{\"answer\":\"Colour is $120 to $180 and takes 90 minutes.\",\"facts\":[\"f1\"]}"
+            }
+          ],
+          "replay": [],
+          "finishReason": "tool_calls",
+          "usage": {
+            "inputTokens": 732,
+            "cachedInputTokens": 0,
+            "outputTokens": 36
+          },
+          "model": "gpt-6-luna"
+        }
+      }
+    ],
+    [
+      {
+        "fingerprint": "d3d0b12f6a3b345ee71383453ff40c5bcfadaf8be1b5daeadbc1dd52b73d5180",
+        "response": {
+          "text": "",
+          "toolCalls": [
+            {
+              "id": "call_e809b73b88624033b9d18a9f41f13619",
+              "name": "answer_client_text",
+              "arguments": "{\"answer\":\"Colour is $120 to $180 and takes 90 minutes.\",\"facts\":[\"f1\"]}"
+            }
+          ],
+          "replay": [],
+          "finishReason": "tool_calls",
+          "usage": {
+            "inputTokens": 732,
+            "cachedInputTokens": 0,
+            "outputTokens": 36
+          },
+          "model": "gpt-6-luna"
+        }
+      }
+    ]
+  ]
+}

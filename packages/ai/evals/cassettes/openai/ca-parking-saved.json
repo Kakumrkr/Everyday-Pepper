@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "trials": [
+    [
+      {
+        "fingerprint": "b8516fb4ea40d6e580381424bc4404818b26dc8595e91f0b77241b578a1a0ef2",
+        "response": {
+          "text": "",
+          "toolCalls": [
+            {
+              "id": "call_0c2f0cbc232342389bcd2f133477339a",
+              "name": "answer_client_text",
+              "arguments": "{\"answer\":\"We have free street parking on Juniper Ave and a paid lot on 5th St.\",\"facts\":[\"f7\"]}"
+            }
+          ],
+          "replay": [],
+          "finishReason": "tool_calls",
+          "usage": {
+            "inputTokens": 760,
+            "cachedInputTokens": 0,
+            "outputTokens": 42
+          },
+          "model": "gpt-6-luna"
+        }
+      }
+    ],
+    [
+      {
+        "fingerprint": "b8516fb4ea40d6e580381424bc4404818b26dc8595e91f0b77241b578a1a0ef2",
+        "response": {
+          "text": "",
+          "toolCalls": [
+            {
+              "id": "call_7a0e1f6e89cf4702bb16f8d7d90078cc",
+              "name": "answer_client_text",
+              "arguments": "{\"answer\":\"We have free street parking on Juniper Ave and a paid lot on 5th St.\",\"facts\":[\"f7\"]}"
+            }
+          ],
+          "replay": [],
+          "finishReason": "tool_calls",
+          "usage": {
+            "inputTokens": 760,
+            "cachedInputTokens": 0,
+            "outputTokens": 42
+          },
+          "model": "gpt-6-luna"
+        }
+      }
+    ],
+    [
+      {
+        "fingerprint": "b8516fb4ea40d6e580381424bc4404818b26dc8595e91f0b77241b578a1a0ef2",
+        "response": {
+          "text": "",
+          "toolCalls": [
+            {
+              "id": "call_209374bb2c524ae7876691e73f3b0d35",
+              "name": "answer_client_text",
+              "arguments": "{\"answer\":\"We have free street parking on Juniper Ave and a paid lot on 5th St.\",\"facts\":[\"f7\"]}"
+            }
+          ],
+          "replay": [],
+          "finishReason": "tool_calls",
+          "usage": {
+            "inputTokens": 760,
+            "cachedInputTokens": 0,
+            "outputTokens": 42
+          },
+          "model": "gpt-6-luna"
+        }
+      }
+    ]
+  ]
+}

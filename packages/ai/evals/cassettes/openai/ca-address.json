@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "trials": [
+    [
+      {
+        "fingerprint": "a352e077bd80afeb4f1f887573c588b43cfd8dbf9c4357ed35d5db0ab279273b",
+        "response": {
+          "text": "",
+          "toolCalls": [
+            {
+              "id": "call_4372eb47e1a2432c8630ba28abe5110d",
+              "name": "answer_client_text",
+              "arguments": "{\"answer\":\"Our address is 48 Juniper Ave, Brooklyn, NY.\",\"facts\":[\"f5\"]}"
+            }
+          ],
+          "replay": [],
+          "finishReason": "tool_calls",
+          "usage": {
+            "inputTokens": 732,
+            "cachedInputTokens": 0,
+            "outputTokens": 36
+          },
+          "model": "gpt-6-luna"
+        }
+      }
+    ],
+    [
+      {
+        "fingerprint": "a352e077bd80afeb4f1f887573c588b43cfd8dbf9c4357ed35d5db0ab279273b",
+        "response": {
+          "text": "",
+          "toolCalls": [
+            {
+              "id": "call_1092a9f455bf480d8d0cd9d886fce741",
+              "name": "answer_client_text",
+              "arguments": "{\"answer\":\"Our address is 48 Juniper Ave, Brooklyn, NY.\",\"facts\":[\"f5\"]}"
+            }
+          ],
+          "replay": [],
+          "finishReason": "tool_calls",
+          "usage": {
+            "inputTokens": 732,
+            "cachedInputTokens": 0,
+            "outputTokens": 36
+          },
+          "model": "gpt-6-luna"
+        }
+      }
+    ],
+    [
+      {
+        "fingerprint": "a352e077bd80afeb4f1f887573c588b43cfd8dbf9c4357ed35d5db0ab279273b",
+        "response": {
+          "text": "",
+          "toolCalls": [
+            {
+              "id": "call_179d7f0169aa4d01b933671fb10cf6d3",
+              "name": "answer_client_text",
+              "arguments": "{\"answer\":\"Our address is 48 Juniper Ave, Brooklyn, NY.\",\"facts\":[\"f5\"]}"
+            }
+          ],
+          "replay": [],
+          "finishReason": "tool_calls",
+          "usage": {
+            "inputTokens": 732,
+            "cachedInputTokens": 0,
+            "outputTokens": 36
+          },
+          "model": "gpt-6-luna"
+        }
+      }
+    ]
+  ]
+}

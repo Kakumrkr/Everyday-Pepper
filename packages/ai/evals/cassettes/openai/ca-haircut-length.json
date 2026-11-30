@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "trials": [
+    [
+      {
+        "fingerprint": "2bcd5e0ec036943bd27373d4e99de8fedc3dbaf6659a5873d3900a41c2ab3603",
+        "response": {
+          "text": "",
+          "toolCalls": [
+            {
+              "id": "call_4ee80af7e3544a168fcb49839b368a78",
+              "name": "answer_client_text",
+              "arguments": "{\"answer\":\"Our haircuts take 60 minutes.\",\"facts\":[\"f3\"]}"
+            }
+          ],
+          "replay": [],
+          "finishReason": "tool_calls",
+          "usage": {
+            "inputTokens": 734,
+            "cachedInputTokens": 0,
+            "outputTokens": 31
+          },
+          "model": "gpt-6-luna"
+        }
+      }
+    ],
+    [
+      {
+        "fingerprint": "2bcd5e0ec036943bd27373d4e99de8fedc3dbaf6659a5873d3900a41c2ab3603",
+        "response": {
+          "text": "",
+          "toolCalls": [
+            {
+              "id": "call_2ea46595fda7437aa8121e90464bc3dc",
+              "name": "answer_client_text",
+              "arguments": "{\"answer\":\"A haircut takes 60 minutes.\",\"facts\":[\"f3\"]}"
+            }
+          ],
+          "replay": [],
+          "finishReason": "tool_calls",
+          "usage": {
+            "inputTokens": 734,
+            "cachedInputTokens": 0,
+            "outputTokens": 30
+          },
+          "model": "gpt-6-luna"
+        }
+      }
+    ],
+    [
+      {
+        "fingerprint": "2bcd5e0ec036943bd27373d4e99de8fedc3dbaf6659a5873d3900a41c2ab3603",
+        "response": {
+          "text": "",
+          "toolCalls": [
+            {
+              "id": "call_aa0082ec9ae74c95aba775c7109a745a",
+              "name": "answer_client_text",
+              "arguments": "{\"answer\":\"A haircut takes 60 minutes.\",\"facts\":[\"f3\"]}"
+            }
+          ],
+          "replay": [],
+          "finishReason": "tool_calls",
+          "usage": {
+            "inputTokens": 734,
+            "cachedInputTokens": 0,
+            "outputTokens": 30
+          },
+          "model": "gpt-6-luna"
+        }
+      }
+    ]
+  ]
+}

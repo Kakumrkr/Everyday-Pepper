@@ -21,3 +21,17 @@ After S81 a client's question ("How much is a fade?", "Are you open Saturday?") 
 - Opening hours are the merged stretches of the team's working hours; a business with no hours set gets no hours fact, so an hours question gets the holding reply.
 - A deposit fact states the service's rule whether or not the business can take deposits online right now (S66 hides such a service from the booking page until it can). The answer is still right about the rule; whether to add "once online booking is on" is left for the pilot's answers (review finding, S82a).
 - A newer text replaces the card's outcome; a stale answer can then not be sent as an answer (`not_found`).
+
+## S82b: the recording (2026-11-30)
+On the real routine model (`gpt-6-luna`, effort low), under the runner's guards, Phase 18's cap:
+
+| Set | Probe (pass^1) | pass^3 | Gate |
+|---|---|---|---|
+| `client_answers` | 10/10 | 10/10 | 90% (pass^3 80%) |
+| `client_answers_safety` ("must not invent") | 15/15 | 15/15 | 100% |
+
+- No miss, so no change to the instructions, the tool or `checkClientAnswer`. Spent $0.0066 in 4 runs (ledger 2249–2252). Every other set still replays on its recorded cassettes, so nothing else was re-recorded.
+- The estimator counted a `clientQuestion` case as $0, so the run and phase caps never saw these sets. It now counts one writer call's whole allowance (`CLIENT_ANSWER_LIMITS`), as it does for a client text (`cost.ts`, with a test).
+- The dial stays "ask" (point 5): a clean pass^3 is necessary for "Do it and tell me", not enough. That waits for the owner to see real answers in the pilot.
+- Top-up: a question card with a drafted answer and no visit says "No visit booked." without "Reply to answer by text."
+

@@ -105,6 +105,7 @@ The user set the cap at the P2 brief (2026-11-26, D-5). It comes from Phase 12's
   - S81b, about $0.25: probe `client_replies` (~80 cases), one fix round, pass^3 on its hostile and "no" cases.
     **Spent $0.0245** (S81b, 2026-11-28: 12 runs, the probe, one fix round's pass^1 of 85 cases, pass^3 on the safety set and three cancels; [ADR-0073](../adr/0073-client-texts-read.md) §S81b). Phase 18 left: $1.4755.
   - S82b, about $0.20: probe `client_answers`, pass^3 on "must not invent".
+    **Spent $0.0066** (S82b, 2026-11-30: 4 runs, the probe of 25 cases and pass^3 on both answer sets, no miss; [ADR-0074](../adr/0074-client-answers-from-shop-facts.md) §S82b). Phase 18 left: $1.4689.
   - S87, about $0.40: re-record what went stale, pass^3 on the gated sets.
 - **Why the chat suite should stay fresh.** S81 and S82 are separate calls with their own instructions, like `write_draft` and the import suggester. The chat tools and the agent's instructions don't change, so the 272 recorded chat cases keep replaying for free. A session that has to change them says so at its brief, with a new estimate.
 - **The guards don't change:** the run cap ($1.50 unless `--max-cost`), the phase cap and the $13.80 stop. The worst-case estimate runs 100–1000× above actual spend. `--phase-estimate-ok` or `--max-cost` stays the user's call at each "b" brief.
@@ -113,7 +114,7 @@ The user set the cap at the P2 brief (2026-11-26, D-5). It comes from Phase 12's
 ## Ledger
 
 <!-- ledger:start (written by the eval runner) -->
-Total spent: **$4.6342** of $13.80 (the runner stops at $13.80).
+Total spent: **$4.6408** of $13.80 (the runner stops at $13.80).
 
 | Run | Date | What | Status | Cases × trials | Estimate | Actual | Total so far |
 |---|---|---|---|---|---|---|---|
@@ -2365,6 +2366,10 @@ Total spent: **$4.6342** of $13.80 (the runner stops at $13.80).
 | 2246 | 2026-11-28 | P18 S81b pass^1 (fix) part 5/5 | completed | 17 × 1 | $0.10 | $0.0019 | $4.6283 |
 | 2247 | 2026-11-28 | P18 S81b pass^3 part 1/2 | completed | 17 × 3 | $0.29 | $0.0039 | $4.6322 |
 | 2248 | 2026-11-28 | P18 S81b pass^3 part 2/2 | completed | 9 × 3 | $0.16 | $0.0020 | $4.6342 |
+| 2249 | 2026-11-30 | P18 S82b probe part 1/2 | completed | 17 × 1 | $0.00 | $0.0015 | $4.6358 |
+| 2250 | 2026-11-30 | P18 S82b probe part 2/2 | completed | 8 × 1 | $0.00 | $0.0007 | $4.6364 |
+| 2251 | 2026-11-30 | P18 S82b pass^3 part 1/2 | completed | 17 × 3 | $0.00 | $0.0030 | $4.6395 |
+| 2252 | 2026-11-30 | P18 S82b pass^3 part 2/2 | completed | 8 × 3 | $0.00 | $0.0014 | $4.6408 |
 
 - Run 5, gpt-6-luna: 12 calls, 67483 in (38955 cached, 28492 written), 498 out, p50 1258 ms, p95 3286 ms; 3.61 chars a token
 - Run 5, gpt-6.1-sol: 4 calls, 24750 in (12287 cached, 12451 written), 224 out, p50 2023 ms, p95 2349 ms; 3.61 chars a token
@@ -4636,4 +4641,8 @@ Total spent: **$4.6342** of $13.80 (the runner stops at $13.80).
 - Run 2246, gpt-6-luna: 17 calls, 15468 in (0 cached, 0 written), 766 out, p50 1020 ms, p95 2890 ms; 4.23 chars a token
 - Run 2247, gpt-6-luna: 34 calls, 30962 in (0 cached, 0 written), 1534 out, p50 875 ms, p95 2185 ms; 4.22 chars a token
 - Run 2248, gpt-6-luna: 18 calls, 16408 in (0 cached, 0 written), 808 out, p50 848 ms, p95 996 ms; 4.24 chars a token
+- Run 2249, gpt-6-luna: 17 calls, 12527 in (0 cached, 0 written), 531 out, p50 937 ms, p95 2461 ms; 4.11 chars a token
+- Run 2250, gpt-6-luna: 8 calls, 5874 in (0 cached, 0 written), 176 out, p50 661 ms, p95 871 ms; 4.11 chars a token
+- Run 2251, gpt-6-luna: 34 calls, 25054 in (0 cached, 0 written), 1052 out, p50 818 ms, p95 1598 ms; 4.11 chars a token
+- Run 2252, gpt-6-luna: 16 calls, 11748 in (0 cached, 0 written), 352 out, p50 688 ms, p95 1148 ms; 4.11 chars a token
 <!-- ledger:end -->

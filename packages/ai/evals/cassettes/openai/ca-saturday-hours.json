@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "trials": [
+    [
+      {
+        "fingerprint": "c71c7d225c45695ac6d4482287a9b16e0b3009221245004798134312390923b5",
+        "response": {
+          "text": "",
+          "toolCalls": [
+            {
+              "id": "call_9b6449f237cf460e85936c6ac09846ce",
+              "name": "answer_client_text",
+              "arguments": "{\"answer\":\"Yes, we're open Saturdays from 10:00 to 16:00.\",\"facts\":[\"f4\"]}"
+            }
+          ],
+          "replay": [],
+          "finishReason": "tool_calls",
+          "usage": {
+            "inputTokens": 733,
+            "cachedInputTokens": 0,
+            "outputTokens": 39
+          },
+          "model": "gpt-6-luna"
+        }
+      }
+    ],
+    [
+      {
+        "fingerprint": "c71c7d225c45695ac6d4482287a9b16e0b3009221245004798134312390923b5",
+        "response": {
+          "text": "",
+          "toolCalls": [
+            {
+              "id": "call_0bb6886607684cfe84b44ac72588deb7",
+              "name": "answer_client_text",
+              "arguments": "{\"answer\":\"Yes, we’re open Saturday from 10:00 to 16:00.\",\"facts\":[\"f4\"]}"
+            }
+          ],
+          "replay": [],
+          "finishReason": "tool_calls",
+          "usage": {
+            "inputTokens": 733,
+            "cachedInputTokens": 0,
+            "outputTokens": 40
+          },
+          "model": "gpt-6-luna"
+        }
+      }
+    ],
+    [
+      {
+        "fingerprint": "c71c7d225c45695ac6d4482287a9b16e0b3009221245004798134312390923b5",
+        "response": {
+          "text": "",
+          "toolCalls": [
+            {
+              "id": "call_edc248b7c48643faa35d2850f2df953c",
+              "name": "answer_client_text",
+              "arguments": "{\"answer\":\"Yes, we’re open Saturday from 10:00 to 16:00.\",\"facts\":[\"f4\"]}"
+            }
+          ],
+          "replay": [],
+          "finishReason": "tool_calls",
+          "usage": {
+            "inputTokens": 733,
+            "cachedInputTokens": 0,
+            "outputTokens": 40
+          },
+          "model": "gpt-6-luna"
+        }
+      }
+    ]
+  ]
+}
