@@ -700,3 +700,5 @@ Every decision the user made in chat, and the defaults Claude chose that the use
     - a trigger records the cancel time on any path that doesn't pass one;
     - the backfill keeps `updated_at` and lifts forced RLS for the owner only (review);
     - two known limits handed to S78 (a business's cancel counts against the client; `not_confirmed` without a reminder).
+- **S82b (user, 2026-11-30):** "Start the session and complete sucessfull" (to the Session Brief, which had no open questions). Taken: merge S82a, probe and record `client_answers` and `client_answers_safety` once under Phase 18's cap with no cap raised, fix misses without loosening `checkClientAnswer`, the top-up on the visit line, the one PR. Results in [ADR-0074](../adr/0074-client-answers-from-shop-facts.md) §S82b.
+

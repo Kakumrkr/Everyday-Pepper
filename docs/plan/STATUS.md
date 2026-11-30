@@ -1,24 +1,21 @@
 # Project Status — read this first in every new session
 
-**Last updated:** 2026-11-29 · **Plan version:** 0.43 ([PCR-017](changes/PCR-017.md)) · **Current phase:** 18, the AI layer (planned in P2; before Phase 17; Phase 13's S58a–S60 go next the day the domain is bought) → **S82b** next
+**Last updated:** 2026-11-30 · **Plan version:** 0.43 ([PCR-017](changes/PCR-017.md)) · **Current phase:** 18, the AI layer (planned in P2; before Phase 17; Phase 13's S58a–S60 go next the day the domain is bought) → **S83** next
 
 **The plan for every session from S39 to launch is the [V1 playbook](v1-playbook.md)** (one row per session, the session standard in §3, skills in §4). Phases end at a [scorecard](scorecard.md) gate. Screens follow [DESIGN.md](../design/DESIGN.md).
 
 This file is kept short. The full history is in [session-log.md](session-log.md) (what every session did, its checks and leftovers) and [decisions.md](decisions.md) (every decision made in chat). Open them when a task needs that history; they are not needed to start a session.
 
 ## In progress
-**S82b in progress** (branch `claude/visit-line-answer-cards-q3627d`, S82a merged). Plan: (1) top-up, (2) probe `client_answers` + `_safety` on the real model, (3) fix misses at the root, (4) record once (pass^1 all, pass^3 safety and "must not invent"), (5) close and the one PR. Gate: "must not invent" 100% pass^3. Phase 18 cap: $1.4755 left.
-- Done: (1) a question card with a drafted answer and no visit says "No visit booked." without "Reply to answer by text." (unit test; gallery spec pins both lines; its 375 px baselines update at the close).
-- Done: (2)–(4) probe 25/25, pass^3 `client_answers` 10/10 and `_safety` 15/15, no miss, $0.0066 (Phase 18 left $1.4689); the estimator now counts a `clientQuestion` case (it was $0). ADR-0074 §S82b.
-- Next: (5) `/session-close`.
+Nothing in progress. **S83 next** (the day re-planner), from "Planned sessions".
 
 ## Last sessions
+- **S82b Phase 18 · Answers from the shop's facts, recorded (2026-11-30)** ([PR #123](https://github.com/Kakumrkr/Everyday-Pepper/pull/123); [ADR-0074](../adr/0074-client-answers-from-shop-facts.md) §S82b). Full entry in [session-log.md](session-log.md).
+  - **Built:** merged S82a; probe 25/25 and pass^3 `client_answers` 10/10, `client_answers_safety` 15/15 on the real model, no miss, $0.0066 (Phase 18 left $1.4689). The estimator counts a `clientQuestion` case (it was $0). Review: a question's card no longer says it is "about" the visit. Top-up: a question card with no visit says "No visit booked." only.
+  - **Checks:** `pnpm check` 50 tasks; integration 26 tasks (11.5 min); e2e gallery 13 (2 baselines updated), screens 50, client-texts 1; review 1 important + 2 nits fixed, 1 left.
 - **S82a Phase 18 · Answers from the shop's facts (2026-11-29)** (branch `claude/sweet-carson-o5s4pz`, no PR; [ADR-0074](../adr/0074-client-answers-from-shop-facts.md); AC-X-250…255). Full entry in [session-log.md](session-log.md).
   - **Built:** a sure question gets a draft answer from the shop's fact pack (`shopFactsIn`), one forced call (`answerClientText`), kept only if `checkClientAnswer` passes (facts offered, amounts, percents and deals stated by cited facts, no contact); else the holding reply. The card: Send answer, Edit, *Why?*; a sent answer ends with the AI line and keeps its facts (migration 0096; export). `message.client_answer` ask-only. `client_answers` 10 + `_safety` 15 green on scripted cassettes. Top-up: `/dev/gallery/client-texts` shots of every outcome.
   - **Checks:** `pnpm check` green (a format fix); integration 26 tasks; e2e gallery 13, client-texts + legal 3, screens 44 + 6 baselines updated (Autonomy row, privacy paragraph); review 2 important + 3 nits fixed, 1 left.
-- **S81b Phase 18 · Client texts understood, recorded (2026-11-28)** ([PR #122](https://github.com/Kakumrkr/Everyday-Pepper/pull/122); [ADR-0073](../adr/0073-client-texts-read.md) §S81b). Full entry in [session-log.md](session-log.md).
-  - **Built:** merged S81a + S81a.2; the probe's two misses fixed by two reader rules; `client_replies_safety` 23/23 pass^3, 0 false confirms, `client_replies` 61/62; $0.0245 of Phase 18's $1.50. Top-up: no-break space before am/pm (AC-X-249). The packer keeps the 17-case limit; the Google busy shot no longer fails on Saturdays.
-  - **Checks:** `pnpm check` green; integration 26 tasks; e2e client-texts, clients, feed, screens; review none.
 
 ## Standing decisions (still in force)
 Full wording and the history in [decisions.md](decisions.md).
@@ -35,6 +32,7 @@ Full wording and the history in [decisions.md](decisions.md).
 - **Email provider:** Resend for the pilot (D4, S19); Mailpit over SMTP in development and CI.
 
 ## Recent decisions
+- **S82b (user, 2026-11-30):** "Start the session and complete sucessfull" (the brief as written; no decisions were open). Full wording in [decisions.md](decisions.md).
 - **S82a (user, 2026-11-29):** "Start with your recommendations and complete the session successfully" (D-1 the draft on the card, sent by Reply; D-2 an edited draft is still AI words; D-3 business facts only; D-4 one session). Full wording in [decisions.md](decisions.md) and [ADR-0074](../adr/0074-client-answers-from-shop-facts.md).
 - **S81b (user, 2026-11-28):** "start with your recommendation" (the key via the secure form, the normal guards); "Done now complete the session successfully". Full wording in [decisions.md](decisions.md) and [ADR-0073](../adr/0073-client-texts-read.md) §S81b.
 - **S81a.2 (user, 2026-11-28):** "Ok" (D-1 cancel/move wait for an OK with free times; D-2 confirm by id, no reminder needed; D-3 the card always shows what was done; D-4 one session). Full wording in [decisions.md](decisions.md) and [ADR-0073](../adr/0073-client-texts-read.md) §S81a.2.
@@ -129,13 +127,12 @@ Raised by Claude at the brief of the session named.
 (Done: "Require branches to be up to date before merging" is on for `main`, user, 2026-10-20.)
 
 ## Planned sessions (next first)
-S1–S56b, S59, S59.2, S59.2.2, S59.2.3, S59.3, S59.3.2, S59.4, S59.4.2, S59.5, S61, S61.2, S62, S62.2, S63, S63.2, S64, S65, S65.2, S66, S66.2, S67, S67.2, S68, S69, S70, S70.2, S71, S71.2, S72, S72.2, S77, S78, S78.2, S78.3, S79, S80, S81a, S81a.2, S81b, S82a, M1–M2, P1 and P2 are done (Phases 0–12, 14, 15 (in sandbox) and 16 (Google in testing mode): the re-plan, the new look on every screen, the first 10 minutes, switching and privacy, the employee; Phase 9–12 gates met; P2 planned Phase 18). Each row's tasks, skills and gates are in the [V1 playbook](v1-playbook.md) §5; the brief reads them from there.
+S1–S56b, S59, S59.2, S59.2.2, S59.2.3, S59.3, S59.3.2, S59.4, S59.4.2, S59.5, S61, S61.2, S62, S62.2, S63, S63.2, S64, S65, S65.2, S66, S66.2, S67, S67.2, S68, S69, S70, S70.2, S71, S71.2, S72, S72.2, S77, S78, S78.2, S78.3, S79, S80, S81a, S81a.2, S81b, S82a, S82b, M1–M2, P1 and P2 are done (Phases 0–12, 14, 15 (in sandbox) and 16 (Google in testing mode): the re-plan, the new look on every screen, the first 10 minutes, switching and privacy, the employee; Phase 9–12 gates met; P2 planned Phase 18). Each row's tasks, skills and gates are in the [V1 playbook](v1-playbook.md) §5; the brief reads them from there.
 
 **The domain rule ([PCR-017](changes/PCR-017.md)):** the day the domain is bought, S58a, S57, S58b and S60 go next, after the session in progress, and the pilot runs alongside the rest of Phase 18.
 
 | # | Session target | Phase | Done when |
 |---|---|---|---|
-| S82b | Answers from the shop's facts ("b", Rec) | 18 | "Must not invent" 100% pass^3 |
 | S83 | Day re-planner | 18 | No proposal breaks a booking rule (property test) |
 | S84 | Due dates that fit each client | 18 | Fixtures for regular, irregular and two-visit clients |
 | S85 | Quiet-week plan | 18 | The forecast checked against past weeks |
