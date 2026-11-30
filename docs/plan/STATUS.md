@@ -8,9 +8,9 @@ This file is kept short. The full history is in [session-log.md](session-log.md)
 
 ## In progress
 **S85 Quiet-week plan** (brief approved 2026-11-30: "Start with your recommendation and complete the session successfully"; D-1 quiet = forecast under 50%, days 2–14 out; D-2 under 4 weeks of Pepper history: booked share only, under 30%, days 2–7; D-3 up to 6 regulars a card inside the 20 a day; D-4 at most 3 cards, nearest first; D-5 a quiet day leaves the open-week card; D-6 one session, no recording). Design: the card is a group of `send_rebooking_nudge` proposals tagged with their quiet day (no new feed kind, no migration).
-- [x] T1 ACs (AC-X-264…268) + ADR-0077 · [x] T2 pure `forecastDays` + backtest (15 tests) · [x] T3 nudge arg `quiet`, `runQuietWeekFor` (morning hook `quietWeek`, worker sets it; evals don't), `countPassNudgesSince`, `listPendingQuietNudges`; int 6/6, ai unit 407 · [ ] T4 card UI + group · [ ] T5 top-up line · [ ] T6 close
+- [x] T1 ACs (AC-X-264…268) + ADR-0077 · [x] T2 pure `forecastDays` + backtest (15 tests) · [x] T3 nudge arg `quiet`, `runQuietWeekFor` (morning hook `quietWeek`, worker sets it; evals don't), `countPassNudgesSince`, `listPendingQuietNudges`; int 6/6, ai unit 407 · [x] T4 card UI + group (`QuietCard`/`QuietRow`, `groupsOf` quiet group, shared `useRowsApproval`, `withoutQuietGaps` on Home; gallery `/dev/gallery/quiet-week` + spec) · [x] T5 top-up line ("Asks Maya first: usually every 5 to 6 weeks, now 8.") · [ ] T6 close
 - Found: a proposal lives 24 h, so a quiet card lasts a day and its regulars aren't re-asked in their interval (ADR-0077 Consequences).
-- Next: T4 (web `groupsOf` quiet group, ui `QuietCard`, board leaves the quiet day out of the open-week card).
+- Next: T6 close: `/code-review`, `/security-review`, tier 3 (stack up with PEPPER_GALLERY=1 for gallery baselines).
 
 ## Last sessions
 - **S84 Phase 18 · Due dates that fit each client (2026-11-30)** ([PR #125](https://github.com/Kakumrkr/Everyday-Pepper/pull/125); [ADR-0076](../adr/0076-due-dates-from-client-rhythm.md); AC-X-260…263). Full entry in [session-log.md](session-log.md).

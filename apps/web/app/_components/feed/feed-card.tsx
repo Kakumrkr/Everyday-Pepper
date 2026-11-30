@@ -14,6 +14,7 @@ import { calendarHref } from '../../../lib/calendar';
 import { sendJson } from '../../../lib/client-api';
 import { saveFeedSettings } from '../../../lib/feed-settings';
 import { MORE_HREF } from '../../../lib/nav';
+import { withoutQuietGaps } from '../../../lib/replan';
 import { kitLink } from '../kit-link';
 
 /** Where a suggestion leads: the day on the calendar, or the client. */
@@ -52,7 +53,16 @@ function actionFor(item: FeedItem): FeedAction | null {
  * rebooking emails carry moved to More's settings (S41, `MailingAddressSetting`); until it is
  * set, a line here leads there.
  */
-export function FeedCard({ feed, timeZone }: { feed: FeedResponse; timeZone: string }) {
+export function FeedCard({
+  feed,
+  timeZone,
+  quietDays = [],
+}: {
+  feed: FeedResponse;
+  timeZone: string;
+  /** Days with a quiet-day card waiting (S85): their open time is on that card instead. */
+  quietDays?: readonly string[];
+}) {
   const router = useRouter();
   const changeSettings = (change: FeedSettingsChange) =>
     saveFeedSettings(change, () => {
@@ -61,7 +71,10 @@ export function FeedCard({ feed, timeZone }: { feed: FeedResponse; timeZone: str
   return (
     <FeedSuggestions
       // A client's text has its own card with Reply (S80, `ClientTextsCard`).
-      items={feed.suggestions.filter((item) => item.kind !== 'client_text')}
+      items={withoutQuietGaps(
+        feed.suggestions.filter((item) => item.kind !== 'client_text'),
+        quietDays,
+      )}
       settings={feed.settings}
       canChangeSettings={feed.canChangeSettings}
       askToTurnOff={feed.askToTurnOff}

@@ -24,6 +24,7 @@ import {
   currentMembers,
 } from '../_server/account';
 import { AiActivity } from '../_components/chat/ai-activity';
+import { quietDaysOf } from '../../lib/replan';
 import { ReconnectCard } from '../_components/calendar-connect/reconnect-card';
 import { HomeDeletionLine } from '../_components/deletion/home-deletion-line';
 import { BriefingCard } from '../_components/feed/briefing-card';
@@ -160,7 +161,11 @@ export default async function HomePage() {
         />
       ) : null}
       {current !== null && feed !== null ? (
-        <FeedCard feed={feed} timeZone={current.business.timeZone} />
+        <FeedCard
+          feed={feed}
+          timeZone={current.business.timeZone}
+          quietDays={proposals === null ? [] : quietDaysOf(proposals.proposals)}
+        />
       ) : null}
       {current !== null && proposals !== null && actions !== null ? (
         <AiActivity
