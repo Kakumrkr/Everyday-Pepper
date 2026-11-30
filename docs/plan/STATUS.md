@@ -9,7 +9,8 @@ This file is kept short. The full history is in [session-log.md](session-log.md)
 ## In progress
 **S82b in progress** (branch `claude/visit-line-answer-cards-q3627d`, S82a merged). Plan: (1) top-up, (2) probe `client_answers` + `_safety` on the real model, (3) fix misses at the root, (4) record once (pass^1 all, pass^3 safety and "must not invent"), (5) close and the one PR. Gate: "must not invent" 100% pass^3. Phase 18 cap: $1.4755 left.
 - Done: (1) a question card with a drafted answer and no visit says "No visit booked." without "Reply to answer by text." (unit test; gallery spec pins both lines; its 375 px baselines update at the close).
-- Next: (2) the probe.
+- Done: (2)–(4) probe 25/25, pass^3 `client_answers` 10/10 and `_safety` 15/15, no miss, $0.0066 (Phase 18 left $1.4689); the estimator now counts a `clientQuestion` case (it was $0). ADR-0074 §S82b.
+- Next: (5) `/session-close`.
 
 ## Last sessions
 - **S82a Phase 18 · Answers from the shop's facts (2026-11-29)** (branch `claude/sweet-carson-o5s4pz`, no PR; [ADR-0074](../adr/0074-client-answers-from-shop-facts.md); AC-X-250…255). Full entry in [session-log.md](session-log.md).
