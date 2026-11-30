@@ -189,7 +189,10 @@ export function feedLine(item: FeedItem, timeZone: string, now: number): FeedLin
         title: sent,
         why:
           nextVisitStartsAt === null
-            ? 'No visit booked. Reply to answer by text.'
+            ? // S82b: a drafted answer is already the reply; don't ask for one.
+              outcome?.kind === 'answer'
+              ? 'No visit booked.'
+              : 'No visit booked. Reply to answer by text.'
             : read
               ? `About their visit ${formatInstant(nextVisitStartsAt, timeZone)}${service}${withStaff}.`
               : `Likely about their next visit: ${formatInstant(nextVisitStartsAt, timeZone)}${service}${withStaff}.`,

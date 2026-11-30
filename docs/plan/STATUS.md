@@ -7,7 +7,9 @@
 This file is kept short. The full history is in [session-log.md](session-log.md) (what every session did, its checks and leftovers) and [decisions.md](decisions.md) (every decision made in chat). Open them when a task needs that history; they are not needed to start a session.
 
 ## In progress
-**S82b next** (S82a is done on branch `claude/sweet-carson-o5s4pz`, pushed, no PR; its recordings are still to come). S82b merges that branch, probes `client_answers` and `client_answers_safety` on the real model (Phase 18's cap: $1.4755 left), records once, fixes any miss without weakening the domain's check, runs the end checks and opens the one PR. Gate: "must not invent" 100% pass^3.
+**S82b in progress** (branch `claude/visit-line-answer-cards-q3627d`, S82a merged). Plan: (1) top-up, (2) probe `client_answers` + `_safety` on the real model, (3) fix misses at the root, (4) record once (pass^1 all, pass^3 safety and "must not invent"), (5) close and the one PR. Gate: "must not invent" 100% pass^3. Phase 18 cap: $1.4755 left.
+- Done: (1) a question card with a drafted answer and no visit says "No visit booked." without "Reply to answer by text." (unit test; gallery spec pins both lines; its 375 px baselines update at the close).
+- Next: (2) the probe.
 
 ## Last sessions
 - **S82a Phase 18 · Answers from the shop's facts (2026-11-29)** (branch `claude/sweet-carson-o5s4pz`, no PR; [ADR-0074](../adr/0074-client-answers-from-shop-facts.md); AC-X-250…255). Full entry in [session-log.md](session-log.md).

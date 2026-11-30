@@ -103,6 +103,13 @@ for (const scheme of SCHEMES) {
     const response = await page.goto('/dev/gallery/client-texts');
     expect(response?.status(), 'the stack needs PEPPER_GALLERY=1').toBe(200);
     await page.evaluate(() => document.fonts.ready);
+    // S82b top-up: a drafted answer is the reply, so its visit line doesn't ask for one.
+    await expect(
+      page.getByTestId('gallery-client-text-answer').getByTestId('client-text-visit'),
+    ).toHaveText('No visit booked.');
+    await expect(
+      page.getByTestId('gallery-client-text-holding-reply').getByTestId('client-text-visit'),
+    ).toHaveText('No visit booked. Reply to answer by text.');
     const answer = page.getByTestId('client-text-answer');
     await answer.getByRole('button', { name: 'Why?' }).click();
     await expect(answer.getByRole('listitem')).toHaveText(['Fade', 'Fade deposit']);

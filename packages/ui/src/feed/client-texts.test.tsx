@@ -294,6 +294,12 @@ describe('an answer from the shop’s facts (S82a, AC-X-252)', () => {
     },
   };
 
+  it('with no visit, does not ask for a reply the draft already is (S82b top-up)', () => {
+    expect(feedLine(item({ outcome: ANSWER, nextVisitStartsAt: null }), NY, NOW).why).toBe(
+      'No visit booked.',
+    );
+  });
+
   it('shows the draft, sends it as the answer, and Why? lists its facts', async () => {
     const user = userEvent.setup();
     const { props, container } = renderCards({ items: [item({ outcome: ANSWER })] });
