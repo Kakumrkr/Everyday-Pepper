@@ -1,4 +1,5 @@
 import {
+  daysToCard,
   isQuiet,
   loadSnapshot,
   percentOf,
@@ -52,19 +53,6 @@ export interface QuietWeekResult extends NudgeCounts {
   /** Waiting nudges taken back because their day filled. */
   withdrawn: number;
   /** `noTime` counts each quiet day a regular was tried on and had no free time. */
-}
-
-/**
- * The quiet days that get a new card (D-4): the nearest quiet days without one, so that with
- * the cards already waiting (`carded`) there are at most `QUIET_WEEK.maxDays`.
- */
-export function daysToCard(
-  forecasts: readonly DayForecast[],
-  carded: ReadonlySet<string>,
-): DayForecast[] {
-  return forecasts
-    .filter((day) => isQuiet(day) && !carded.has(day.day))
-    .slice(0, Math.max(0, QUIET_WEEK.maxDays - carded.size));
 }
 
 /** The day's numbers and the regular's rhythm, as the nudge carries them. */

@@ -169,6 +169,19 @@ export function isQuiet(day: DayForecast): boolean {
   return day.daysOut <= QUIET_WEEK.noHistoryMaxDays && day.bookedShare < QUIET_WEEK.noHistoryShare;
 }
 
+/**
+ * The quiet days that get a new card (D-4): the nearest quiet days without one, so that with
+ * the cards already waiting (`carded`) there are at most `QUIET_WEEK.maxDays`.
+ */
+export function daysToCard(
+  forecasts: readonly DayForecast[],
+  carded: ReadonlySet<string>,
+): DayForecast[] {
+  return forecasts
+    .filter((day) => isQuiet(day) && !carded.has(day.day))
+    .slice(0, Math.max(0, QUIET_WEEK.maxDays - carded.size));
+}
+
 /** The quiet days, nearest first, at most `QUIET_WEEK.maxDays`. */
 export function quietDays(snapshot: InsightSnapshot): DayForecast[] {
   return forecastDays(snapshot).filter(isQuiet).slice(0, QUIET_WEEK.maxDays);

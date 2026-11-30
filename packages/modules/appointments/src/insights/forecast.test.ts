@@ -3,6 +3,7 @@ import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { JESS, NY, at, booking, hours, snapshot, staffMember } from './fixtures.js';
 import {
+  daysToCard,
   forecastDays,
   isQuiet,
   percentOf,
@@ -246,5 +247,43 @@ describe('quiet days', () => {
     expect(percentOf(0.499)).toBe(49);
     expect(percentOf(1.2)).toBe(100);
     expect(percentOf(-0.1)).toBe(0);
+  });
+});
+
+// Which quiet days get a new card (D-4; AC-X-265): at most 3 cards at once, counting those
+// already waiting.
+const forecastOn = (date: string, daysOut: number, forecastShare = 0.3): DayForecast => ({
+  day: date,
+  daysOut,
+  workingMinutes: 480,
+  bookedShare: 0.1,
+  forecastShare,
+  usualShare: 0.7,
+  weeks: 8,
+});
+
+const days = [
+  forecastOn('2026-12-02', 2),
+  forecastOn('2026-12-03', 3),
+  forecastOn('2026-12-04', 4, 0.8),
+  forecastOn('2026-12-05', 5),
+  forecastOn('2026-12-10', 10),
+];
+
+describe('daysToCard', () => {
+  it('takes the nearest 3 quiet days', () => {
+    expect(daysToCard(days, new Set()).map((d) => d.day)).toEqual([
+      '2026-12-02',
+      '2026-12-03',
+      '2026-12-05',
+    ]);
+  });
+
+  it('counts a card already waiting on a later day, so there are never 4', () => {
+    expect(daysToCard(days, new Set(['2026-12-10'])).map((d) => d.day)).toEqual([
+      '2026-12-02',
+      '2026-12-03',
+    ]);
+    expect(daysToCard(days, new Set(['2026-12-02', '2026-12-03', '2026-12-10']))).toEqual([]);
   });
 });

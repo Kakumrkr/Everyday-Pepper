@@ -35,6 +35,14 @@ export default defineConfig({
         // `drafts/replan.int.test.ts`; its choices are the planner's (property-tested in
         // appointments) and its words the ui's `replanLines`.
         'src/drafts/replan.ts',
+        // The morning drafts pass in the business's transactions (S36; S85 shares its proposing):
+        // proven against Postgres in `drafts/morning.int.test.ts`; `proposalFailureOf` is
+        // unit-tested in `morning.test.ts` and the words are `writer.ts`'s (unit-tested).
+        'src/drafts/morning.ts',
+        // The quiet-week pass in the business's transactions (S85): proven against Postgres in
+        // `drafts/quiet-week.int.test.ts`; its choices are the forecast's (`forecastDays`,
+        // `daysToCard`, backtested in appointments) and its words the ui's `quietLines`.
+        'src/drafts/quiet-week.ts',
         // A client text's job in the business's transactions (S81a.2): proven against Postgres in
         // `client-texts/act.int.test.ts`; its decisions are `routeClientText`'s (unit-tested in
         // appointments) and its words the ui's `clientTextOutcomeLine`.
