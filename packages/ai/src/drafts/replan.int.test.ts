@@ -238,6 +238,19 @@ describe('approving some of a re-plan (AC-X-258)', () => {
     expect(await replanCards(w)).toEqual([]);
   });
 
+  it('takes away only the removed time off’s cards', async () => {
+    const w = await newWorld(db);
+    const maria = await book(w, w.maria, w.haircut, at(MONDAY, '10:00'));
+    const sara = await book(w, w.sara, w.haircut, at(TUESDAY, '15:00'));
+    const { entry: monday } = await jessOff(w, at(MONDAY, '09:00'), at(MONDAY, '12:00'));
+    await jessOff(w, at(TUESDAY, '14:00'), at(TUESDAY, '17:00'));
+    expect(await replanCards(w)).toHaveLength(2);
+    await removeTimeOff(db, w.owner, w.jessStaff.id, monday.id, { clock: w.clock });
+    const left = await replanCards(w);
+    expect(left.map((c) => (c.payload as { bookingId?: string }).bookingId)).toEqual([sara.id]);
+    expect((await rowOf(w, maria))?.staffMemberId).toBe(w.jessStaff.id);
+  });
+
   it('leaves one outcome when an approval and a move race', async () => {
     for (let round = 0; round < 3; round += 1) {
       const w = await newWorld(db);

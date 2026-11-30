@@ -245,6 +245,8 @@ export async function listPendingProposals(
   now: Date,
   limit: number,
   action?: AutonomyAction,
+  /** Only one tool's (S83: the re-plan cards, which take two dial actions). */
+  tool?: string,
 ): Promise<AiActionProposalRow[]> {
   return tx
     .select()
@@ -254,6 +256,7 @@ export async function listPendingProposals(
         eq(aiActionProposals.status, 'pending'),
         gt(aiActionProposals.expiresAt, now),
         action === undefined ? undefined : eq(aiActionProposals.action, action),
+        tool === undefined ? undefined : eq(aiActionProposals.tool, tool),
       ),
     )
     .orderBy(asc(aiActionProposals.createdAt), asc(aiActionProposals.id))

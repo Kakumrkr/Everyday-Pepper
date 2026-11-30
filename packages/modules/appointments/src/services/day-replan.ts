@@ -44,6 +44,9 @@ const DAY_MS = 86_400_000;
 /** A day is re-planned for at most this many visits (a 1–6 chair shop books far fewer). */
 export const REPLAN_MAX_VISITS = 30;
 
+/** The system tool a re-plan card runs (`@pepper/ai`'s `replan_visit`). */
+export const REPLAN_TOOL = 'replan_visit';
+
 /** The trust layer's target for a visit's re-plan card: one card per visit. */
 export function replanTargetKey(bookingId: string): string {
   return `replan:booking:${bookingId}`;
@@ -196,10 +199,10 @@ export async function withdrawReplanCardsOf(
   const at = new Date(now);
   let withdrawn = 0;
   for (;;) {
-    const page = await listPendingProposals(tx, at, WITHDRAW_PAGE);
+    // Only the re-plan cards (S83 review: other proposals never crowd them out of a page).
+    const page = await listPendingProposals(tx, at, WITHDRAW_PAGE, undefined, REPLAN_TOOL);
     let taken = 0;
     for (const proposal of page) {
-      if (!proposal.targetKey.startsWith(replanTargetKey(''))) continue;
       if ((proposal.payload as ReplanShown | null)?.timeOffId !== timeOffId) continue;
       if (await withdrawPendingProposal(tx, proposal.targetKey, at)) taken += 1;
     }

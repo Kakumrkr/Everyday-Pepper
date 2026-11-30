@@ -124,24 +124,35 @@ export class AppointmentsService {
     id: StaffMemberId,
     input: TimeOffInput,
   ): Promise<TimeOffCreated> {
-    const deps = await this.chat?.toolDeps(tenant);
+    // The re-plan is extra: a failure in it is logged, never a reason to lose the time off.
+    const unexpected = (error: unknown) => {
+      // Its name only: an error's message can hold a client's details.
+      this.logger.error(`Re-plan not made: ${error instanceof Error ? error.name : 'unknown'}`);
+    };
+    const deps = await this.chat?.toolDeps(tenant).catch((error: unknown) => {
+      unexpected(error);
+      return undefined;
+    });
     const clock = deps?.clock ?? systemClock;
     let visitsBooked = 0;
     let replanned = 0;
     const entry = await addTimeOff(this.db, actorOf(tenant), id, input, {
       onAdded: async (tx, added) => {
-        visitsBooked = await countBookedVisitsIn(tx, added, clock.now());
-        if (visitsBooked === 0 || deps === undefined) return;
-        const result = await proposeDayReplanIn(tx, deps, added, {
-          templateRuleDefaults,
-          // Its name only: an error's message can hold a client's details.
-          onUnexpected: (error) => {
-            this.logger.error(
-              `Re-plan card not made: ${error instanceof Error ? error.name : 'unknown'}`,
-            );
-          },
-        });
-        replanned = result.cards;
+        try {
+          // In a savepoint: whatever fails rolls back only the re-plan.
+          await tx.transaction(async (savepoint) => {
+            visitsBooked = await countBookedVisitsIn(savepoint, added, clock.now());
+            if (visitsBooked === 0 || deps === undefined) return;
+            const result = await proposeDayReplanIn(savepoint, deps, added, {
+              templateRuleDefaults,
+              onUnexpected: unexpected,
+            });
+            replanned = result.cards;
+          });
+        } catch (error) {
+          replanned = 0;
+          unexpected(error);
+        }
       },
     });
     return { ...entry, visitsBooked, replanned };

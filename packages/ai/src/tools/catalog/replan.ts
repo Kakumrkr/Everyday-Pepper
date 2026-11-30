@@ -1,6 +1,7 @@
 import {
   changeBookingIn,
   getBookingIn,
+  lockReplanCard,
   replanTargetKey,
   VisitNotReplannableError,
 } from '@pepper/appointments';
@@ -77,8 +78,9 @@ function actionsOf(args: ReplanArgs): readonly [AutonomyAction, ...AutonomyActio
 /** The visit still as the card showed it, covered by the same time off; else the card is stale. */
 async function checkStillCovered(scope: WriteScope, args: ReplanArgs) {
   const id = BookingIdSchema.parse(args.bookingId);
-  // Locked before it is read (S83 review): an approval racing another write of the visit reads
-  // it as that write left it, and is refused, rather than passing a check that no longer holds.
+  // Locked before it is read (S83 review), its card first as every booking write takes them: an
+  // approval racing another write of the visit reads it as that write left it, and is refused.
+  await lockReplanCard(scope.tx, id);
   await lockBooking(scope.tx, id);
   const booking = await getBookingIn(scope.tx, scope.actor, id);
   if (

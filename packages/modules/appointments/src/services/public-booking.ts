@@ -919,10 +919,7 @@ export async function confirmManagedBooking(
   return inPage(db, slug, async (tx, tenant) => {
     // The visit's release card first, then the visit: an approval's order (S78.2, AC-X-210).
     const found = await findBookingByManageTokenHash(tx, hash);
-    if (found !== undefined) {
-      await lockReleaseCard(tx, found.id);
-      await lockReplanCard(tx, found.id);
-    }
+    if (found !== undefined) await lockReleaseCard(tx, found.id);
     const row = await lockChangeable(tx, hash, now);
     if (row.startsAt.getTime() !== seen) throw new BookingMovedError();
     const bookingId = BookingIdSchema.parse(row.id);
@@ -958,6 +955,9 @@ export async function cancelManagedBooking(
     db,
     slug,
     async (tx, tenant) => {
+      // The visit's re-plan card first, then the visit: an approval's order (S83, AC-X-258).
+      const known = await findBookingByManageTokenHash(tx, hash);
+      if (known !== undefined) await lockReplanCard(tx, known.id);
       const row = await lockChangeable(tx, hash, now);
       const cancelled = await setBookingStatus(
         tx,
@@ -1007,6 +1007,9 @@ export async function rescheduleManagedBooking(
   let search: AlternativesSearch | undefined;
   try {
     return await inPage(db, slug, async (tx, tenant) => {
+      // The visit's re-plan card first, then the visit: an approval's order (S83, AC-X-258).
+      const known = await findBookingByManageTokenHash(tx, hash);
+      if (known !== undefined) await lockReplanCard(tx, known.id);
       const row = await lockChangeable(tx, hash, now);
       const staffMemberId = StaffMemberIdSchema.parse(row.staffMemberId);
       const staff = await lockStaffMember(tx, staffMemberId);
