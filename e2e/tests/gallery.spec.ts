@@ -95,6 +95,38 @@ test('the segmented control filters the day, and keeps one choice', async ({ pag
 });
 
 // S82a top-up (AC-X-255): every client text card outcome on stubbed readings, the answer with
+// The day re-plan card (S83, AC-X-259): waiting, and with rows decided, at 375 px in light and
+// dark; each row names the client and service in full (a long one wraps), axe in both.
+for (const scheme of SCHEMES) {
+  test(`the day re-plan card at 375 px, ${scheme}`, async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 900 });
+    await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
+    const response = await page.goto('/dev/gallery/replan');
+    expect(response?.status(), 'the stack needs PEPPER_GALLERY=1').toBe(200);
+    await page.evaluate(() => document.fonts.ready);
+    const waiting = page.getByTestId('gallery-replan-waiting');
+    await expect(waiting.getByTestId('replan-who')).toHaveText([
+      'Ana R. · Skin fade',
+      'Alexandria Montgomery-F. · Balayage, gloss and blow-dry finish',
+      'Darius H. · Beard trim',
+    ]);
+    for (const line of await page.getByTestId('replan-who').all()) {
+      expect(await line.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(false);
+    }
+    const { violations } = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+    expect(violations.map(({ id }) => id)).toEqual([]);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBe(0);
+    await expect(page).toHaveScreenshot(`replan-card-375-${scheme}.png`, {
+      fullPage: true,
+      animations: 'disabled',
+      maxDiffPixelRatio: 0.01,
+    });
+  });
+}
+
 // Why? open, at 375 px in light and dark, and axe in both.
 for (const scheme of SCHEMES) {
   test(`the client text cards at 375 px, ${scheme}`, async ({ page }) => {

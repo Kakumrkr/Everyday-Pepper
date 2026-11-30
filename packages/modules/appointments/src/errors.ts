@@ -71,6 +71,17 @@ export class BookingNotReleasableError extends Error {
   }
 }
 
+/**
+ * A visit's re-plan no longer fits (S83, AC-X-258): it moved, was cancelled or started, or the
+ * time off that covered it was removed. `reason` names which.
+ */
+export class VisitNotReplannableError extends Error {
+  constructor(readonly reason: 'changed' | 'time_off_removed') {
+    super('This visit no longer needs this re-plan');
+    this.name = 'VisitNotReplannableError';
+  }
+}
+
 /** Completed and no-show record what happened, so the appointment must have started. */
 export class BookingNotStartedError extends Error {
   constructor() {

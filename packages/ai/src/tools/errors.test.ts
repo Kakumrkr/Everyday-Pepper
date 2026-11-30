@@ -9,6 +9,7 @@ import {
   WaitlistTimesFreeError,
   StaffMemberNotFoundError,
   TimeOffNotFoundError,
+  VisitNotReplannableError,
 } from '@pepper/appointments';
 import { looksLikeContact, ToolErrorCodeSchema } from '@pepper/contracts';
 import {
@@ -65,6 +66,9 @@ const CASES: [unknown, string][] = [
   // S68: a no-show fee that can't be charged, whatever the reason.
   [new NoShowFeeNotChargeableError('not_no_show'), 'not_changeable'],
   [new NoShowFeeNotChargeableError('payments_off'), 'not_changeable'],
+  // S83: a re-plan whose visit changed, or whose time off was removed.
+  [new VisitNotReplannableError('changed'), 'not_changeable'],
+  [new VisitNotReplannableError('time_off_removed'), 'not_changeable'],
 ];
 
 describe('toolRefusalOf', () => {
@@ -91,6 +95,15 @@ describe('toolRefusalOf', () => {
       { numRuns: 1000 },
     );
   });
+});
+
+it('says why a re-plan changed nothing (S83, AC-X-258)', () => {
+  expect(toolRefusalOf(new VisitNotReplannableError('changed')).message).toBe(
+    'The visit changed since, so I didn’t move it. Nothing was changed.',
+  );
+  expect(toolRefusalOf(new VisitNotReplannableError('time_off_removed')).message).toBe(
+    'That time off was removed, so the visit stays as it is. Nothing was changed.',
+  );
 });
 
 it('says in the owner’s words why a no-show fee wasn’t charged (S68, AC-X-139)', () => {

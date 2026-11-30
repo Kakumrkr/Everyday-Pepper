@@ -14,6 +14,7 @@ import {
   type TenantTx,
 } from '@pepper/db';
 import { BookingNotFoundError, BookingNotReleasableError } from '../errors.js';
+import { lockReplanCard } from './day-replan.js';
 import { changeBookingIn, type ChangeBookingOptions } from './bookings.js';
 import { releaseCheck } from './release-check.js';
 
@@ -39,6 +40,8 @@ export async function releasableVisitIn(
   shownStartsAt?: number,
 ): Promise<ReleasableVisit> {
   const id = BookingIdSchema.parse(bookingId);
+  // A re-plan card first, as `changeBookingIn` takes it: never the booking, then the card.
+  await lockReplanCard(tx, id);
   const row = await lockBooking(tx, id);
   if (row === undefined) throw new BookingNotFoundError();
   const tenant = await findCurrentTenant(tx);

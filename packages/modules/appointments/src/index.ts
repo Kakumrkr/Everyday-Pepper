@@ -1,6 +1,7 @@
 export * from './availability/engine.js';
 export * from './availability/resolve-rules.js';
 export * from './availability/zoned-time.js';
+export * from './bookings/day-replan.js';
 export * from './bookings/planning.js';
 export * from './bookings/waitlist-ranking.js';
 export * from './emails.js';
@@ -30,6 +31,7 @@ export * from './services/public-booking.js';
 export * from './services/remembered-devices.js';
 export * from './services/reminders.js';
 export * from './services/release.js';
+export * from './services/day-replan.js';
 export * from './services/release-check.js';
 export * from './services/waitlist-texts.js';
 export * from './services/rules.js';

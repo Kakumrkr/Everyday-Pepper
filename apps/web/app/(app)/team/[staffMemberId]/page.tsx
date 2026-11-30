@@ -166,6 +166,7 @@ export default async function StaffMemberPage({
                   timeZone={timeZone}
                   entries={timeOff.timeOff}
                   manages={managesTimeOff}
+                  leads={current.role !== 'staff'}
                   today={localDateIn(timeZone, Date.now())}
                 />
               )}

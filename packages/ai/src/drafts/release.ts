@@ -1,5 +1,6 @@
 import {
   BookingNotReleasableError,
+  lockReplanCard,
   releaseTargetKey,
   type TemplateRuleDefaultsOf,
 } from '@pepper/appointments';
@@ -42,6 +43,8 @@ export async function proposeReleaseIn(
   bookingId: BookingId,
   options: ReleaseProposerOptions,
 ): Promise<boolean> {
+  // A re-plan card first, as every booking write takes it (S83): never the booking, then it.
+  await lockReplanCard(tx, bookingId);
   const booking = await lockBooking(tx, bookingId);
   if (booking === undefined) return false;
   const owner = (await listMemberships(tx)).find((member) => member.role === 'owner');

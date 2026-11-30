@@ -81,6 +81,7 @@ import { serviceToBook, slotsFor, type TemplateRuleDefaultsOf } from './availabi
 import { findClientToBook } from './clients.js';
 import { changeOf, emailDetailsOf, newManageToken, type BookingNotify } from './notices.js';
 import { requestInsights } from './insights.js';
+import { lockReplanCard } from './day-replan.js';
 import { keepReminderInStep } from './reminders.js';
 import { requestWaitlistMatch, withdrawOffersOfFreedBooking } from './smart-waitlist.js';
 
@@ -446,6 +447,8 @@ export async function changeBookingIn(
   const id = BookingIdSchema.parse(bookingId);
   const parsed = BookingChangeSchema.parse(change);
   const now = (options.clock ?? systemClock).now().getTime();
+  // The visit's re-plan card first, then the visit: an approval's order (S83, AC-X-258).
+  await lockReplanCard(tx, id);
   if ('status' in parsed) {
     const { row } = await lockOwnBooking(tx, actor, id);
     const correctsOutcomes = permissionScope(actor.context.role, 'bookings.manage') === 'all';

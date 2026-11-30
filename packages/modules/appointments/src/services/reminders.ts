@@ -46,6 +46,7 @@ import {
 import { confirmAskEmail, manageUrl, reminderEmail } from '../emails.js';
 import { reminderText } from '../texts.js';
 import { emailDetailsOf } from './notices.js';
+import { keepReplanCardInStep, lockReplanCard } from './day-replan.js';
 import { keepReleaseCardInStep, releaseCheck } from './release-check.js';
 
 // Booking reminders (W6, AC-W6-1, ADR-0025; S62 AC-X-70…72): every confirmed booking has its
@@ -148,6 +149,8 @@ export async function keepReminderInStep(
   await keepRemindersOf(tx, row, now, tenant.timeZone, reminderSettingsOf(tenant));
   // A release card that no longer fits the visit goes (S78.2, AC-X-210).
   await keepReleaseCardInStep(tx, row, now);
+  // So does a re-plan card for a visit that moved or ended since (S83, AC-X-258).
+  await keepReplanCardInStep(tx, row, now);
 }
 
 /**
@@ -274,7 +277,9 @@ export async function sendDueReminder(
   const bookingId = BookingIdSchema.parse(due.bookingId);
   const now = options.clock.now();
   return withTenant(db, TenantIdSchema.parse(due.tenantId), async (tx) => {
-    // The booking first, then its reminder: the same order as every booking change.
+    // The booking first, then its reminder: the same order as every booking change (and its
+    // re-plan card before it, S83: a release's dry run may cancel the visit).
+    await lockReplanCard(tx, bookingId);
     const booking = await lockBooking(tx, bookingId);
     const reminder = await takeDueBookingReminder(tx, bookingId, due.kind, now);
     if (booking === undefined || reminder === undefined) return 'skipped';

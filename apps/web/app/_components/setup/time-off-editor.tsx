@@ -1,29 +1,34 @@
 'use client';
 
-import { TimeOffSchema, type TimeOff } from '@pepper/contracts';
+import { TimeOffCreatedSchema, type TimeOff } from '@pepper/contracts';
 import { Button, Checkbox, Input, Select } from '@pepper/ui';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { sendJson } from '../../../lib/client-api';
+import { timeOffAddedText } from '../../../lib/replan';
 import { clockLabel, timeChoices, timeOffLabel, timeOffSpan } from '../../../lib/setup';
 import { Notice } from '../form-parts';
 
 /**
  * A staff member's coming time off: whole days, or part of one day, on the business's clock
  * (`POST`/`DELETE /v1/staff/:id/time-off`). Owners and managers manage everyone's; staff only
- * their own (`manages`); the api checks it again.
+ * their own (`manages`); the api checks it again. Saved over booked visits, it says how many,
+ * and where the day re-planner's moves wait (S83).
  */
 export function TimeOffEditor({
   staffMemberId,
   timeZone,
   entries,
   manages,
+  leads = false,
   today,
 }: {
   staffMemberId: string;
   timeZone: string;
   entries: TimeOff[];
   manages: boolean;
+  /** Owners and managers: they approve the day re-plan's moves on Home (S83). */
+  leads?: boolean;
   /** Today on the business's clock, `YYYY-MM-DD`. */
   today: string;
 }) {
@@ -56,13 +61,15 @@ export function TimeOffEditor({
     setBusy(true);
     const answer = await sendJson('POST', path, span);
     setBusy(false);
-    if (!answer.ok || !TimeOffSchema.safeParse(answer.data).success) {
+    const created = answer.ok ? TimeOffCreatedSchema.safeParse(answer.data) : null;
+    if (!answer.ok || created?.success !== true) {
       setMessage({ tone: 'error', text: answer.ok ? 'Something went wrong.' : answer.message });
       return;
     }
     setFirstDay('');
     setLastDay('');
-    setMessage({ tone: 'ok', text: 'Added. Those times can no longer be booked.' });
+    // Booked visits in it are said, and where their moves wait (S83, AC-X-259).
+    setMessage({ tone: 'ok', text: timeOffAddedText(created.data, leads) });
     router.refresh();
   }
 

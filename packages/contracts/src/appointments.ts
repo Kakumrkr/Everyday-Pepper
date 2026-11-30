@@ -246,6 +246,17 @@ export const TimeOffSchema = z.object({
 export type TimeOff = z.infer<typeof TimeOffSchema>;
 
 /**
+ * `POST /v1/staff/:id/time-off`'s answer (S83, AC-X-259): the entry, how many booked visits not
+ * yet started it covers, and how many of them got a re-plan card on Home (today's and
+ * tomorrow's, for owners and managers to approve).
+ */
+export const TimeOffCreatedSchema = TimeOffSchema.extend({
+  visitsBooked: z.number().int().min(0),
+  replanned: z.number().int().min(0),
+});
+export type TimeOffCreated = z.infer<typeof TimeOffCreatedSchema>;
+
+/**
  * Query of `GET /v1/staff/:id/time-off`: entries that end after `from` (default: now), by
  * start, at most `limit`.
  */

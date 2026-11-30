@@ -152,6 +152,7 @@ import {
   type BookingNotify,
 } from './notices.js';
 import { requestInsights } from './insights.js';
+import { lockReplanCard } from './day-replan.js';
 import { keepReleaseCardInStep, lockReleaseCard } from './release-check.js';
 import { recognizeDeviceIn, rememberDeviceIn } from './remembered-devices.js';
 import { keepReminderInStep, reminderSettingsOf } from './reminders.js';
@@ -954,6 +955,9 @@ export async function cancelManagedBooking(
     db,
     slug,
     async (tx, tenant) => {
+      // The visit's re-plan card first, then the visit: an approval's order (S83, AC-X-258).
+      const known = await findBookingByManageTokenHash(tx, hash);
+      if (known !== undefined) await lockReplanCard(tx, known.id);
       const row = await lockChangeable(tx, hash, now);
       const cancelled = await setBookingStatus(
         tx,
@@ -1003,6 +1007,9 @@ export async function rescheduleManagedBooking(
   let search: AlternativesSearch | undefined;
   try {
     return await inPage(db, slug, async (tx, tenant) => {
+      // The visit's re-plan card first, then the visit: an approval's order (S83, AC-X-258).
+      const known = await findBookingByManageTokenHash(tx, hash);
+      if (known !== undefined) await lockReplanCard(tx, known.id);
       const row = await lockChangeable(tx, hash, now);
       const staffMemberId = StaffMemberIdSchema.parse(row.staffMemberId);
       const staff = await lockStaffMember(tx, staffMemberId);

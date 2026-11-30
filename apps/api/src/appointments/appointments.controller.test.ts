@@ -21,6 +21,7 @@ import {
   type SetupReview,
   type StaffMember,
   type TimeOff,
+  type TimeOffCreated,
   type WeeklyHours,
 } from '@pepper/contracts';
 import { ForbiddenError, MemberNotFoundError } from '@pepper/core';
@@ -124,7 +125,9 @@ const appointments = {
   hours: vi.fn(() => Promise.resolve(HOURS)),
   replaceHours: vi.fn((): Promise<WeeklyHours> => Promise.resolve(HOURS)),
   timeOff: vi.fn(() => Promise.resolve([TIME_OFF])),
-  addTimeOff: vi.fn((): Promise<TimeOff> => Promise.resolve(TIME_OFF)),
+  addTimeOff: vi.fn((): Promise<TimeOffCreated> =>
+    Promise.resolve({ ...TIME_OFF, visitsBooked: 2, replanned: 1 }),
+  ),
   removeTimeOff: vi.fn((): Promise<void> => Promise.resolve()),
   rules: vi.fn(() => Promise.resolve(RULES_RESPONSE)),
   replaceRules: vi.fn((): Promise<BookingRulesResponse> => Promise.resolve(RULES_RESPONSE)),
@@ -362,9 +365,12 @@ describe('working hours', () => {
 describe('time off', () => {
   it('staff may ask to add and remove (the service checks it is their own)', async () => {
     role = 'staff';
-    expect((await send('post', `/v1/staff/${STAFF_ID}/time-off`, span).expect(201)).body).toEqual(
-      TIME_OFF,
-    );
+    // With how many booked visits it covers and how many got a re-plan card (S83).
+    expect((await send('post', `/v1/staff/${STAFF_ID}/time-off`, span).expect(201)).body).toEqual({
+      ...TIME_OFF,
+      visitsBooked: 2,
+      replanned: 1,
+    });
     expect(appointments.addTimeOff).toHaveBeenCalledWith(context(), STAFF_ID, span);
     await del(`/v1/staff/${STAFF_ID}/time-off/${TIME_OFF_ID}`).expect(204);
     expect(appointments.removeTimeOff).toHaveBeenCalledWith(context(), STAFF_ID, TIME_OFF_ID);
