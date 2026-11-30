@@ -7,7 +7,9 @@
 This file is kept short. The full history is in [session-log.md](session-log.md) (what every session did, its checks and leftovers) and [decisions.md](decisions.md) (every decision made in chat). Open them when a task needs that history; they are not needed to start a session.
 
 ## In progress
-Nothing in progress. **S85 next** (quiet-week plan), from "Planned sessions".
+**S85 Quiet-week plan** (brief approved 2026-11-30: "Start with your recommendation and complete the session successfully"; D-1 quiet = forecast under 50%, days 2–14 out; D-2 under 4 weeks of Pepper history: booked share only, under 30%, days 2–7; D-3 up to 6 regulars a card inside the 20 a day; D-4 at most 3 cards, nearest first; D-5 a quiet day leaves the open-week card; D-6 one session, no recording). Design: the card is a group of `send_rebooking_nudge` proposals tagged with their quiet day (no new feed kind, no migration).
+- [ ] T1 ACs (AC-X-264…268) + ADR-0077 · [ ] T2 pure `forecastDays` + backtest · [ ] T3 nudge arg `quiet`, proposer pass, worker · [ ] T4 card UI + group · [ ] T5 top-up line · [ ] T6 close
+- Next: T1.
 
 ## Last sessions
 - **S84 Phase 18 · Due dates that fit each client (2026-11-30)** ([PR #125](https://github.com/Kakumrkr/Everyday-Pepper/pull/125); [ADR-0076](../adr/0076-due-dates-from-client-rhythm.md); AC-X-260…263). Full entry in [session-log.md](session-log.md).
