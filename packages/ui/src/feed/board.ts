@@ -1,6 +1,6 @@
 import { FEED_HORIZON_DAYS, type FeedItem } from '@pepper/contracts';
 import { formatDate } from '../cards/labels.js';
-import { formatDuration } from './feed-lines.js';
+import { formatDuration, rhythmLine } from './feed-lines.js';
 
 // Home's card board (S52, ADR-0043): suggestions ranked by the dollars at stake, similar ones
 // grouped, so a staff member open all week is one card and not seven, and the regulars who are
@@ -117,7 +117,8 @@ export function groupLine(card: Extract<BoardCard, { type: 'group' }>): {
   const names = card.items.map((item) => item.names.client ?? 'A client');
   return {
     title: `${plural(card.items.length, 'regular')} ${card.items.length === 1 ? 'is' : 'are'} due back`,
-    why: `${namesList(names)}. Each is past their usual time, with nothing booked yet.`,
+    // A name that ends in a dot ("Ana R.") ends the sentence itself: no second dot.
+    why: `${namesList(names).replace(/\.?$/, '.')} Each is past their usual time, with nothing booked yet.`,
   };
 }
 
@@ -136,4 +137,13 @@ export function groupRowLine(item: BoardItem): string {
   }
   const client = item.names.client ?? 'A client';
   return item.names.service === null ? client : `${client} · ${item.names.service}`;
+}
+
+/**
+ * A due regular's row's second line under the group card: why their day was chosen (S84; it
+ * wraps, never cut off at 375 px). Nothing for a day of gaps or an item from before S84.
+ */
+export function groupRowMeta(item: BoardItem, now: number): string | undefined {
+  const line = rhythmLine(item, now);
+  return line === null ? undefined : `${line}.`;
 }

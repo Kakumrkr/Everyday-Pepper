@@ -1,5 +1,5 @@
 import type { DailyBriefingPayload, FeedInsight, FeedItem, FeedKind } from '@pepper/contracts';
-import { formatDate, formatInstant } from '../cards/labels.js';
+import { formatDate, formatInstant, usualRange } from '../cards/labels.js';
 
 // The words of a feed suggestion (S35, ADR-0039), written by code from the item's ids, numbers
 // and the names the member may see: never by the model, never from stored free text (a client's
@@ -87,6 +87,27 @@ function weeksAgo(iso: string, now: number): string {
   return days < 14 ? `${String(days)} days ago` : `${String(Math.round(days / 7))} weeks ago`;
 }
 
+/**
+ * Why a regular's due day was chosen, in one line (S84, ADR-0076): their usual range and how
+ * long it has been, in the same unit ("Usually every 5 to 6 weeks, now 8"); with two visits, the
+ * service's own interval ("Color touch-up is usually rebooked every 6 weeks, now 8"). `null` for an item from
+ * before S84, which has no range.
+ */
+export function rhythmLine(item: FeedItem, now: number): string | null {
+  if (item.kind !== 'rebooking_due') return null;
+  const { lastVisitAt, basis, intervalDays, usualFromDays, usualToDays } = item.payload;
+  if (usualFromDays === undefined || usualToDays === undefined) return null;
+  const days = Math.max(0, (now - Date.parse(lastVisitAt)) / 86_400_000);
+  if (basis === 'service') {
+    // Two visits: the service's own interval, not a range nobody watched.
+    const { words, inUnit } = usualRange(intervalDays, intervalDays);
+    const service = item.names.service ?? 'This service';
+    return `${service} is usually rebooked every ${words}, now ${String(inUnit(days))}`;
+  }
+  const { words, inUnit } = usualRange(usualFromDays, usualToDays);
+  return `Usually every ${words}, now ${String(inUnit(days))}`;
+}
+
 export function feedLine(item: FeedItem, timeZone: string, now: number): FeedLine {
   const staff = item.names.staff ?? 'A team member';
   const client = item.names.client ?? 'A client';
@@ -105,6 +126,11 @@ export function feedLine(item: FeedItem, timeZone: string, now: number): FeedLin
     case 'rebooking_due': {
       const { lastVisitAt, intervalDays, basis } = item.payload;
       const what = item.names.service === null ? 'back' : `for ${item.names.service}`;
+      const rhythm = rhythmLine(item, now);
+      if (rhythm !== null) {
+        return { title: `${client} is due ${what}`, why: `${rhythm}. Nothing is booked yet.` };
+      }
+      // An item from before S84 (no range): its interval in days.
       const habit =
         basis === 'service'
           ? `${item.names.service ?? 'This service'} usually rebooks every ${String(intervalDays)} days`

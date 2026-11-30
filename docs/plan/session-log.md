@@ -1946,3 +1946,20 @@ Phases 2, 3 and 4 are done and merged. Phase 5 (messaging + jobs) was split into
   - **Walkthrough:** owner at 375 px light: time off saved → the editor names the 2 booked visits → the card → Move one → Undo ("the email was taken back before it left"); the other row waits throughout.
   - **Timing:** build ~3 h (unmeasured); `pnpm check` 4.3 min + rerun (unmeasured); integration 12.1 min; e2e stack ~3 min (unmeasured), specs 7.6 min; image build failed on the proxy CA (the helper runs the apps as Node instead); CI 17.4 min, green first time (E2E shards 9.5–17.1 min).
   - **Retro:** _went well_ the property and race tests each found a real bug before review · _do better_ check a background job's real exit code, not the echo after it · _top-up for S84_ the due-date card says in one line why a client's date was chosen (their own rhythm), never cut off at 375 px.
+- **S84 Phase 18 · Due dates that fit each client (2026-11-30)** ([PR #125](https://github.com/Kakumrkr/Everyday-Pepper/pull/125); [ADR-0076](../adr/0076-due-dates-from-client-rhythm.md); AC-X-260…263).
+  - **Built:**
+    - **Rule:** pure `clientRhythm` (`CLIENT_RHYTHM` constants, fast-check property). From 3 visits: the client's last 8 gaps give a median, a 25th–75th percentile range, and slipping at the range's end (at least a week after due). With 2 visits: the service's interval ±25%. From 1 visit: nothing. Gone at twice the gap, always after slipping.
+    - **Data:** `rebooking_due` stores `usualFromDays`, `usualToDays` and `slippingOn` (optional, so old items parse); `intervalDays` keeps its meaning (the nudge cap).
+    - **Drafts:** most slipping first.
+    - **Words:** one *Why?* line on the card and under each grouped row. With two visits it names the service's interval; old items keep their words.
+    - **Top-up:** "Usually every 5 to 6 weeks, now 8." at 375 px, wrapping.
+  - **Checks:**
+    - `pnpm check` 50 tasks (3.8 min).
+    - Affected integration 25/26 (11.3 min): `@pepper/ai` `latency.int.test.ts` p95 went over 900 ms under 26 packages in parallel (create_booking 1636 ms); alone 17/17, query gates green both times; AI package alone 239/239.
+    - e2e: gallery 17 (2 new baselines); feed, waitlist, win-back, screens 58 (7.8 min).
+  - **Review:** `/code-review` found 3 important: same-day bookings as two visits (fixed), a second card when a waiting client's due day moves (fixed in `syncFeedItems`), missing baselines (added). Nits: two-visit wording (fixed), gallery dates (fixed), the `clientVisits` comment (fixed). Old items sort by due day until the next pass, and win-back isn't aligned: both noted in ADR-0076. `/security-review` not run (no auth, tenancy, tool arguments or outside text).
+  - **Found by tests:** a fixture whose visit wasn't due yet; `--update-snapshots` kept a stale baseline within its 1% tolerance (the "Ana R.." fix), caught by reading the image.
+  - **For later:** align "Haven't been back" and the rebook-rate metric (AC-X-52) with the rhythm; a long client name in a grouped row's title still truncates (kit `ListRow`); first-timers get no nudge now (a follow-up offer later).
+  - **Walkthrough:** owner at 375 px light, on `/dev/gallery/due`: the single card, then the group; tab to a row (focus ring visible, the accessible name carries the whole line); DESIGN §7 ticked (axe clean in the spec, tokens only).
+  - **Timing:** build and tasks ~1.5 h (unmeasured); `pnpm check` 3.8 min; integration 11.3 min + latency alone ~2 min; e2e stack ~3 min ×2, specs 7.8 min + gallery 0.5 min; CI 16.4 min, green first time (E2E shards 10.4–16.2 min; AI evals with the latency suite 4.0 min on their own runner).
+  - **Retro:** _went well_ the review found two real data bugs (same-day visits, a duplicate card) that the fixtures missed · _do better_ delete a baseline before regenerating it when the change is small, as a 1% tolerance keeps the old image · _top-up for S85_ the quiet-week plan names, in one line at 375 px, which due regulars it would ask first and why.

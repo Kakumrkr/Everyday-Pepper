@@ -210,6 +210,20 @@ describe('changeRows', () => {
       'They usually come back every 28 days, so they were due on Mon, Oct 26, and nothing is booked.',
     );
     expect(factLine({ kind: 'rebooking_due', value: { dueOn: '2026-10-26' } })).toBeNull();
+    // From S84 the fact carries the client's range (AC-X-263).
+    const ranged = {
+      intervalDays: 38,
+      dueOn: '2026-10-26',
+      usualFromDays: 35,
+      usualToDays: 42,
+      slippingOn: '2026-10-30',
+    };
+    expect(factLine({ kind: 'rebooking_due', value: { ...ranged, basis: 'client_median' } })).toBe(
+      'They usually come back every 5 to 6 weeks, so they were due on Mon, Oct 26, and nothing is booked.',
+    );
+    expect(factLine({ kind: 'rebooking_due', value: { ...ranged, basis: 'service' } })).toBe(
+      'With two visits so far, their service is usually rebooked every 5 weeks, so they were due on Mon, Oct 26, and nothing is booked.',
+    );
   });
 
   it('shows a new booking, a cancellation, blocked time and a to-do', () => {

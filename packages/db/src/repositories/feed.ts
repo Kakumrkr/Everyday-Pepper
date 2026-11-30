@@ -115,7 +115,16 @@ export async function syncFeedItems(
     .from(feedItems)
     .where(and(eq(feedItems.status, 'dismissed'), gt(feedItems.snoozedUntil, now)));
   const snoozed = new Set(snoozedRows.map(snoozeKey));
-  const fresh = candidates.filter((candidate) => !snoozed.has(snoozeKey(candidate)));
+  // A client has one rebooking at a time: while one waits on a nudge's OK, a due day that moved
+  // (their rhythm changed, S84) opens no second card for them.
+  const waitingRows = await tx
+    .select({ kind: feedItems.kind, subjectKey: feedItems.subjectKey })
+    .from(feedItems)
+    .where(and(eq(feedItems.status, 'needs_ok'), eq(feedItems.kind, 'rebooking_due')));
+  const waiting = new Set(waitingRows.map(snoozeKey));
+  const fresh = candidates.filter(
+    (candidate) => !snoozed.has(snoozeKey(candidate)) && !waiting.has(snoozeKey(candidate)),
+  );
 
   let created = 0;
   let updated = 0;
@@ -181,7 +190,8 @@ export async function syncFeedItems(
     )
     .returning({ id: feedItems.id });
 
-  return { created, updated, expired: expired.length, snoozed: candidates.length - fresh.length };
+  const snoozedCount = candidates.filter((candidate) => snoozed.has(snoozeKey(candidate))).length;
+  return { created, updated, expired: expired.length, snoozed: snoozedCount };
 }
 
 function nullableId(value: string | null): string | null {
@@ -544,7 +554,8 @@ export interface DraftableRebooking {
  * Up to `limit` open rebooking suggestions whose client has an email address, has not opted out
  * of marketing email, and got no nudge proposal within their interval (a pending, sent, turned
  * down or expired one all count: at most one nudge per client per interval, playbook D-9).
- * Most overdue first.
+ * The most slipping first: the earliest day past their usual range (S84, ADR-0076; an item
+ * from before S84 has none and counts from its due day), then the due day.
  */
 export async function listDraftableRebookings(
   tx: TenantTx,
@@ -577,7 +588,11 @@ export async function listDraftableRebookings(
         sql`NOT EXISTS (SELECT 1 FROM waitlist_offers o WHERE o.client_id = ${feedItems.clientId} AND o.source = 'regular' AND o.created_at > ${now}::timestamptz - make_interval(days => 7))`,
       ),
     )
-    .orderBy(asc(feedItems.day), asc(feedItems.id))
+    .orderBy(
+      asc(sql`coalesce((${feedItems.payload}->>'slippingOn')::date, ${feedItems.day})`),
+      asc(feedItems.day),
+      asc(feedItems.id),
+    )
     .limit(max);
   return rows.flatMap((row) =>
     row.clientId === null

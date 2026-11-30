@@ -2,6 +2,7 @@
 
 - **Status:** Accepted. Pre-approved by the user at the S35 brief on 2026-10-24 ("Go ahead with your recommendations, ADR is pre-approved").
 - **Date:** 2026-10-24
+- **Amended by:** [ADR-0076](0076-due-dates-from-client-rhythm.md) (S84): `rebooking_due` takes the client's own gaps first (3+ visits), the service's interval only with 2 visits, nothing from 1; it adds a usual range and a slipping day.
 - **Builds on:** ADR-0002 (RLS), ADR-0017 (member scope), ADR-0016 (availability engine), ADR-0018 (templates), ADR-0025 (`Periodic` jobs and `job_scan`), ADR-0026 (tasks), ADR-0028 (trust layer proposals). [Phase 8 playbook](../plan/phase-8-playbook.md) §3, §6, D-2, D-4, D-14–D-16; [PCR-006](../plan/changes/PCR-006.md).
 
 ## Context

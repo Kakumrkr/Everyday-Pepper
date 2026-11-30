@@ -219,13 +219,21 @@ describe('schedule_gaps', () => {
 describe('rebooking_due', () => {
   const now = at('2026-11-02T15:00:00Z');
 
-  it("uses the service's interval: due 42 days after the last visit, with that stylist", () => {
+  // A visit 42 days before another: with two visits, the service's interval is the rhythm.
+  const before = (start: string) =>
+    booking(start, new Date(at(start) + 3_600_000).toISOString(), {
+      serviceId: COLOR,
+      status: 'completed',
+    });
+
+  it("uses the service's interval with two visits: due 42 days after the last, with that stylist", () => {
     const visit = booking('2026-09-15T14:00:00Z', '2026-09-15T16:00:00Z', {
       serviceId: COLOR,
       staffMemberId: ANA,
       status: 'completed',
     });
-    const item = only(rebookingDue.find(snapshot({ now, bookings: [visit] })));
+    const first = before('2026-08-04T14:00:00Z');
+    const item = only(rebookingDue.find(snapshot({ now, bookings: [first, visit] })));
     expect(item).toMatchObject({
       kind: 'rebooking_due',
       subjectKey: `client:${MARIA}`,
@@ -237,6 +245,10 @@ describe('rebooking_due', () => {
         intervalDays: 42,
         basis: 'service',
         dueOn: '2026-10-27',
+        // 42 days ± 25%: usual from 32 to 53 days, slipping from 2026-11-07.
+        usualFromDays: 32,
+        usualToDays: 53,
+        slippingOn: '2026-11-07',
       },
     });
     // It goes away at twice the interval: local midnight starting 2026-12-08 (EST).
@@ -253,8 +265,72 @@ describe('rebooking_due', () => {
       serviceId: COLOR,
       status: 'cancelled',
     });
-    const item = only(rebookingDue.find(snapshot({ now, bookings: [visit, missed, cancelled] })));
+    const first = before('2026-08-04T14:00:00Z');
+    const item = only(
+      rebookingDue.find(snapshot({ now, bookings: [first, visit, missed, cancelled] })),
+    );
     expect(item.payload).toMatchObject({ lastVisitAt: '2026-09-15T14:00:00.000Z' });
+  });
+
+  it('finds nothing from one visit, even when the service names an interval', () => {
+    const visit = booking('2026-09-15T14:00:00Z', '2026-09-15T16:00:00Z', { serviceId: COLOR });
+    expect(rebookingDue.find(snapshot({ now, bookings: [visit] }))).toEqual([]);
+  });
+
+  it("puts the client's own gaps first from 3 visits, whatever the service says", () => {
+    // Every 3 weeks on a 42-day colour: due 21 days after the last visit, not 42.
+    const visits = ['2026-09-21', '2026-10-12'].map((date) => before(`${date}T14:00:00Z`));
+    const item = only(
+      rebookingDue.find(snapshot({ now, bookings: [before('2026-08-31T14:00:00Z'), ...visits] })),
+    );
+    expect(item.payload).toMatchObject({
+      intervalDays: 21,
+      basis: 'client_median',
+      dueOn: '2026-11-02',
+      usualFromDays: 21,
+      usualToDays: 21,
+      // Slipping a week after a tight rhythm's due day; gone at twice the interval.
+      slippingOn: '2026-11-09',
+    });
+    expect(iso(item.expiresAt)).toBe('2026-11-23T05:00:00.000Z');
+  });
+
+  it('counts two bookings on one day as one visit (S84 review)', () => {
+    // A visit on Aug 11, then a cut and a beard trim booked apart on Sep 15: one gap (35 days),
+    // so two visits and the service's 42 days, not a 0-day gap pulling the rhythm down.
+    const visits = ['2026-08-11T14:00:00Z', '2026-09-15T14:00:00Z', '2026-09-15T15:00:00Z'].map(
+      before,
+    );
+    expect(only(rebookingDue.find(snapshot({ now, bookings: visits }))).payload).toMatchObject({
+      intervalDays: 42,
+      basis: 'service',
+    });
+    // Two bookings on a single day are one visit: nothing to go on yet.
+    const sameDay = ['2026-09-15T14:00:00Z', '2026-09-15T15:00:00Z'].map(before);
+    expect(rebookingDue.find(snapshot({ now, bookings: sameDay }))).toEqual([]);
+  });
+
+  it('an irregular client stays due until past their usual range', () => {
+    // Gaps 10, 10, 60, 60, 10: the median is 10, the usual range 10 to 60 days, so slipping
+    // from day 60 and gone a week later (twice the interval would be long gone).
+    const days = [
+      '2026-05-01',
+      '2026-05-11',
+      '2026-05-21',
+      '2026-07-20',
+      '2026-09-18',
+      '2026-09-28',
+    ];
+    const visits = days.map((date) => before(`${date}T14:00:00Z`));
+    const item = only(rebookingDue.find(snapshot({ now, bookings: visits })));
+    expect(item.payload).toMatchObject({
+      intervalDays: 10,
+      dueOn: '2026-10-08',
+      usualFromDays: 10,
+      usualToDays: 60,
+      slippingOn: '2026-11-27',
+    });
+    expect(iso(item.expiresAt)).toBe('2026-12-04T05:00:00.000Z');
   });
 
   it('finds nothing when the client is already booked again', () => {
@@ -311,7 +387,7 @@ describe('rebooking_due', () => {
       rebookingDue.find(
         snapshot({
           now: at('2026-03-08T12:00:00Z'),
-          bookings: [visit],
+          bookings: [before('2026-02-01T15:00:00Z'), visit],
           services: [{ id: COLOR, rebookAfterDays: 16 }],
         }),
       ),
@@ -325,7 +401,7 @@ describe('rebooking_due', () => {
     const at2330 = snapshot({
       timeZone: KOLKATA,
       now: at('2026-10-29T18:00:00Z'),
-      bookings: [visit],
+      bookings: [before('2026-09-01T10:00:00Z'), visit],
       services: [{ id: COLOR, rebookAfterDays: 28 }],
     });
     expect(rebookingDue.find(at2330)).toEqual([]);
@@ -544,6 +620,7 @@ describe('findInsights', () => {
     now: at('2026-11-02T15:00:00Z'),
     staff: [staffMember(JESS, { hours: hours([1], 9, 17) })],
     bookings: [
+      booking('2026-08-04T14:00:00Z', '2026-08-04T16:00:00Z', { serviceId: COLOR }),
       booking('2026-09-15T14:00:00Z', '2026-09-15T16:00:00Z', { serviceId: COLOR }),
       booking('2026-06-10T14:00:00Z', '2026-06-10T15:00:00Z', { clientId: SAM, status: 'no_show' }),
       booking('2026-09-01T14:00:00Z', '2026-09-01T15:00:00Z', { clientId: SAM, status: 'no_show' }),
