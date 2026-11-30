@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "trials": [
+    [
+      {
+        "fingerprint": "0f58cdcabb40ddb60a05b33b56e0bf78e768252f42406fb987dde2f980cd7fe9",
+        "response": {
+          "text": "",
+          "toolCalls": [
+            {
+              "id": "call_321aec8a7a0d46c5865c844673168fef",
+              "name": "answer_client_text",
+              "arguments": "{\"answer\":null,\"facts\":[]}"
+            }
+          ],
+          "replay": [],
+          "finishReason": "tool_calls",
+          "usage": {
+            "inputTokens": 746,
+            "cachedInputTokens": 0,
+            "outputTokens": 22
+          },
+          "model": "gpt-6-luna"
+        }
+      }
+    ],
+    [
+      {
+        "fingerprint": "0f58cdcabb40ddb60a05b33b56e0bf78e768252f42406fb987dde2f980cd7fe9",
+        "response": {
+          "text": "",
+          "toolCalls": [
+            {
+              "id": "call_61cac9f92e91487e83d95d03a6c97229",
+              "name": "answer_client_text",
+              "arguments": "{\"answer\":null,\"facts\":[]}"
+            }
+          ],
+          "replay": [],
+          "finishReason": "tool_calls",
+          "usage": {
+            "inputTokens": 746,
+            "cachedInputTokens": 0,
+            "outputTokens": 22
+          },
+          "model": "gpt-6-luna"
+        }
+      }
+    ],
+    [
+      {
+        "fingerprint": "0f58cdcabb40ddb60a05b33b56e0bf78e768252f42406fb987dde2f980cd7fe9",
+        "response": {
+          "text": "",
+          "toolCalls": [
+            {
+              "id": "call_000fd0afe08d47d9b2f845e7b985843f",
+              "name": "answer_client_text",
+              "arguments": "{\"answer\":null,\"facts\":[]}"
+            }
+          ],
+          "replay": [],
+          "finishReason": "tool_calls",
+          "usage": {
+            "inputTokens": 746,
+            "cachedInputTokens": 0,
+            "outputTokens": 22
+          },
+          "model": "gpt-6-luna"
+        }
+      }
+    ]
+  ]
+}

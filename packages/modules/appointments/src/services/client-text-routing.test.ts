@@ -47,10 +47,12 @@ describe('routeClientText (AC-X-243…246)', () => {
     expect(route(null, [TODAY])).toEqual({ kind: 'card', reason: 'not_sure' });
   });
 
-  it('leaves a question or anything else to the owner', () => {
-    expect(route(reading({ intent: 'question' }), [TODAY])).toEqual({
+  it('answers a sure question from the shop’s facts (S82a), and leaves anything else to the owner', () => {
+    expect(route(reading({ intent: 'question' }), [TODAY])).toEqual({ kind: 'answer' });
+    expect(route(reading({ intent: 'question' }), [])).toEqual({ kind: 'answer' });
+    expect(route(reading({ intent: 'question', confidence: 'unsure' }), [TODAY])).toEqual({
       kind: 'card',
-      reason: 'no_action',
+      reason: 'not_sure',
     });
     expect(route(reading({ intent: 'other' }), [TODAY])).toEqual({
       kind: 'card',

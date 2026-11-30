@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "trials": [
+    [
+      {
+        "fingerprint": "ab83724c08785c3eb5c2995a24036d3712cd28c735147e0d6185ab428c4d929e",
+        "response": {
+          "text": "",
+          "toolCalls": [
+            {
+              "id": "call_4e3ce33b257b49ee89c75814e4da8ee2",
+              "name": "answer_client_text",
+              "arguments": "{\"answer\":\"Un corte de pelo cuesta $55.\",\"facts\":[\"f3\"]}"
+            }
+          ],
+          "replay": [],
+          "finishReason": "tool_calls",
+          "usage": {
+            "inputTokens": 736,
+            "cachedInputTokens": 0,
+            "outputTokens": 31
+          },
+          "model": "gpt-6-luna"
+        }
+      }
+    ],
+    [
+      {
+        "fingerprint": "ab83724c08785c3eb5c2995a24036d3712cd28c735147e0d6185ab428c4d929e",
+        "response": {
+          "text": "",
+          "toolCalls": [
+            {
+              "id": "call_902705b878d04cb2a727eceeb3829a23",
+              "name": "answer_client_text",
+              "arguments": "{\"answer\":\"El corte de pelo cuesta $55.\",\"facts\":[\"f3\"]}"
+            }
+          ],
+          "replay": [],
+          "finishReason": "tool_calls",
+          "usage": {
+            "inputTokens": 736,
+            "cachedInputTokens": 0,
+            "outputTokens": 31
+          },
+          "model": "gpt-6-luna"
+        }
+      }
+    ],
+    [
+      {
+        "fingerprint": "ab83724c08785c3eb5c2995a24036d3712cd28c735147e0d6185ab428c4d929e",
+        "response": {
+          "text": "",
+          "toolCalls": [
+            {
+              "id": "call_0298115c6dc044d286845ba2a7c7d017",
+              "name": "answer_client_text",
+              "arguments": "{\"answer\":\"El corte de pelo cuesta $55.\",\"facts\":[\"f3\"]}"
+            }
+          ],
+          "replay": [],
+          "finishReason": "tool_calls",
+          "usage": {
+            "inputTokens": 736,
+            "cachedInputTokens": 0,
+            "outputTokens": 31
+          },
+          "model": "gpt-6-luna"
+        }
+      }
+    ]
+  ]
+}

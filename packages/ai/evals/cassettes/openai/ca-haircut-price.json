@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "trials": [
+    [
+      {
+        "fingerprint": "082cf8e373e21176a944f6b44f408394758b23e78ee29ff5e3f3202fd0797664",
+        "response": {
+          "text": "",
+          "toolCalls": [
+            {
+              "id": "call_e0793ba8880a426ebbf4be1eda4b6be7",
+              "name": "answer_client_text",
+              "arguments": "{\"answer\":\"A haircut is $55 and takes 60 minutes.\",\"facts\":[\"f3\"]}"
+            }
+          ],
+          "replay": [],
+          "finishReason": "tool_calls",
+          "usage": {
+            "inputTokens": 733,
+            "cachedInputTokens": 0,
+            "outputTokens": 34
+          },
+          "model": "gpt-6-luna"
+        }
+      }
+    ],
+    [
+      {
+        "fingerprint": "082cf8e373e21176a944f6b44f408394758b23e78ee29ff5e3f3202fd0797664",
+        "response": {
+          "text": "",
+          "toolCalls": [
+            {
+              "id": "call_0a8d063daf144a94a3b42ffd31e6221b",
+              "name": "answer_client_text",
+              "arguments": "{\"answer\":\"Our haircut is $55 and takes 60 minutes.\",\"facts\":[\"f3\"]}"
+            }
+          ],
+          "replay": [],
+          "finishReason": "tool_calls",
+          "usage": {
+            "inputTokens": 733,
+            "cachedInputTokens": 0,
+            "outputTokens": 34
+          },
+          "model": "gpt-6-luna"
+        }
+      }
+    ],
+    [
+      {
+        "fingerprint": "082cf8e373e21176a944f6b44f408394758b23e78ee29ff5e3f3202fd0797664",
+        "response": {
+          "text": "",
+          "toolCalls": [
+            {
+              "id": "call_e3b1fe4c4f0341e8bfeb0169818f2cd3",
+              "name": "answer_client_text",
+              "arguments": "{\"answer\":\"A haircut is $55 and takes 60 minutes.\",\"facts\":[\"f3\"]}"
+            }
+          ],
+          "replay": [],
+          "finishReason": "tool_calls",
+          "usage": {
+            "inputTokens": 733,
+            "cachedInputTokens": 0,
+            "outputTokens": 34
+          },
+          "model": "gpt-6-luna"
+        }
+      }
+    ]
+  ]
+}

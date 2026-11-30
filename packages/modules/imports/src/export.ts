@@ -92,7 +92,9 @@ function readme(data: BusinessExportData, exportedAt: Date, csvNames: readonly s
       ? [`${SMS_CONSENTS_FILE}  Who agreed to your texts, when, how and the words they saw`]
       : []),
     ...(data.clientTexts.length > 0
-      ? [`${CLIENT_TEXTS_FILE}  Texts your clients sent you and your replies (the last 90 days)`]
+      ? [
+          `${CLIENT_TEXTS_FILE}  Texts your clients sent you and your replies (the last 90 days), with the facts an AI answer used`,
+        ]
       : []),
     ...(data.payments === null
       ? []
@@ -353,6 +355,9 @@ export function buildBusinessExport(
           from: text.direction === 'in' ? 'client' : 'team',
           words: text.body,
           sentBy: text.sentByUserId,
+          // A reply says who wrote its words and, for an AI answer, the facts it used (S82a).
+          ...(text.direction === 'out' && { writtenBy: text.wordsBy }),
+          ...(Array.isArray(text.answerFacts) && { factsUsed: text.answerFacts }),
           at: at(text.createdAt),
         })),
       ),

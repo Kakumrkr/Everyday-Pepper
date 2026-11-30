@@ -1,5 +1,6 @@
 import {
   BookingIdSchema,
+  CLIENT_ANSWER_HOLDING,
   ClientIdSchema,
   DEFAULT_REMINDER_SETTINGS,
   FeedItemIdSchema,
@@ -36,6 +37,8 @@ import {
   listAuditEntries,
   listDueOutboxMessages,
   newId,
+  listClientTexts,
+  setClientTextCardOutcome,
   setReminderSettings,
   withMember,
   withSmsInbound,
@@ -207,7 +210,12 @@ async function deliverAt(b: Business, when: Date): Promise<void> {
   }
 }
 
-const options = (b: Business) => ({ texts: true, outboxKey: KEY, clock: b.clock });
+const options = (b: Business) => ({
+  texts: true,
+  outboxKey: KEY,
+  baseUrl: 'https://app.pepper.test',
+  clock: b.clock,
+});
 
 describe('a client’s text kept (AC-X-229, AC-X-232)', () => {
   it('is kept by the business that texted the number, on one card a day with the next visit', async () => {
@@ -467,6 +475,95 @@ describe('Reply (AC-X-233)', () => {
       await reason(replyToClientText(db, b.owner, b.maria.id, { body: 'Hi' }, options(b))),
     ).toBe('no_consent');
     expect((await getClientTexts(db, b.owner, b.maria.id)).canReply).toBe(false);
+  });
+});
+
+describe('an answer sent from the card (S82a, AC-X-253)', () => {
+  const FACT = { ref: 'hours', label: 'Opening hours' } as const;
+  async function answered(b: Business, outcome: { kind: 'answer' } | { kind: 'holding' }) {
+    const kept = await keepClientText(db, text(b, 'When do you open Saturday?'));
+    expect(kept.outcome).toBe('kept');
+    const [card] = await cards(b);
+    const textId = (card?.payload as { textId: string }).textId;
+    await withTenant(db, b.tenantId, (tx) =>
+      setClientTextCardOutcome(tx, {
+        textId,
+        outcome:
+          outcome.kind === 'answer'
+            ? { kind: 'answer', answer: { words: 'We open at 9 on Saturdays.', facts: [FACT] } }
+            : { kind: 'holding' },
+      }),
+    );
+    return FeedItemIdSchema.parse(card?.id);
+  }
+
+  async function lastReply(b: Business) {
+    const rows = await withTenant(db, b.tenantId, (tx) => listClientTexts(tx, b.maria.id));
+    return rows.find((row) => row.direction === 'out');
+  }
+
+  it('ends with the disclosure, edited or not, and keeps its facts', async () => {
+    const b = await newBusiness();
+    const feedItemId = await answered(b, { kind: 'answer' });
+    const reply = await replyToClientText(
+      db,
+      b.owner,
+      b.maria.id,
+      { body: 'We open at 9 on Saturdays, see you!', feedItemId, from: 'answer' },
+      options(b),
+    );
+    expect(await lastReply(b)).toMatchObject({ wordsBy: 'ai', answerFacts: ['hours'] });
+    await deliverAt(b, new Date(Date.parse(reply.sendsAt)));
+    expect(b.sms.sent.at(-1)?.body).toBe(
+      'Juniper Hair Studio via Pepper: We open at 9 on Saturdays, see you!\nWritten with AI help: https://app.pepper.test/privacy#ai',
+    );
+  });
+
+  it('sends the holding reply unchanged as template words, and a changed one as the member’s', async () => {
+    const b = await newBusiness();
+    const feedItemId = await answered(b, { kind: 'holding' });
+    await replyToClientText(
+      db,
+      b.owner,
+      b.maria.id,
+      { body: CLIENT_ANSWER_HOLDING, feedItemId, from: 'holding' },
+      options(b),
+    );
+    expect(await lastReply(b)).toMatchObject({ wordsBy: 'template', answerFacts: null });
+    const other = await newBusiness();
+    const card = await answered(other, { kind: 'holding' });
+    await replyToClientText(
+      db,
+      other.owner,
+      other.maria.id,
+      { body: 'Let me check, Maria.', feedItemId: card, from: 'holding' },
+      options(other),
+    );
+    expect(await lastReply(other)).toMatchObject({ wordsBy: 'member', answerFacts: null });
+  });
+
+  it('refuses an answer the card does not hold, and another client’s card', async () => {
+    const b = await newBusiness();
+    const feedItemId = await answered(b, { kind: 'holding' });
+    await expect(
+      replyToClientText(
+        db,
+        b.owner,
+        b.maria.id,
+        { body: 'We open at 9.', feedItemId, from: 'answer' },
+        options(b),
+      ),
+    ).rejects.toMatchObject({ reason: 'answer_changed' });
+    const ana = await createClient(db, b.owner, { name: 'Ana Ruiz', email: 'ana@example.test' });
+    await expect(
+      replyToClientText(
+        db,
+        b.owner,
+        ana.id,
+        { body: 'We open at 9.', feedItemId, from: 'answer' },
+        options(b),
+      ),
+    ).rejects.toBeInstanceOf(Error);
   });
 });
 

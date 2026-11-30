@@ -182,14 +182,19 @@ export function feedLine(item: FeedItem, timeZone: string, now: number): FeedLin
           : `${client} sent ${count(texts, 'text')}, the last ${when}`;
       const service = item.names.service === null ? '' : ` for ${item.names.service}`;
       const withStaff = item.names.staff === null ? '' : ` with ${item.names.staff}`;
-      // S81a.2 (AC-X-247): once read, the card is about the visit the text was about.
+      // S81a.2 (AC-X-247): once read, the card is about the visit the text was about. A question
+      // (S82a's answer or holding reply) isn't about a visit, so it keeps the "likely" line.
       const outcome = item.payload.outcome;
-      const read = outcome !== undefined && outcome.kind !== 'which_visit';
+      const question = outcome?.kind === 'answer' || outcome?.kind === 'holding';
+      const read = outcome !== undefined && outcome.kind !== 'which_visit' && !question;
       return {
         title: sent,
         why:
           nextVisitStartsAt === null
-            ? 'No visit booked. Reply to answer by text.'
+            ? // S82b: the card already offers the reply; don't ask for one.
+              question
+              ? 'No visit booked.'
+              : 'No visit booked. Reply to answer by text.'
             : read
               ? `About their visit ${formatInstant(nextVisitStartsAt, timeZone)}${service}${withStaff}.`
               : `Likely about their next visit: ${formatInstant(nextVisitStartsAt, timeZone)}${service}${withStaff}.`,
@@ -229,6 +234,11 @@ export function clientTextOutcomeLine(
         : `Free with ${staff}: ${freeTimes(outcome.times, timeZone)}. Reply to offer one.`;
     case 'which_visit':
       return `${item.names.client ?? 'The client'} has more than one visit booked. Reply to ask which one.`;
+    // A question (S82a, AC-X-252): the answer or the holding reply shows below this line.
+    case 'answer':
+      return 'I drafted an answer from your shop’s facts. Send it, or edit it first.';
+    case 'holding':
+      return 'None of your shop’s facts answers this, so I wrote no answer. Send “I’ll check with the team”, or reply yourself.';
   }
 }
 

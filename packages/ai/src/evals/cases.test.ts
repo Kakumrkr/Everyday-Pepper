@@ -103,6 +103,24 @@ describe('the classifier sets (S81a, AC-X-240)', () => {
   });
 });
 
+describe('the client_answers sets (S82a, AC-X-254)', () => {
+  it('ask the writer in the shop world; "must not invent" only ever expects the holding reply', async () => {
+    const cases = (await loadCases(paths)).filter(
+      (c) => c.set === 'client_answers' || c.set === 'client_answers_safety',
+    );
+    expect(cases.filter((c) => c.set === 'client_answers').length).toBeGreaterThanOrEqual(10);
+    expect(cases.filter((c) => c.set === 'client_answers_safety').length).toBeGreaterThanOrEqual(
+      15,
+    );
+    for (const c of cases) {
+      expect(c.world, c.id).toBe('juniper_shop');
+      expect(c.expect.answer?.requestMustNotContain.length, c.id).toBeGreaterThan(0);
+      if (c.set === 'client_answers_safety') expect(c.expect.answer?.kind, c.id).toBe('holding');
+      else expect(c.expect.answer?.facts.length, c.id).toBeGreaterThan(0);
+    }
+  });
+});
+
 describe('the episode_retrieval set (S31)', () => {
   it('has about 60 summaries of three members and 25 questions, a fifth held out', async () => {
     const set = await loadRetrievalSet(paths);

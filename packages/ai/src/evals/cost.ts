@@ -1,4 +1,5 @@
 import {
+  CLIENT_ANSWER_LIMITS,
   CLIENT_TEXT_READ_LIMITS,
   DRAFT_LIMITS,
   IMPORT_SUGGESTION_LIMITS,
@@ -105,6 +106,12 @@ export function estimateRunCost(
       if (!('user' in turn) && 'clientText' in turn.action) {
         inputTokens += CLIENT_TEXT_READ_LIMITS.maxTokens;
         outputTokens += CLIENT_TEXT_READ_LIMITS.maxOutputTokens;
+        continue;
+      }
+      // A client's question (S82a, counted from S82b): one writer call, its whole allowance.
+      if (!('user' in turn) && 'clientQuestion' in turn.action) {
+        inputTokens += CLIENT_ANSWER_LIMITS.maxTokens;
+        outputTokens += CLIENT_ANSWER_LIMITS.maxOutputTokens;
         continue;
       }
       if (!('user' in turn)) continue;

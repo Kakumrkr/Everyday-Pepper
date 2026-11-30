@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { ClientReplyFromSchema } from './client-answers.js';
 import { PRIVACY_AI_SECTION, PRIVACY_PATH, privacyAiUrl } from './legal.js';
 import { BookingTextKindSchema } from './reminders.js';
 import { UtcDateTimeSchema } from './time.js';
@@ -528,8 +529,17 @@ export const ClientTextReplyRequestSchema = z
     body: z.string().trim().min(1, 'Write a reply').max(CLIENT_TEXT_REPLY_MAX),
     /** The card it answers, closed as done. */
     feedItemId: z.uuid().optional(),
+    /**
+     * The card's answer it came from (S82a, AC-X-253), edited or not: the domain reads that
+     * answer from the card, never from here, so only its facts and its disclosure follow.
+     */
+    from: ClientReplyFromSchema.optional(),
   })
-  .strict();
+  .strict()
+  .refine((reply) => reply.from === undefined || reply.feedItemId !== undefined, {
+    message: "An answer's reply names its card",
+    path: ['from'],
+  });
 export type ClientTextReplyRequest = z.infer<typeof ClientTextReplyRequestSchema>;
 
 /** The queued reply: Undo takes it back (`DELETE …/replies/:replyId`) until `sendsAt` passes. */

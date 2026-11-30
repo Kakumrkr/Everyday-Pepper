@@ -162,4 +162,12 @@ describe('the text-message sections the SMS box links to (S61.2, AC-X-64)', () =
     expect(termsText()).toMatch(/Replies: a client who texts back/);
     expect(termsText()).toMatch(/keep replies to what the client asked, never marketing/);
   });
+
+  it('says the AI reads a client’s text and drafts answers from the shop’s facts only (S82a, AC-X-253)', () => {
+    const ai = section(PRIVACY_AI_SECTION).text;
+    expect(ai).toMatch(/its AI may read your text to see what it asks/);
+    expect(ai).toMatch(/never your name or number/);
+    expect(ai).toMatch(/draft an answer from the business’s own facts only/);
+    expect(ai).toMatch(/a person at the business reads the draft and chooses to send it/);
+  });
 });

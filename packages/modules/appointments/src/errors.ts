@@ -282,7 +282,9 @@ export class PaymentNotNeededError extends Error {
  * the words don't fit one text with the business's name, or no such reply to take back.
  */
 export class ClientTextNotSendableError extends Error {
-  constructor(readonly reason: 'texts_off' | 'no_consent' | 'too_long' | 'not_found') {
+  constructor(
+    readonly reason: 'texts_off' | 'no_consent' | 'too_long' | 'not_found' | 'answer_changed',
+  ) {
     super(`The reply can't be sent (${reason})`);
     this.name = 'ClientTextNotSendableError';
   }

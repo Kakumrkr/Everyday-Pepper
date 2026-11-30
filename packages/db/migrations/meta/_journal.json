@@ -673,6 +673,13 @@
       "when": 1795831225328,
       "tag": "0095_s81a_2_client_text_job",
       "breakpoints": true
+    },
+    {
+      "idx": 96,
+      "version": "7",
+      "when": 1795932309044,
+      "tag": "0096_s82a_client_answers",
+      "breakpoints": true
     }
   ]
 }

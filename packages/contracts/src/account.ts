@@ -165,6 +165,8 @@ export const ApiErrorCodeSchema = z.enum([
   'client_not_textable',
   'reply_too_long',
   'reply_not_found',
+  // The card's answer is gone: a newer text came in (S82a, ADR-0074).
+  'answer_changed',
 ]);
 export type ApiErrorCode = z.infer<typeof ApiErrorCodeSchema>;
 

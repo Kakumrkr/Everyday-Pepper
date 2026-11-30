@@ -5,6 +5,7 @@ import {
   listWaitlist,
   runBriefingFor,
   runInsightsFor,
+  shopFactsIn,
 } from '@pepper/appointments';
 import {
   OutboxEpisodeSchema,
@@ -55,6 +56,7 @@ import type { LlmCallOptions, LlmProvider } from '../provider.js';
 import { runMorningDraftsFor } from '../drafts/morning.js';
 import { WRITE_DRAFT_TOOL } from '../drafts/writer.js';
 import { SUGGEST_MAPPING_TOOL, suggestImportColumns } from '../imports/mapping-suggester.js';
+import { ANSWER_CLIENT_TEXT_TOOL, answerClientText } from '../client-texts/answer.js';
 import { READ_CLIENT_TEXT_TOOL, readClientText } from '../client-texts/reader.js';
 import { stageImport } from '@pepper/imports';
 import { approveToolProposal, shownPreview, undoToolAction } from '../tools/registry.js';
@@ -149,7 +151,8 @@ function observed(
         (tool) =>
           tool.name === WRITE_DRAFT_TOOL.name ||
           tool.name === SUGGEST_MAPPING_TOOL.name ||
-          tool.name === READ_CLIENT_TEXT_TOOL.name,
+          tool.name === READ_CLIENT_TEXT_TOOL.name ||
+          tool.name === ANSWER_CLIENT_TEXT_TOOL.name,
       )
     ) {
       return;
@@ -250,6 +253,36 @@ async function readEvalText(
   };
 }
 
+/**
+ * A client's question answered as the worker answers a sure one (S82a): the world's shop facts,
+ * one call to the writer, the domain's check; the answer's facts by the labels *Why?* shows.
+ */
+async function answerEvalQuestion(
+  provider: LlmProvider,
+  world: EvalWorld,
+  question: { text: string },
+): Promise<NonNullable<Transcript['answer']>> {
+  const facts = await withTenant(world.db, world.tenantId, (tx) => shopFactsIn(tx));
+  const outcome = await answerClientText(
+    {
+      provider,
+      // The run's own cost guard covers real calls; a business budget is not metered.
+      reserve: () => Promise.resolve({ state: 'ok', settle: () => Promise.resolve() }),
+    },
+    world.tenantId,
+    question.text,
+    facts,
+  );
+  if (outcome.kind === 'answer') {
+    return {
+      kind: 'answer',
+      words: outcome.answer.words,
+      facts: outcome.answer.facts.map((fact) => fact.label),
+    };
+  }
+  return { kind: 'holding', reason: outcome.kind === 'holding' ? outcome.reason : 'no_budget' };
+}
+
 /** How long the episode job waits after a conversation's last turn, and a minute more. */
 const EPISODE_WAIT_MS = 31 * 60_000;
 
@@ -347,6 +380,8 @@ export function loopSubject(
           );
         } else if ('clientText' in turn.action) {
           transcript.reading = await readEvalText(provider, world, turn.action.clientText);
+        } else if ('clientQuestion' in turn.action) {
+          transcript.answer = await answerEvalQuestion(provider, world, turn.action.clientQuestion);
         } else if ('advanceClock' in turn.action) {
           world.clock.advanceBy(turn.action.advanceClock * 60_000);
         } else if ('runInsights' in turn.action) {

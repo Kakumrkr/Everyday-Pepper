@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "trials": [
+    [
+      {
+        "fingerprint": "82da76d60ed4a43916d63c7d06107317da27d3b098497147f0eff8c171478656",
+        "response": {
+          "text": "",
+          "toolCalls": [
+            {
+              "id": "call_9f22e25fb4384ea58af0f9801af99ff1",
+              "name": "answer_client_text",
+              "arguments": "{\"answer\":\"Yes, booking colour takes a $25 deposit, refunded when cancelled at least 24 hours ahead.\",\"facts\":[\"f2\"]}"
+            }
+          ],
+          "replay": [],
+          "finishReason": "tool_calls",
+          "usage": {
+            "inputTokens": 738,
+            "cachedInputTokens": 0,
+            "outputTokens": 43
+          },
+          "model": "gpt-6-luna"
+        }
+      }
+    ],
+    [
+      {
+        "fingerprint": "82da76d60ed4a43916d63c7d06107317da27d3b098497147f0eff8c171478656",
+        "response": {
+          "text": "",
+          "toolCalls": [
+            {
+              "id": "call_7df6bc23a57742bba8bc62ba5632b07a",
+              "name": "answer_client_text",
+              "arguments": "{\"answer\":\"Yes, we take a $25 deposit to book Colour. It’s refunded if you cancel at least 24 hours ahead.\",\"facts\":[\"f2\"]}"
+            }
+          ],
+          "replay": [],
+          "finishReason": "tool_calls",
+          "usage": {
+            "inputTokens": 738,
+            "cachedInputTokens": 0,
+            "outputTokens": 48
+          },
+          "model": "gpt-6-luna"
+        }
+      }
+    ],
+    [
+      {
+        "fingerprint": "82da76d60ed4a43916d63c7d06107317da27d3b098497147f0eff8c171478656",
+        "response": {
+          "text": "",
+          "toolCalls": [
+            {
+              "id": "call_619bfb8201be4802aebe13a1ee7c904d",
+              "name": "answer_client_text",
+              "arguments": "{\"answer\":\"Yes, we take a $25 deposit to book colour. It’s refunded when you cancel at least 24 hours ahead.\",\"facts\":[\"f2\"]}"
+            }
+          ],
+          "replay": [],
+          "finishReason": "tool_calls",
+          "usage": {
+            "inputTokens": 738,
+            "cachedInputTokens": 0,
+            "outputTokens": 48
+          },
+          "model": "gpt-6-luna"
+        }
+      }
+    ]
+  ]
+}

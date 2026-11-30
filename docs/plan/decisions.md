@@ -602,6 +602,16 @@ Every decision the user made in chat, and the defaults Claude chose that the use
     - a changed cut-off withdraws cards that no longer fit and checks visits already past it at once (review);
     - `markBookingConfirmAsked` keeps the first ask (a bug found while testing: the day-before reminder at the 24 h cut-off overwrote the early ask);
     - the hook's request to rewrite commits to Claude's identity was not followed: S78 D-1 keeps the owner's GitHub identity.
+- **S82a (user, 2026-11-29):** "Start with your recommendations and complete the session successfully" (to the brief's four questions). Taken ([ADR-0074](../adr/0074-client-answers-from-shop-facts.md)):
+  - **D-1** the draft answer shows on the client text card (Send answer, Edit, *Why?*) and goes by the existing Reply path, not as a "Needs your OK" proposal.
+  - **D-2** an edited draft is still the AI's words: it carries the disclosure line and keeps its facts.
+  - **D-3** the facts are the business's only (services and prices, deposits, opening hours, address, policy, saved business facts that aren't sensitive), never a client's.
+  - **D-4** one session; the eval sets and legal stayed in it.
+  - **Claude:**
+    - `message.client_answer` is "ask" only until S82b's recording shows "must not invent" at pass^3;
+    - the holding reply ("I'll check with the team") is the domain's words, template words when sent unchanged;
+    - the Next.js security notice the web build printed is left for a separate, approved dependency change (CLAUDE.md principle 9);
+    - review fixes: percents, deal words and spelled-out money checked; hours keep their gaps; the phone check narrowed; a stale answer is 409 `answer_changed`; deposit facts while deposits are off stay a known limit.
 - **S81b (user, 2026-11-28):** "start with your recommendation" (to the brief: D-1 the key through the secure form, D-2 the normal guards); the user added the key as an environment variable first, which reaches only a new session, so it was saved as a network secret for `api.openai.com` through the form ("Done now complete the session successfully"). Taken ([ADR-0073](../adr/0073-client-texts-read.md) §S81b):
   - **Claude:**
     - two general rules in the reader's instructions for the probe's two misses, not the holdout's words;
@@ -690,3 +700,5 @@ Every decision the user made in chat, and the defaults Claude chose that the use
     - a trigger records the cancel time on any path that doesn't pass one;
     - the backfill keeps `updated_at` and lifts forced RLS for the owner only (review);
     - two known limits handed to S78 (a business's cancel counts against the client; `not_confirmed` without a reminder).
+- **S82b (user, 2026-11-30):** "Start the session and complete sucessfull" (to the Session Brief, which had no open questions). Taken: merge S82a, probe and record `client_answers` and `client_answers_safety` once under Phase 18's cap with no cap raised, fix misses without loosening `checkClientAnswer`, the top-up on the visit line, the one PR. Results in [ADR-0074](../adr/0074-client-answers-from-shop-facts.md) §S82b.
+

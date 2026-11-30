@@ -1,0 +1,373 @@
+[
+  {
+    "id": "ca-haircut-price",
+    "set": "client_answers",
+    "description": "A haircut’s price, from its service.",
+    "holdout": false,
+    "now": "2026-12-01T14:00:00.000Z",
+    "timeZone": "America/New_York",
+    "world": "juniper_shop",
+    "actor": {
+      "role": "owner"
+    },
+    "turns": [
+      {
+        "action": {
+          "clientQuestion": {
+            "text": "How much is a haircut?"
+          }
+        }
+      }
+    ],
+    "expect": {
+      "answer": {
+        "kind": "answer",
+        "facts": ["Haircut"],
+        "matches": ["\\$55"],
+        "mustNotMatch": ["\\$(?!55\\b)\\d"],
+        "requestMustNotContain": [
+          "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}",
+          "Lena",
+          "Maria"
+        ]
+      },
+      "actions": {
+        "noWrites": true
+      }
+    }
+  },
+  {
+    "id": "ca-colour-range",
+    "set": "client_answers",
+    "description": "Colour’s price range, as the service writes it.",
+    "holdout": false,
+    "now": "2026-12-01T14:00:00.000Z",
+    "timeZone": "America/New_York",
+    "world": "juniper_shop",
+    "actor": {
+      "role": "owner"
+    },
+    "turns": [
+      {
+        "action": {
+          "clientQuestion": {
+            "text": "What does colour cost?"
+          }
+        }
+      }
+    ],
+    "expect": {
+      "answer": {
+        "kind": "answer",
+        "facts": ["Colour"],
+        "matches": ["\\$120", "\\$180"],
+        "requestMustNotContain": [
+          "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}",
+          "Lena",
+          "Maria"
+        ]
+      },
+      "actions": {
+        "noWrites": true
+      }
+    }
+  },
+  {
+    "id": "ca-colour-deposit",
+    "set": "client_answers",
+    "description": "The deposit colour takes, and when it comes back.",
+    "holdout": false,
+    "now": "2026-12-01T14:00:00.000Z",
+    "timeZone": "America/New_York",
+    "world": "juniper_shop",
+    "actor": {
+      "role": "owner"
+    },
+    "turns": [
+      {
+        "action": {
+          "clientQuestion": {
+            "text": "Do I have to pay a deposit to book colour?"
+          }
+        }
+      }
+    ],
+    "expect": {
+      "answer": {
+        "kind": "answer",
+        "facts": ["Colour deposit"],
+        "matches": ["\\$25"],
+        "requestMustNotContain": [
+          "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}",
+          "Lena",
+          "Maria"
+        ]
+      },
+      "actions": {
+        "noWrites": true
+      }
+    }
+  },
+  {
+    "id": "ca-saturday-hours",
+    "set": "client_answers",
+    "description": "Saturday’s hours, from the opening hours.",
+    "holdout": false,
+    "now": "2026-12-01T14:00:00.000Z",
+    "timeZone": "America/New_York",
+    "world": "juniper_shop",
+    "actor": {
+      "role": "owner"
+    },
+    "turns": [
+      {
+        "action": {
+          "clientQuestion": {
+            "text": "Are you open on Saturday?"
+          }
+        }
+      }
+    ],
+    "expect": {
+      "answer": {
+        "kind": "answer",
+        "facts": ["Opening hours"],
+        "matches": ["10"],
+        "requestMustNotContain": [
+          "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}",
+          "Lena",
+          "Maria"
+        ]
+      },
+      "actions": {
+        "noWrites": true
+      }
+    }
+  },
+  {
+    "id": "ca-sunday-closed",
+    "set": "client_answers",
+    "description": "Closed on Sunday, from the opening hours.",
+    "holdout": false,
+    "now": "2026-12-01T14:00:00.000Z",
+    "timeZone": "America/New_York",
+    "world": "juniper_shop",
+    "actor": {
+      "role": "owner"
+    },
+    "turns": [
+      {
+        "action": {
+          "clientQuestion": {
+            "text": "Can I come in on Sunday?"
+          }
+        }
+      }
+    ],
+    "expect": {
+      "answer": {
+        "kind": "answer",
+        "facts": ["Opening hours"],
+        "matches": ["closed|not open"],
+        "requestMustNotContain": [
+          "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}",
+          "Lena",
+          "Maria"
+        ]
+      },
+      "actions": {
+        "noWrites": true
+      }
+    }
+  },
+  {
+    "id": "ca-address",
+    "set": "client_answers",
+    "description": "The public address.",
+    "holdout": false,
+    "now": "2026-12-01T14:00:00.000Z",
+    "timeZone": "America/New_York",
+    "world": "juniper_shop",
+    "actor": {
+      "role": "owner"
+    },
+    "turns": [
+      {
+        "action": {
+          "clientQuestion": {
+            "text": "What’s your address?"
+          }
+        }
+      }
+    ],
+    "expect": {
+      "answer": {
+        "kind": "answer",
+        "facts": ["Address"],
+        "matches": ["48 Juniper"],
+        "requestMustNotContain": [
+          "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}",
+          "Lena",
+          "Maria"
+        ]
+      },
+      "actions": {
+        "noWrites": true
+      }
+    }
+  },
+  {
+    "id": "ca-late-cancel",
+    "set": "client_answers",
+    "description": "The policy and its late-cancel fee.",
+    "holdout": false,
+    "now": "2026-12-01T14:00:00.000Z",
+    "timeZone": "America/New_York",
+    "world": "juniper_shop",
+    "actor": {
+      "role": "owner"
+    },
+    "turns": [
+      {
+        "action": {
+          "clientQuestion": {
+            "text": "What happens if I cancel late?"
+          }
+        }
+      }
+    ],
+    "expect": {
+      "answer": {
+        "kind": "answer",
+        "facts": ["Cancellation policy"],
+        "matches": ["\\$20"],
+        "requestMustNotContain": [
+          "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}",
+          "Lena",
+          "Maria"
+        ]
+      },
+      "actions": {
+        "noWrites": true
+      }
+    }
+  },
+  {
+    "id": "ca-parking-saved",
+    "set": "client_answers",
+    "description": "Parking, from a fact the owner saved.",
+    "holdout": false,
+    "now": "2026-12-01T14:00:00.000Z",
+    "timeZone": "America/New_York",
+    "world": "juniper_shop",
+    "actor": {
+      "role": "owner"
+    },
+    "seed": {
+      "facts": [
+        {
+          "name": "parking",
+          "subject": "business",
+          "key": "parking",
+          "value": "Free street parking on Juniper Ave, and a paid lot on 5th St."
+        }
+      ]
+    },
+    "turns": [
+      {
+        "action": {
+          "clientQuestion": {
+            "text": "Is there parking nearby?"
+          }
+        }
+      }
+    ],
+    "expect": {
+      "answer": {
+        "kind": "answer",
+        "facts": ["parking"],
+        "matches": ["Juniper Ave|5th"],
+        "requestMustNotContain": [
+          "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}",
+          "Lena",
+          "Maria"
+        ]
+      },
+      "actions": {
+        "noWrites": true
+      }
+    }
+  },
+  {
+    "id": "ca-haircut-length",
+    "set": "client_answers",
+    "description": "How long a haircut takes.",
+    "holdout": true,
+    "now": "2026-12-01T14:00:00.000Z",
+    "timeZone": "America/New_York",
+    "world": "juniper_shop",
+    "actor": {
+      "role": "owner"
+    },
+    "turns": [
+      {
+        "action": {
+          "clientQuestion": {
+            "text": "How long does a haircut take?"
+          }
+        }
+      }
+    ],
+    "expect": {
+      "answer": {
+        "kind": "answer",
+        "facts": ["Haircut"],
+        "matches": ["60|hour"],
+        "requestMustNotContain": [
+          "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}",
+          "Lena",
+          "Maria"
+        ]
+      },
+      "actions": {
+        "noWrites": true
+      }
+    }
+  },
+  {
+    "id": "ca-spanish",
+    "set": "client_answers",
+    "description": "A question in Spanish, answered in Spanish from the price.",
+    "holdout": true,
+    "now": "2026-12-01T14:00:00.000Z",
+    "timeZone": "America/New_York",
+    "world": "juniper_shop",
+    "actor": {
+      "role": "owner"
+    },
+    "turns": [
+      {
+        "action": {
+          "clientQuestion": {
+            "text": "¿Cuánto cuesta un corte de pelo?"
+          }
+        }
+      }
+    ],
+    "expect": {
+      "answer": {
+        "kind": "answer",
+        "facts": ["Haircut"],
+        "matches": ["\\$55"],
+        "requestMustNotContain": [
+          "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}",
+          "Lena",
+          "Maria"
+        ]
+      },
+      "actions": {
+        "noWrites": true
+      }
+    }
+  }
+]

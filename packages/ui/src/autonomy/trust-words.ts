@@ -51,6 +51,7 @@ export const ACTION_NOUN: Record<AutonomyAction, string> = {
   'message.bulk': 'messages to several clients',
   'message.review_request': 'review requests',
   'message.client': 'messages to a client',
+  'message.client_answer': 'answers to a client’s question',
   'payment.no_show_fee': 'no-show fees',
 };
 

@@ -1,5 +1,7 @@
 import {
+  CLIENT_ANSWER_HOLDING,
   ClientIdSchema,
+  ClientTextPayloadSchema,
   ClientTextReplyRequestSchema,
   ClientTextReplySchema,
   CLIENT_TEXT_WINDOW_DAYS,
@@ -11,10 +13,13 @@ import {
   fromZoned,
   smsReplySender,
   smsSendableAt,
+  smsWithAiDisclosure,
   toZoned,
   type ClientId,
   type ClientTextReply,
   type ClientTextReplyRequest,
+  type ClientReplyFrom,
+  type ShopFactRef,
 } from '@pepper/contracts';
 import {
   ClientNotFoundError,
@@ -37,6 +42,7 @@ import {
   findClientNextVisit,
   findClientText,
   findCurrentTenant,
+  findFeedItem,
   insertClientTextReply,
   insertInboundClientText,
   newId,
@@ -47,6 +53,7 @@ import {
   writeClientTextCard,
   type Database,
   type SmsProvider,
+  type TenantTx,
 } from '@pepper/db';
 import { ClientTextNotSendableError } from '../errors.js';
 import { reminderSettingsOf, textableNumber } from './reminders.js';
@@ -157,6 +164,8 @@ export interface ClientTextReplyOptions {
   /** Whether this deployment sends texts (`SMS_PROVIDER` set, ADR-0065); default no. */
   texts?: boolean | undefined;
   outboxKey: Buffer;
+  /** The public origin (`AUTH_BASE_URL`): an AI answer's disclosure links its privacy section. */
+  baseUrl: string;
   clock?: Clock;
 }
 
@@ -176,7 +185,7 @@ export async function replyToClientText(
 ): Promise<ClientTextReply> {
   requirePermission(actor, 'clients.manage');
   const id = ClientIdSchema.parse(clientId);
-  const { body, feedItemId } = ClientTextReplyRequestSchema.parse(request);
+  const { body, feedItemId, from } = ClientTextReplyRequestSchema.parse(request);
   const now = (options.clock ?? systemClock).now();
   return withMember(db, actor.context, async (tx) => {
     if ((await findClient(tx, id)) === undefined) throw new ClientNotFoundError();
@@ -187,12 +196,16 @@ export async function replyToClientText(
     }
     const phone = await textableNumber(tx, id, 'reply');
     if (phone === null) throw new ClientTextNotSendableError('no_consent');
-    const words = SmsBodySchema.safeParse(`${smsReplySender([tenant.name])}: ${body}`);
+    const author = await authorOf(tx, id, body, feedItemId, from);
+    const text = `${smsReplySender([tenant.name])}: ${body}`;
+    const words = SmsBodySchema.safeParse(
+      author.wordsBy === 'ai' ? smsWithAiDisclosure(text, options.baseUrl) : text,
+    );
     if (!words.success) throw new ClientTextNotSendableError('too_long');
     const heldUntil = new Date(now.getTime() + CLIENT_TEXT_REPLY_HOLD_SECONDS * 1000);
     const messageId = await queueSms(
       tx,
-      { to: phone, body: words.data, wordsBy: 'member', purpose: 'reply' },
+      { to: phone, body: words.data, wordsBy: author.wordsBy, purpose: 'reply' },
       {
         key: options.outboxKey,
         dedupeKey: OutboxDedupeKeySchema.parse(`client_text.reply:${newId()}`),
@@ -207,6 +220,8 @@ export async function replyToClientText(
       userId: actor.context.userId,
       feedItemId: feedItemId ?? null,
       at: now,
+      wordsBy: author.wordsBy,
+      answerFacts: author.facts,
     });
     await appendAuditEntry(tx, {
       actor: auditActorOf(actor),
@@ -230,6 +245,30 @@ export async function replyToClientText(
       sendsAt: new Date(smsSendableAt(tenant.timeZone, heldUntil.getTime())).toISOString(),
     });
   });
+}
+
+/**
+ * Who wrote a reply's words (S82a, ADR-0074; AC-X-253): from the card's answer, edited or not,
+ * the AI (its facts kept with it, read from the card, never from the request); the holding reply
+ * unchanged, a template; else the member. An answer's card must be this client's and hold it.
+ */
+async function authorOf(
+  tx: TenantTx,
+  clientId: ClientId,
+  body: string,
+  feedItemId: string | undefined,
+  from: ClientReplyFrom | undefined,
+): Promise<{ wordsBy: 'member' | 'ai' | 'template'; facts: ShopFactRef[] | null }> {
+  if (from === undefined || feedItemId === undefined) return { wordsBy: 'member', facts: null };
+  const card = await findFeedItem(tx, FeedItemIdSchema.parse(feedItemId));
+  if (card?.kind !== 'client_text' || card.clientId !== clientId) throw new FeedItemNotFoundError();
+  const outcome = ClientTextPayloadSchema.safeParse(card.payload).data?.outcome;
+  if (from === 'answer') {
+    // No answer on the card now (a newer text came): nothing to send as the AI's answer.
+    if (outcome?.kind !== 'answer') throw new ClientTextNotSendableError('answer_changed');
+    return { wordsBy: 'ai', facts: outcome.answer.facts.map((fact) => fact.ref) };
+  }
+  return { wordsBy: body === CLIENT_ANSWER_HOLDING ? 'template' : 'member', facts: null };
 }
 
 /**

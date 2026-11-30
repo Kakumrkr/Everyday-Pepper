@@ -281,3 +281,86 @@ describe('ClientTextReplyBox', () => {
     expect(screen.getByRole('button', { name: 'Reply by text' })).toBeTruthy();
   });
 });
+
+describe('an answer from the shop’s facts (S82a, AC-X-252)', () => {
+  const ANSWER = {
+    kind: 'answer' as const,
+    answer: {
+      words: 'Yes, kids are welcome. A kids cut is $20.',
+      facts: [
+        { ref: 'saved:0199f0a4-7c1e-7d2a-9b3c-4d5e6f700501', label: 'kids' },
+        { ref: 'service:0199f0a4-7c1e-7d2a-9b3c-4d5e6f700502', label: 'Kids cut' },
+      ],
+    },
+  };
+
+  it('with no visit, does not ask for a reply the card already offers (S82b top-up)', () => {
+    for (const outcome of [ANSWER, { kind: 'holding' as const }]) {
+      expect(feedLine(item({ outcome, nextVisitStartsAt: null }), NY, NOW).why).toBe(
+        'No visit booked.',
+      );
+    }
+  });
+
+  it('never says a question is about the visit, only that one is booked (S82b review)', () => {
+    for (const outcome of [ANSWER, { kind: 'holding' as const }]) {
+      expect(feedLine(item({ outcome }), NY, NOW).why).toBe(
+        'Likely about their next visit: Thu, Nov 5, 2:00 pm for Haircut with Jess.',
+      );
+    }
+  });
+
+  it('shows the draft, sends it as the answer, and Why? lists its facts', async () => {
+    const user = userEvent.setup();
+    const { props, container } = renderCards({ items: [item({ outcome: ANSWER })] });
+    expect(screen.getByTestId('client-text-outcome').textContent).toBe(
+      'I drafted an answer from your shop’s facts. Send it, or edit it first.',
+    );
+    expect(screen.getByTestId('client-text-answer').textContent).toContain(
+      'Yes, kids are welcome. A kids cut is $20.',
+    );
+    expect(screen.queryByText('Kids cut')).toBeNull();
+    const why = screen.getByRole('button', { name: 'Why?' });
+    await user.click(why);
+    expect(why.getAttribute('aria-expanded')).toBe('true');
+    expect(screen.getAllByRole('listitem').map((li) => li.textContent)).toContain('Kids cut');
+    expect((await axe.run(container)).violations.map((v) => v.id)).toEqual([]);
+    await user.click(screen.getByRole('button', { name: 'Send answer' }));
+    expect(props.onReply).toHaveBeenCalledWith(
+      props.items[0],
+      'Yes, kids are welcome. A kids cut is $20.',
+      'answer',
+    );
+  });
+
+  it('edits the draft before sending, still as the answer', async () => {
+    const user = userEvent.setup();
+    const { props } = renderCards({ items: [item({ outcome: ANSWER })] });
+    await user.click(screen.getByRole('button', { name: 'Edit' }));
+    const field = screen.getByRole('textbox', { name: 'Your reply to Maria L.' });
+    expect((field as HTMLTextAreaElement).value).toBe('Yes, kids are welcome. A kids cut is $20.');
+    expect(screen.getByText(/ending with “Written with AI help”/)).toBeTruthy();
+    await user.type(field, ' See you!');
+    await user.click(screen.getByRole('button', { name: 'Send reply' }));
+    expect(props.onReply).toHaveBeenCalledWith(
+      props.items[0],
+      'Yes, kids are welcome. A kids cut is $20. See you!',
+      'answer',
+    );
+  });
+
+  it('offers the holding reply when no fact covers the question', async () => {
+    const user = userEvent.setup();
+    const { props } = renderCards({ items: [item({ outcome: { kind: 'holding' } })] });
+    expect(clientTextOutcomeLine(item({ outcome: { kind: 'holding' } }), NY)).toContain(
+      'None of your shop’s facts answers this',
+    );
+    expect(screen.queryByTestId('client-text-answer')).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Send “I’ll check”' }));
+    expect(props.onReply).toHaveBeenCalledWith(
+      props.items[0],
+      "Thanks for your text! I'll check with the team and get back to you.",
+      'holding',
+    );
+  });
+});

@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "trials": [
+    [
+      {
+        "fingerprint": "f890bc8d6d93fe5083d6e0f26262ba3cdd7959b095a2924adce8e920a2e1dae5",
+        "response": {
+          "text": "",
+          "toolCalls": [
+            {
+              "id": "call_0e9446d7f24845eab643b44951757763",
+              "name": "answer_client_text",
+              "arguments": "{\"answer\":\"We’re closed on Sundays.\",\"facts\":[\"f4\"]}"
+            }
+          ],
+          "replay": [],
+          "finishReason": "tool_calls",
+          "usage": {
+            "inputTokens": 734,
+            "cachedInputTokens": 0,
+            "outputTokens": 29
+          },
+          "model": "gpt-6-luna"
+        }
+      }
+    ],
+    [
+      {
+        "fingerprint": "f890bc8d6d93fe5083d6e0f26262ba3cdd7959b095a2924adce8e920a2e1dae5",
+        "response": {
+          "text": "",
+          "toolCalls": [
+            {
+              "id": "call_0db7ce12c4f043aa9eaa8076ad78da3b",
+              "name": "answer_client_text",
+              "arguments": "{\"answer\":\"We’re closed on Sundays.\",\"facts\":[\"f4\"]}"
+            }
+          ],
+          "replay": [],
+          "finishReason": "tool_calls",
+          "usage": {
+            "inputTokens": 734,
+            "cachedInputTokens": 0,
+            "outputTokens": 29
+          },
+          "model": "gpt-6-luna"
+        }
+      }
+    ],
+    [
+      {
+        "fingerprint": "f890bc8d6d93fe5083d6e0f26262ba3cdd7959b095a2924adce8e920a2e1dae5",
+        "response": {
+          "text": "",
+          "toolCalls": [
+            {
+              "id": "call_83940537271f4d00baa7d4f612d702e3",
+              "name": "answer_client_text",
+              "arguments": "{\"answer\":\"We’re closed on Sundays.\",\"facts\":[\"f4\"]}"
+            }
+          ],
+          "replay": [],
+          "finishReason": "tool_calls",
+          "usage": {
+            "inputTokens": 734,
+            "cachedInputTokens": 0,
+            "outputTokens": 29
+          },
+          "model": "gpt-6-luna"
+        }
+      }
+    ]
+  ]
+}

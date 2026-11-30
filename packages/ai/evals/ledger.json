@@ -51728,6 +51728,98 @@
         }
       },
       "charsPerToken": 4.235129205265724
+    },
+    {
+      "id": 2249,
+      "at": "2026-11-30T01:12:00.810Z",
+      "label": "P18 S82b probe part 1/2",
+      "status": "completed",
+      "cases": 17,
+      "trials": 1,
+      "estimateUsd": 0,
+      "actualUsd": 0.0015182000000000001,
+      "byModel": {
+        "gpt-6-luna": {
+          "calls": 17,
+          "inputTokens": 12527,
+          "cachedInputTokens": 0,
+          "cacheWriteTokens": 0,
+          "outputTokens": 531,
+          "usd": 0.0015182000000000001,
+          "latencyMsP50": 937.1017730000003,
+          "latencyMsP95": 2460.525595
+        }
+      },
+      "charsPerToken": 4.107607567653868
+    },
+    {
+      "id": 2250,
+      "at": "2026-11-30T01:12:08.660Z",
+      "label": "P18 S82b probe part 2/2",
+      "status": "completed",
+      "cases": 8,
+      "trials": 1,
+      "estimateUsd": 0,
+      "actualUsd": 0.0006753999999999999,
+      "byModel": {
+        "gpt-6-luna": {
+          "calls": 8,
+          "inputTokens": 5874,
+          "cachedInputTokens": 0,
+          "cacheWriteTokens": 0,
+          "outputTokens": 176,
+          "usd": 0.0006753999999999999,
+          "latencyMsP50": 660.9187559999998,
+          "latencyMsP95": 871.2596019999999
+        }
+      },
+      "charsPerToken": 4.107252298263535
+    },
+    {
+      "id": 2251,
+      "at": "2026-11-30T01:13:14.285Z",
+      "label": "P18 S82b pass^3 part 1/2",
+      "status": "completed",
+      "cases": 17,
+      "trials": 3,
+      "estimateUsd": 0,
+      "actualUsd": 0.0030314,
+      "byModel": {
+        "gpt-6-luna": {
+          "calls": 34,
+          "inputTokens": 25054,
+          "cachedInputTokens": 0,
+          "cacheWriteTokens": 0,
+          "outputTokens": 1052,
+          "usd": 0.0030314,
+          "latencyMsP50": 818.3450200000007,
+          "latencyMsP95": 1597.683024
+        }
+      },
+      "charsPerToken": 4.107607567653868
+    },
+    {
+      "id": 2252,
+      "at": "2026-11-30T01:13:28.925Z",
+      "label": "P18 S82b pass^3 part 2/2",
+      "status": "completed",
+      "cases": 8,
+      "trials": 3,
+      "estimateUsd": 0,
+      "actualUsd": 0.0013508000000000003,
+      "byModel": {
+        "gpt-6-luna": {
+          "calls": 16,
+          "inputTokens": 11748,
+          "cachedInputTokens": 0,
+          "cacheWriteTokens": 0,
+          "outputTokens": 352,
+          "usd": 0.0013508000000000003,
+          "latencyMsP50": 688.488484,
+          "latencyMsP95": 1148.3757090000004
+        }
+      },
+      "charsPerToken": 4.107252298263535
     }
   ]
 }

@@ -69,6 +69,11 @@ export interface Transcript {
     askedFor: ClientTextReading['askedFor'];
     confidence: ClientTextReading['confidence'] | null;
   };
+  /**
+   * The answer to a client's question (S82a), as the card would get it: an answer the domain
+   * kept (its words and the labels of its facts), or the holding reply and why.
+   */
+  answer?: { kind: 'answer'; words: string; facts: string[] } | { kind: 'holding'; reason: string };
   /** Rebooking emails queued to clients afterwards (S36). */
   nudgeEmails?: number;
   /** Open waitlist entries afterwards (S37). */

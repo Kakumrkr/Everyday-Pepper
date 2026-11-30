@@ -35,6 +35,8 @@ export interface ClientRepliesOptions {
   outboxKey: Buffer;
   /** Whether this deployment sends texts (`SMS_PROVIDER` set). */
   texts: boolean;
+  /** The public origin (`AUTH_BASE_URL`), for an AI answer's disclosure link (S82a). */
+  baseUrl: string;
   clock?: Clock;
 }
 
@@ -62,7 +64,8 @@ export class ClientRepliesController {
   /**
    * 201 `{ replyId, sendsAt }`; 409 `texts_off` or `client_not_textable` (no consent in force,
    * or the number replied STOP); 422 `reply_too_long` (with the business's name it doesn't fit
-   * one text); 404 `client_not_found` or `feed_item_not_found`; 429 over 60 an hour.
+   * one text); 404 `client_not_found` or `feed_item_not_found`; 409 `answer_changed` (`from:
+   * 'answer'` but the card holds no answer now: a newer text came, S82a); 429 over 60 an hour.
    */
   @Post(':clientId/texts/replies')
   @RequirePermission('clients.manage')
@@ -82,6 +85,7 @@ export class ClientRepliesController {
         replyToClientText(this.db, actorOf(tenant), clientId, request, {
           texts: this.options.texts,
           outboxKey: this.options.outboxKey,
+          baseUrl: this.options.baseUrl,
           clock: this.clock(),
         }),
       ),
