@@ -117,7 +117,8 @@ export function groupLine(card: Extract<BoardCard, { type: 'group' }>): {
   const names = card.items.map((item) => item.names.client ?? 'A client');
   return {
     title: `${plural(card.items.length, 'regular')} ${card.items.length === 1 ? 'is' : 'are'} due back`,
-    why: `${namesList(names)}. Each is past their usual time, with nothing booked yet.`,
+    // A name that ends in a dot ("Ana R.") ends the sentence itself: no second dot.
+    why: `${namesList(names).replace(/\.?$/, '.')} Each is past their usual time, with nothing booked yet.`,
   };
 }
 

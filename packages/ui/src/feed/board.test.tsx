@@ -131,6 +131,14 @@ describe('boardOf (AC-W4-3, AC-W4-4)', () => {
     });
   });
 
+  it('ends the names with one dot when the last name ends in one (S84 walkthrough)', () => {
+    const card = boardOf([due('Darius H.', 4500), due('Ana R.', 2500)])[0];
+    if (card?.type !== 'group') throw new Error('group expected');
+    expect(groupLine(card).why).toBe(
+      'Darius H. and Ana R. Each is past their usual time, with nothing booked yet.',
+    );
+  });
+
   it('keeps one of a kind as its own card, and unpriced cards in the order they came', () => {
     const [lee] = REGULARS;
     if (lee === undefined) throw new Error('no regular');
