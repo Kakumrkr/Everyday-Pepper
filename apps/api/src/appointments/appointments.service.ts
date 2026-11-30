@@ -1,6 +1,7 @@
 import {
   acknowledgeSetupReview,
   addTimeOff,
+  countBookedVisitsIn,
   createService,
   createStaffMember,
   getBookingRules,
@@ -27,17 +28,20 @@ import type {
   StaffMemberId,
   StaffMemberInput,
   TimeOff,
+  TimeOffCreated,
   TimeOffId,
   TimeOffInput,
   TimeOffQuery,
   WeeklyHours,
   WeeklyHoursInput,
 } from '@pepper/contracts';
-import type { Actor, TenantContext } from '@pepper/core';
+import { proposeDayReplanIn } from '@pepper/ai';
+import { systemClock, type Actor, type TenantContext } from '@pepper/core';
 import type { Database } from '@pepper/db';
 import { currentRequestContext, DATABASE } from '@pepper/runtime';
 import { templateRuleDefaults } from '@pepper/templates';
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
+import { ChatService } from '../chat/chat.service.js';
 
 /**
  * The appointments module's services for a request: binds the database, the request id (for
@@ -48,7 +52,13 @@ import { Inject, Injectable } from '@nestjs/common';
 export class AppointmentsService {
   private readonly db: Database;
 
-  constructor(@Inject(DATABASE) database: { db: Database }) {
+  private readonly logger = new Logger(AppointmentsService.name);
+
+  constructor(
+    @Inject(DATABASE) database: { db: Database },
+    // S83: a time off over booked visits proposes the day re-planner's cards.
+    @Optional() private readonly chat?: ChatService,
+  ) {
     this.db = database.db;
   }
 
@@ -104,8 +114,37 @@ export class AppointmentsService {
     return listTimeOff(this.db, actorOf(tenant), id, query);
   }
 
-  addTimeOff(tenant: TenantContext, id: StaffMemberId, input: TimeOffInput): Promise<TimeOff> {
-    return addTimeOff(this.db, actorOf(tenant), id, input);
+  /**
+   * Adds the time off and, in its transaction, counts the booked visits it covers and proposes
+   * the day re-planner's cards for today's and tomorrow's (S83, AC-X-256, AC-X-259). A card that
+   * can't be made never stops the time off.
+   */
+  async addTimeOff(
+    tenant: TenantContext,
+    id: StaffMemberId,
+    input: TimeOffInput,
+  ): Promise<TimeOffCreated> {
+    const deps = await this.chat?.toolDeps(tenant);
+    const clock = deps?.clock ?? systemClock;
+    let visitsBooked = 0;
+    let replanned = 0;
+    const entry = await addTimeOff(this.db, actorOf(tenant), id, input, {
+      onAdded: async (tx, added) => {
+        visitsBooked = await countBookedVisitsIn(tx, added, clock.now());
+        if (visitsBooked === 0 || deps === undefined) return;
+        const result = await proposeDayReplanIn(tx, deps, added, {
+          templateRuleDefaults,
+          // Its name only: an error's message can hold a client's details.
+          onUnexpected: (error) => {
+            this.logger.error(
+              `Re-plan card not made: ${error instanceof Error ? error.name : 'unknown'}`,
+            );
+          },
+        });
+        replanned = result.cards;
+      },
+    });
+    return { ...entry, visitsBooked, replanned };
   }
 
   removeTimeOff(tenant: TenantContext, id: StaffMemberId, timeOffId: TimeOffId): Promise<void> {

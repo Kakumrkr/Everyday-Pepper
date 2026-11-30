@@ -46,6 +46,7 @@ import {
 import { confirmAskEmail, manageUrl, reminderEmail } from '../emails.js';
 import { reminderText } from '../texts.js';
 import { emailDetailsOf } from './notices.js';
+import { keepReplanCardInStep } from './day-replan.js';
 import { keepReleaseCardInStep, releaseCheck } from './release-check.js';
 
 // Booking reminders (W6, AC-W6-1, ADR-0025; S62 AC-X-70…72): every confirmed booking has its
@@ -148,6 +149,8 @@ export async function keepReminderInStep(
   await keepRemindersOf(tx, row, now, tenant.timeZone, reminderSettingsOf(tenant));
   // A release card that no longer fits the visit goes (S78.2, AC-X-210).
   await keepReleaseCardInStep(tx, row, now);
+  // So does a re-plan card for a visit that moved or ended since (S83, AC-X-258).
+  await keepReplanCardInStep(tx, row, now);
 }
 
 /**

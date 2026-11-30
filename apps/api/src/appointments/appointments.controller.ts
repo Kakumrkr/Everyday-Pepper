@@ -15,7 +15,7 @@ import {
   type SetupReview,
   type StaffMember,
   type StaffResponse,
-  type TimeOff,
+  type TimeOffCreated,
   type TimeOffResponse,
   type WeeklyHours,
 } from '@pepper/contracts';
@@ -163,14 +163,17 @@ export class AppointmentsController {
     };
   }
 
-  /** 201 the entry. Staff may add only their own (403 `forbidden`). */
+  /**
+   * 201 the entry, with how many booked visits it covers and how many got a re-plan card (S83).
+   * Staff may add only their own (403 `forbidden`).
+   */
   @Post('staff/:staffMemberId/time-off')
   @RequirePermission('time_off.manage')
   addTimeOff(
     @CurrentTenant() tenant: TenantContext,
     @Param() params: unknown,
     @Body() body: unknown,
-  ): Promise<TimeOff> {
+  ): Promise<TimeOffCreated> {
     const { staffMemberId } = parseBody(StaffParamsSchema, params);
     const input = parseBody(TimeOffInputSchema, body);
     return answering(() => this.appointments.addTimeOff(tenant, staffMemberId, input));

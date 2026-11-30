@@ -55,6 +55,7 @@ import { sendRebookingNudge } from './catalog/nudges.js';
 import { sendReviewRequest } from './catalog/review-requests.js';
 import { chargeNoShowFee } from './catalog/no-show-fees.js';
 import { releaseUnconfirmedBooking } from './catalog/release.js';
+import { replanVisit } from './catalog/replan.js';
 import { addToWaitlist, sendWaitlistOffers } from './catalog/waitlist.js';
 import { proposeRule } from './catalog/rules.js';
 import { directoryOf, localSlot } from './catalog/shared.js';
@@ -122,6 +123,7 @@ export const SYSTEM_TOOLS: readonly WriteTool[] = [
   sendReviewRequest,
   chargeNoShowFee,
   releaseUnconfirmedBooking,
+  replanVisit,
 ];
 
 /** The system writes whose proposal carries words a member may edit on the card (S36, S55.2). */
@@ -328,7 +330,9 @@ export async function approvalRefusal(
   if (
     DRAFT_TOOLS.has(proposal.tool) ||
     proposal.tool === chargeNoShowFee.name ||
-    proposal.tool === releaseUnconfirmedBooking.name
+    proposal.tool === releaseUnconfirmedBooking.name ||
+    // A re-plan (S83) was planned for its own visit: the day's other cards stay to pick from.
+    proposal.tool === replanVisit.name
   ) {
     return {
       code: refusal.code,

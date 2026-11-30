@@ -7,7 +7,9 @@
 This file is kept short. The full history is in [session-log.md](session-log.md) (what every session did, its checks and leftovers) and [decisions.md](decisions.md) (every decision made in chat). Open them when a task needs that history; they are not needed to start a session.
 
 ## In progress
-Nothing in progress. **S83 next** (the day re-planner), from "Planned sessions".
+**S83 Day re-planner** (branch `claude/day-replanner-card-names-cjacdr`). User, 2026-11-30: "Start with your rec and complete the session successfully" (D-1 the top-up names each visit's client and service in full at 375 px, the dollar total only if it fits; D-2 "ask the client" is a `send_client_message` note the owner reviews; D-3 today or tomorrow in the business's zone, visits not yet started; D-4 one session).
+Plan: 1 ACs (AC-X-256…) · 2 pure planner `planDayReplan` + property test · 3 system tool `replan_visit` (move or ask, wraps `move_booking` / `send_client_message`) · 4 `addTimeOffIn` hook → `proposeDayReplanIn`, withdraw on time-off removal and booking change, integration · 5 the re-plan card on Home (rows wrap, Approve all n, own Undo), gallery, editor copy · 6 journey at 375 px.
+Done: (none yet). Next: task 1.
 
 ## Last sessions
 - **S82b Phase 18 · Answers from the shop's facts, recorded (2026-11-30)** ([PR #123](https://github.com/Kakumrkr/Everyday-Pepper/pull/123); [ADR-0074](../adr/0074-client-answers-from-shop-facts.md) §S82b). Full entry in [session-log.md](session-log.md).

@@ -3,6 +3,7 @@ import type { Server } from 'node:http';
 import { Writable } from 'node:stream';
 import {
   AiActionsResponseSchema,
+  AiProposalsResponseSchema,
   AiActionViewSchema,
   AiProposalViewSchema,
   ApiErrorSchema,
@@ -15,6 +16,7 @@ import {
   ChatHistoryResponseSchema,
   ConversationsResponseSchema,
   TenantIdSchema,
+  TimeOffCreatedSchema,
   UserIdSchema,
   type ChatEvent,
   type LlmRequest,
@@ -631,6 +633,81 @@ describe('S26: proposals, receipts, Why, Undo and the autonomy dial over HTTP (A
       status: 'awaiting_approval',
       card: { kind: 'change', state: 'proposed' },
     });
+  });
+});
+
+describe('S83: a time off over booked visits proposes the day re-plan over HTTP (AC-X-256, AC-X-259)', () => {
+  it('answers how many visits it covers, and the owner, not the staff member, gets a card to approve', async () => {
+    const { owner, staff } = await business();
+    const service = (
+      await owner.post('/v1/services', { name: 'Cut', durationMinutes: 30 }).expect(201)
+    ).body as { id: string };
+    const staffOf = async (displayName: string) =>
+      (
+        (await owner.post('/v1/staff', { displayName, serviceIds: [service.id] }).expect(201))
+          .body as { id: string }
+      ).id;
+    const jess = await staffOf('Jess');
+    const marco = await staffOf('Marco');
+    // Open around the clock with no notice, so the visit is bookable whenever the test runs.
+    const allDay = [1, 2, 3, 4, 5, 6, 7].map((weekday) => ({
+      weekday,
+      start: '00:00',
+      end: '24:00',
+    }));
+    for (const id of [jess, marco]) {
+      await owner.put(`/v1/staff/${id}/hours`, { intervals: allDay }).expect(200);
+    }
+    await owner
+      .put('/v1/rules', { rules: [{ type: 'minimum_notice', params: { minutes: 0 } }] })
+      .expect(200);
+    const client = (
+      await owner
+        .post('/v1/clients', { name: 'Maria Lopez', email: 'maria@example.test' })
+        .expect(201)
+    ).body as { id: string };
+    // Within the next hour, on a 30-minute mark: today or, near midnight, tomorrow.
+    const HALF_HOUR = 30 * 60_000;
+    const startsAt = new Date((Math.floor(Date.now() / HALF_HOUR) + 2) * HALF_HOUR).toISOString();
+    await owner
+      .post('/v1/bookings', {
+        clientId: client.id,
+        serviceId: service.id,
+        staffMemberId: jess,
+        startsAt,
+      })
+      .expect(201);
+
+    const span = {
+      startsAt: new Date(Date.parse(startsAt) - HALF_HOUR).toISOString(),
+      endsAt: new Date(Date.parse(startsAt) + 4 * HALF_HOUR).toISOString(),
+    };
+    const created = TimeOffCreatedSchema.parse(
+      (await owner.post(`/v1/staff/${jess}/time-off`, span).expect(201)).body,
+    );
+    expect(created).toMatchObject({ visitsBooked: 1, replanned: 1 });
+
+    const cards = AiProposalsResponseSchema.parse(
+      (await owner.get('/v1/ai/proposals').expect(200)).body,
+    ).proposals.filter((p) => p.tool === 'replan_visit');
+    expect(cards).toHaveLength(1);
+    expect(cards[0]?.after).toMatchObject({ staffName: 'Marco', replanKind: 'colleague' });
+    expect(cards[0]?.canDecide).toBe(true);
+    const staffSees = AiProposalsResponseSchema.parse(
+      (await staff.get('/v1/ai/proposals').expect(200)).body,
+    ).proposals.filter((p) => p.tool === 'replan_visit');
+    expect(staffSees).toEqual([]);
+
+    const approved = ApproveProposalResponseSchema.parse(
+      (
+        await owner
+          .post(`/v1/ai/proposals/${cards[0]?.id ?? ''}/approve`, {
+            fingerprint: cards[0]?.fingerprint,
+          })
+          .expect(200)
+      ).body,
+    );
+    expect(approved.kind).toBe('executed');
   });
 });
 

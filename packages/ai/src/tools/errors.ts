@@ -2,6 +2,7 @@ import {
   BookingAlreadyStartedError,
   BookingNotChangeableError,
   BookingNotReleasableError,
+  VisitNotReplannableError,
   BookingNotFoundError,
   BookingNotStartedError,
   IdempotencyKeyReusedError,
@@ -162,6 +163,15 @@ export function toolRefusalOf(error: unknown): ToolRefusal {
       code: 'not_changeable',
       message:
         'The client confirmed or the visit changed since, so I didn’t release it. Nothing was changed.',
+    };
+  }
+  if (error instanceof VisitNotReplannableError) {
+    return {
+      code: 'not_changeable',
+      message:
+        error.reason === 'time_off_removed'
+          ? 'That time off was removed, so the visit stays as it is. Nothing was changed.'
+          : 'The visit changed since, so I didn’t move it. Nothing was changed.',
     };
   }
   if (error instanceof BookingNotChangeableError) {
