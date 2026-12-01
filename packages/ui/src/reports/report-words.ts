@@ -59,7 +59,10 @@ export function releasedWords(released: ReportNumbers['released']): string {
 
 /** What asking early did, in words (AC-X-275); `null` when it doesn't show. */
 export function confirmAskWords(confirmAsk: ReportNumbers['confirmAsk']): {
+  /** The no-show rate of the visits asked early. */
   value: string;
+  /** Against the unasked ones', under it. */
+  versus: string;
   detail: string;
   verdict: string;
 } | null {
@@ -74,8 +77,9 @@ export function confirmAskWords(confirmAsk: ReportNumbers['confirmAsk']): {
           ? 'Both were missed as often.'
           : `Not enough visits yet to compare (${String(REPORT_LIMITS.minimumToCompare)} on each side).`;
   return {
-    value: `${percentWords(asked)} vs ${percentWords(heldBack)}`,
-    detail: `${shareWords(asked, 'visit', 'visits')} asked, ${shareWords(heldBack, 'visit', 'visits')} unasked.`,
+    value: percentWords(asked),
+    versus: `vs ${percentWords(heldBack)} unasked`,
+    detail: `No-shows: ${shareWords(asked, 'visit', 'visits')} asked, ${shareWords(heldBack, 'visit', 'visits')} unasked.`,
     verdict,
   };
 }

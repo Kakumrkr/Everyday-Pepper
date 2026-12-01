@@ -223,7 +223,12 @@ for (const scheme of SCHEMES) {
     const month = page.getByTestId('gallery-reports-month');
     await expect(month.getByText('$12,845', { exact: true })).toBeVisible();
     await expect(month.getByTestId('report-no-shows')).toHaveText('4%');
-    await expect(month.getByTestId('report-confirm-ask')).toHaveText('6% vs 33%');
+    await expect(month.getByTestId('report-confirm-ask')).toHaveText('6%');
+    await expect(month.getByText('vs 33% unasked')).toBeVisible();
+    // A long service name is read whole, wrapping.
+    await expect(
+      month.getByText('Balayage, gloss and blow-dry finish with a deep conditioning treatment'),
+    ).toBeVisible();
     const lines = month.getByTestId('report-counted');
     await expect(lines).toHaveCount(8);
     for (const line of await page.getByTestId('report-counted').all()) {

@@ -72,8 +72,9 @@ describe('the words', () => {
 
   it('says which was missed less only with 5 visits on each side', () => {
     expect(confirmAskWords(NUMBERS.confirmAsk)).toEqual({
-      value: '4% vs 50%',
-      detail: '1 of 25 visits asked, 3 of 6 visits unasked.',
+      value: '4%',
+      versus: 'vs 50% unasked',
+      detail: 'No-shows: 1 of 25 visits asked, 3 of 6 visits unasked.',
       verdict: 'Asked visits were missed less.',
     });
     expect(
@@ -134,7 +135,8 @@ describe('<Reports>', () => {
     expect(screen.getByTestId('report-released').textContent).toBe('2');
     expect(screen.getByText('2 released, 1 refilled')).toBeTruthy();
     expect(screen.getByTestId('report-texts').textContent).toBe('58%');
-    expect(screen.getByTestId('report-confirm-ask').textContent).toBe('4% vs 50%');
+    expect(screen.getByTestId('report-confirm-ask').textContent).toBe('4%');
+    expect(screen.getByText('vs 50% unasked')).toBeTruthy();
     const services = within(screen.getByRole('region', { name: 'Top services' }));
     expect(services.getAllByRole('listitem').map((row) => row.textContent)).toEqual([
       'Haircut22 visits$990',

@@ -1,4 +1,4 @@
-import { ReportResponseSchema, type ReportNumbers } from '@pepper/contracts';
+import { ReportResponseSchema, ServiceIdSchema, type ReportNumbers } from '@pepper/contracts';
 import { Reports } from '@pepper/ui';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
@@ -15,7 +15,8 @@ export const metadata: Metadata = {
 // the holdback on, and a shop with nothing to count yet, for the screenshot tests and the
 // walkthrough. Nothing here reaches the api.
 
-const id = (n: number) => `0199f0a4-7c1e-7d2a-9b3c-4d5e6f70${String(n).padStart(4, '0')}`;
+const id = (n: number) =>
+  ServiceIdSchema.parse(`0199f0a4-7c1e-7d2a-9b3c-4d5e6f70${String(n).padStart(4, '0')}`);
 
 const MONTH: ReportNumbers = {
   revenue: { cents: 1_284_500, visits: 214, unpriced: 2 },

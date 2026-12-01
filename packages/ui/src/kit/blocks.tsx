@@ -73,6 +73,8 @@ export interface ListRowProps {
   /** The row opens this (a chevron shows it navigates). */
   href?: string | undefined;
   renderLink?: KitLink | undefined;
+  /** The title wraps instead of ending in "…": for a name that must be read whole (S73). */
+  wrap?: boolean | undefined;
 }
 
 /** A quiet row with a hairline under it; with `href`, the whole row is the link. */
@@ -83,6 +85,7 @@ export function ListRow({
   trailing,
   href,
   renderLink = plainLink,
+  wrap = false,
 }: ListRowProps) {
   const body = (
     <>
@@ -90,7 +93,9 @@ export function ListRow({
         <span className="w-14 shrink-0 type-caption text-ink-2 tabular-nums">{leading}</span>
       )}
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="truncate type-body font-semibold text-ink">{title}</span>
+        <span className={cx('type-body font-semibold text-ink', wrap ? 'break-words' : 'truncate')}>
+          {title}
+        </span>
         {meta !== undefined && <span className="type-caption text-ink-2">{meta}</span>}
       </span>
       {trailing !== undefined && <span className="shrink-0">{trailing}</span>}

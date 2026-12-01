@@ -49,6 +49,7 @@ function NumberRow({
   detail,
   counted,
   trend,
+  versus,
 }: {
   id: string;
   title: string;
@@ -56,6 +57,8 @@ function NumberRow({
   detail: string;
   counted: string;
   trend: ReportTrend | null;
+  /** A second number to compare with, under the value ("vs 33% unasked"). */
+  versus?: string | undefined;
 }) {
   return (
     <ListRow
@@ -67,6 +70,9 @@ function NumberRow({
             {value}
           </span>
           <Change trend={trend} />
+          {versus === undefined ? null : (
+            <span className="type-caption text-ink-2 tabular-nums whitespace-nowrap">{versus}</span>
+          )}
         </span>
       }
     />
@@ -143,6 +149,7 @@ export function Reports({ report, emptyHref, renderLink }: ReportsProps) {
             {current.topServices.map((service) => (
               <ListRow
                 key={service.serviceId}
+                wrap
                 title={service.name}
                 meta={`${String(service.visits)} ${service.visits === 1 ? 'visit' : 'visits'}`}
                 trailing={
@@ -190,6 +197,7 @@ export function Reports({ report, emptyHref, renderLink }: ReportsProps) {
               id="confirm-ask"
               title="Asking early"
               value={ask.value}
+              versus={ask.versus}
               detail={`${ask.detail} ${ask.verdict}`}
               counted={REPORT_COUNTED.confirmAsk}
               trend={null}
