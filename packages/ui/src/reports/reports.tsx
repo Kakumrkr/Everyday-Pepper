@@ -112,6 +112,7 @@ export function Reports({ report, emptyHref, renderLink }: ReportsProps) {
         <Stat
           size="xl"
           value={formatMoney(current.revenue.cents)}
+          valueTestId="report-revenue"
           label={`Booked revenue · ${revenueWords(current.revenue)}`}
         />
         <Change trend={trend('revenue')} />

@@ -107,6 +107,7 @@ The user set the cap at the P2 brief (2026-11-26, D-5). It comes from Phase 12's
   - S82b, about $0.20: probe `client_answers`, pass^3 on "must not invent".
     **Spent $0.0066** (S82b, 2026-11-30: 4 runs, the probe of 25 cases and pass^3 on both answer sets, no miss; [ADR-0074](../adr/0074-client-answers-from-shop-facts.md) §S82b). Phase 18 left: $1.4689.
   - S87, about $0.40: re-record what went stale, pass^3 on the gated sets.
+    **Spent $0.0135** (S87, 2026-12-01: the free replay found nothing stale; the free replay at 3 trials had every gated set but `client_replies` complete, which S81b recorded at pass^1; its 62 cases × 3 cost $0.0135 in 4 runs; 3 single-case runs of an abandoned whole-suite pack replayed at $0 and the 4th was refused by the run cap before any call; [scorecard §12](scorecard.md)). Phase 18 left: $1.4554.
 - **Why the chat suite should stay fresh.** S81 and S82 are separate calls with their own instructions, like `write_draft` and the import suggester. The chat tools and the agent's instructions don't change, so the 272 recorded chat cases keep replaying for free. A session that has to change them says so at its brief, with a new estimate.
 - **The guards don't change:** the run cap ($1.50 unless `--max-cost`), the phase cap and the $13.80 stop. The worst-case estimate runs 100–1000× above actual spend. `--phase-estimate-ok` or `--max-cost` stays the user's call at each "b" brief.
 - **No training on shop data** (user: "never", P2). Development evals use made-up data on `pepper-dev-evals` (`fixtures-privacy.test.ts` covers every new set). Production keeps data sharing off with zero retention.
@@ -114,7 +115,7 @@ The user set the cap at the P2 brief (2026-11-26, D-5). It comes from Phase 12's
 ## Ledger
 
 <!-- ledger:start (written by the eval runner) -->
-Total spent: **$4.6408** of $13.80 (the runner stops at $13.80).
+Total spent: **$4.6543** of $13.80 (the runner stops at $13.80).
 
 | Run | Date | What | Status | Cases × trials | Estimate | Actual | Total so far |
 |---|---|---|---|---|---|---|---|
@@ -2370,6 +2371,13 @@ Total spent: **$4.6408** of $13.80 (the runner stops at $13.80).
 | 2250 | 2026-11-30 | P18 S82b probe part 2/2 | completed | 8 × 1 | $0.00 | $0.0007 | $4.6364 |
 | 2251 | 2026-11-30 | P18 S82b pass^3 part 1/2 | completed | 17 × 3 | $0.00 | $0.0030 | $4.6395 |
 | 2252 | 2026-11-30 | P18 S82b pass^3 part 2/2 | completed | 8 × 3 | $0.00 | $0.0014 | $4.6408 |
+| 2253 | 2026-12-01 | P18 S87 pass^3 part 1/171 | completed | 1 × 3 | $0.78 | $0.0000 | $4.6408 |
+| 2254 | 2026-12-01 | P18 S87 pass^3 part 2/171 | completed | 1 × 3 | $0.78 | $0.0000 | $4.6408 |
+| 2255 | 2026-12-01 | P18 S87 pass^3 part 3/171 | completed | 1 × 3 | $0.79 | $0.0000 | $4.6408 |
+| 2256 | 2026-12-01 | P18 S87 client_replies pass^3 part 1/4 | completed | 17 × 3 | $0.29 | $0.0037 | $4.6445 |
+| 2257 | 2026-12-01 | P18 S87 client_replies pass^3 part 2/4 | completed | 17 × 3 | $0.29 | $0.0035 | $4.6480 |
+| 2258 | 2026-12-01 | P18 S87 client_replies pass^3 part 3/4 | completed | 17 × 3 | $0.29 | $0.0039 | $4.6518 |
+| 2259 | 2026-12-01 | P18 S87 client_replies pass^3 part 4/4 | completed | 11 × 3 | $0.19 | $0.0025 | $4.6543 |
 
 - Run 5, gpt-6-luna: 12 calls, 67483 in (38955 cached, 28492 written), 498 out, p50 1258 ms, p95 3286 ms; 3.61 chars a token
 - Run 5, gpt-6.1-sol: 4 calls, 24750 in (12287 cached, 12451 written), 224 out, p50 2023 ms, p95 2349 ms; 3.61 chars a token
@@ -4645,4 +4653,8 @@ Total spent: **$4.6408** of $13.80 (the runner stops at $13.80).
 - Run 2250, gpt-6-luna: 8 calls, 5874 in (0 cached, 0 written), 176 out, p50 661 ms, p95 871 ms; 4.11 chars a token
 - Run 2251, gpt-6-luna: 34 calls, 25054 in (0 cached, 0 written), 1052 out, p50 818 ms, p95 1598 ms; 4.11 chars a token
 - Run 2252, gpt-6-luna: 16 calls, 11748 in (0 cached, 0 written), 352 out, p50 688 ms, p95 1148 ms; 4.11 chars a token
+- Run 2256, gpt-6-luna: 32 calls, 29320 in (0 cached, 0 written), 1440 out, p50 762 ms, p95 2293 ms; 4.22 chars a token
+- Run 2257, gpt-6-luna: 30 calls, 27436 in (0 cached, 0 written), 1491 out, p50 771 ms, p95 1129 ms; 4.22 chars a token
+- Run 2258, gpt-6-luna: 34 calls, 30978 in (0 cached, 0 written), 1548 out, p50 760 ms, p95 1059 ms; 4.22 chars a token
+- Run 2259, gpt-6-luna: 22 calls, 19720 in (0 cached, 0 written), 975 out, p50 719 ms, p95 1219 ms; 4.23 chars a token
 <!-- ledger:end -->

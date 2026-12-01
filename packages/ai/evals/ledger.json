@@ -51820,6 +51820,134 @@
         }
       },
       "charsPerToken": 4.107252298263535
+    },
+    {
+      "id": 2253,
+      "at": "2026-12-01T23:10:22.498Z",
+      "label": "P18 S87 pass^3 part 1/171",
+      "status": "completed",
+      "cases": 1,
+      "trials": 3,
+      "estimateUsd": 0.78498,
+      "actualUsd": 0,
+      "byModel": {},
+      "charsPerToken": null
+    },
+    {
+      "id": 2254,
+      "at": "2026-12-01T23:10:24.767Z",
+      "label": "P18 S87 pass^3 part 2/171",
+      "status": "completed",
+      "cases": 1,
+      "trials": 3,
+      "estimateUsd": 0.78462,
+      "actualUsd": 0,
+      "byModel": {},
+      "charsPerToken": null
+    },
+    {
+      "id": 2255,
+      "at": "2026-12-01T23:10:27.220Z",
+      "label": "P18 S87 pass^3 part 3/171",
+      "status": "completed",
+      "cases": 1,
+      "trials": 3,
+      "estimateUsd": 0.78507,
+      "actualUsd": 0,
+      "byModel": {},
+      "charsPerToken": null
+    },
+    {
+      "id": 2256,
+      "at": "2026-12-01T23:12:26.850Z",
+      "label": "P18 S87 client_replies pass^3 part 1/4",
+      "status": "completed",
+      "cases": 17,
+      "trials": 3,
+      "estimateUsd": 0.29325,
+      "actualUsd": 0.0036519999999999994,
+      "byModel": {
+        "gpt-6-luna": {
+          "calls": 32,
+          "inputTokens": 29320,
+          "cachedInputTokens": 0,
+          "cacheWriteTokens": 0,
+          "outputTokens": 1440,
+          "usd": 0.0036519999999999994,
+          "latencyMsP50": 761.5071240000016,
+          "latencyMsP95": 2293.4733719999995
+        }
+      },
+      "charsPerToken": 4.219713506139154
+    },
+    {
+      "id": 2257,
+      "at": "2026-12-01T23:12:41.651Z",
+      "label": "P18 S87 client_replies pass^3 part 2/4",
+      "status": "completed",
+      "cases": 17,
+      "trials": 3,
+      "estimateUsd": 0.29325,
+      "actualUsd": 0.0034890999999999998,
+      "byModel": {
+        "gpt-6-luna": {
+          "calls": 30,
+          "inputTokens": 27436,
+          "cachedInputTokens": 0,
+          "cacheWriteTokens": 0,
+          "outputTokens": 1491,
+          "usd": 0.0034890999999999998,
+          "latencyMsP50": 771.1669390000006,
+          "latencyMsP95": 1129.157768
+        }
+      },
+      "charsPerToken": 4.2202945035719495
+    },
+    {
+      "id": 2258,
+      "at": "2026-12-01T23:12:54.352Z",
+      "label": "P18 S87 client_replies pass^3 part 3/4",
+      "status": "completed",
+      "cases": 17,
+      "trials": 3,
+      "estimateUsd": 0.29325,
+      "actualUsd": 0.0038717999999999995,
+      "byModel": {
+        "gpt-6-luna": {
+          "calls": 34,
+          "inputTokens": 30978,
+          "cachedInputTokens": 0,
+          "cacheWriteTokens": 0,
+          "outputTokens": 1548,
+          "usd": 0.0038717999999999995,
+          "latencyMsP50": 759.8513760000005,
+          "latencyMsP95": 1059.0642660000003
+        }
+      },
+      "charsPerToken": 4.22267415585254
+    },
+    {
+      "id": 2259,
+      "at": "2026-12-01T23:13:07.670Z",
+      "label": "P18 S87 client_replies pass^3 part 4/4",
+      "status": "completed",
+      "cases": 11,
+      "trials": 3,
+      "estimateUsd": 0.18975,
+      "actualUsd": 0.0024595,
+      "byModel": {
+        "gpt-6-luna": {
+          "calls": 22,
+          "inputTokens": 19720,
+          "cachedInputTokens": 0,
+          "cacheWriteTokens": 0,
+          "outputTokens": 975,
+          "usd": 0.0024595,
+          "latencyMsP50": 719.3461180000004,
+          "latencyMsP95": 1218.8615209999998
+        }
+      },
+      "charsPerToken": 4.234888438133874
     }
   ]
 }

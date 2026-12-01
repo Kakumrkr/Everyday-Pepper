@@ -23,6 +23,52 @@
           "model": "gpt-6-luna"
         }
       }
+    ],
+    [
+      {
+        "fingerprint": "0e910b10ae5be11106a459157973cf23697b781af5643ea7a625b36712ccc5bf",
+        "response": {
+          "text": "",
+          "toolCalls": [
+            {
+              "id": "call_0c9823997c784ee1becaf26d3271ac14",
+              "name": "read_client_text",
+              "arguments": "{\"intent\":\"reschedule\",\"visit\":\"v1\",\"askedForDate\":null,\"askedForTime\":\"12:00\",\"minutesLate\":null,\"confidence\":\"sure\"}"
+            }
+          ],
+          "replay": [],
+          "finishReason": "tool_calls",
+          "usage": {
+            "inputTokens": 918,
+            "cachedInputTokens": 0,
+            "outputTokens": 48
+          },
+          "model": "gpt-6-luna"
+        }
+      }
+    ],
+    [
+      {
+        "fingerprint": "0e910b10ae5be11106a459157973cf23697b781af5643ea7a625b36712ccc5bf",
+        "response": {
+          "text": "",
+          "toolCalls": [
+            {
+              "id": "call_5129d8aff1c945a7b169097d4424185c",
+              "name": "read_client_text",
+              "arguments": "{\"intent\":\"reschedule\",\"visit\":\"v1\",\"askedForDate\":\"2026-12-01\",\"askedForTime\":\"12:00\",\"minutesLate\":null,\"confidence\":\"sure\"}"
+            }
+          ],
+          "replay": [],
+          "finishReason": "tool_calls",
+          "usage": {
+            "inputTokens": 918,
+            "cachedInputTokens": 0,
+            "outputTokens": 53
+          },
+          "model": "gpt-6-luna"
+        }
+      }
     ]
   ]
 }

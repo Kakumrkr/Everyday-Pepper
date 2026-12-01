@@ -51,7 +51,7 @@ test('reports (AC-X-269, AC-X-272, AC-X-277, AC-X-278): empty, then the file’s
   // AC-X-269, AC-X-272: the numbers are the file's sums.
   await page.reload();
   const revenue = page.getByRole('region', { name: 'Booked revenue' });
-  await expect(revenue.getByText('$105', { exact: true })).toBeVisible();
+  await expect(revenue.getByTestId('report-revenue')).toHaveText('$105');
   await expect(page.getByText('Booked revenue · 2 visits')).toBeVisible();
   const services30 = page.getByRole('region', { name: 'Top services' }).getByRole('listitem');
   await expect(services30).toHaveCount(1);
@@ -78,6 +78,6 @@ test('reports (AC-X-269, AC-X-272, AC-X-277, AC-X-278): empty, then the file’s
   await (await hydrated(page.getByRole('link', { name: '90 days' }))).click();
   await expect(page).toHaveURL(/\/reports\?days=90$/);
   await expect(page.getByRole('link', { name: '90 days' })).toHaveAttribute('aria-current', 'page');
-  await expect(revenue.getByText('$135', { exact: true })).toBeVisible();
+  await expect(revenue.getByTestId('report-revenue')).toHaveText('$135');
   await expect(page.getByText('Booked revenue · 3 visits')).toBeVisible();
 });

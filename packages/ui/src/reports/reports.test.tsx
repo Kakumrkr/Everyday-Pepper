@@ -127,7 +127,8 @@ describe('reportTrend (AC-X-277)', () => {
 describe('<Reports>', () => {
   it('shows every number with its counting line (AC-X-278)', async () => {
     const { container } = render(<Reports report={report(NUMBERS)} emptyHref="/calendar" />);
-    expect(screen.getByText('$1,820')).toBeTruthy();
+    // The number alone carries its id, so the scorecard can point at it (S87, AC-X-281).
+    expect(screen.getByTestId('report-revenue').textContent).toBe('$1,820');
     expect(screen.getByText('Booked revenue · 41 visits, 1 without a price')).toBeTruthy();
     expect(screen.getByTestId('report-no-shows').textContent).toBe('7%');
     expect(screen.getByTestId('report-rebooked').textContent).toBe('72%');

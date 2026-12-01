@@ -144,16 +144,20 @@ export function Stat({
   label,
   size = 'md',
   className,
+  valueTestId,
 }: {
   value: string;
   label: string;
   size?: 'xl' | 'md';
   className?: string | undefined;
+  /** A test id on the number alone, so a test or a scorecard can point at it. */
+  valueTestId?: string | undefined;
 }) {
   return (
     <div className={cx('flex flex-col gap-1', className)}>
       <span
         className={cx('text-ink tabular-nums', size === 'xl' ? 'type-number-xl' : 'type-title')}
+        data-testid={valueTestId}
       >
         {value}
       </span>
