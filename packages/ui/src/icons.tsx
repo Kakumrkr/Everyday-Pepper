@@ -96,6 +96,8 @@ const PATHS = {
       <path d="M4 6h.01M4 12h.01M4 18h.01" />
     </>
   ),
+  // Reports (S73): three bars.
+  reports: <path d="M6 20v-7M12 20V5M18 20v-11" />,
   settings: (
     <>
       <path d="M4 7h9M17 7h3M4 17h3M11 17h9" />

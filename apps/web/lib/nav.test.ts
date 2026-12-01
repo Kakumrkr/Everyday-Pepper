@@ -48,6 +48,17 @@ describe('appNav (AC-X-5)', () => {
     expect(labels(nav.business)).toEqual(['Services', 'Team']);
   });
 
+  it('shows Reports after Activity to whoever may read it (S73, AC-X-277)', () => {
+    expect(labels(appNav([...OWNER, 'reports.read']).pepper)).toEqual([
+      'Activity',
+      'Reports',
+      'What I know',
+      'Autonomy',
+      'Waitlist',
+    ]);
+    expect(appNav([...OWNER, 'reports.read']).pepper[1]?.href).toBe('/reports');
+  });
+
   it('hides what the role cannot open', () => {
     const nav = appNav(['calendar.read']);
     expect(labels(tabItems(nav))).toEqual(['Home', 'Calendar', 'More']);

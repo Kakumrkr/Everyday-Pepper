@@ -48,6 +48,10 @@ export function appNav(permissions: readonly Permission[] | null): Nav {
   if (can('business.read')) {
     pepper.push({ key: 'activity', href: ROUTES.activity, label: 'Activity', icon: 'activity' });
   }
+  // The business's money and no-shows (S73, ADR-0078): owners and managers.
+  if (can('reports.read')) {
+    pepper.push({ key: 'reports', href: ROUTES.reports, label: 'Reports', icon: 'reports' });
+  }
   // What Pepper remembers comes from conversations, so it is there for whoever may chat.
   if (can('ai.chat')) {
     pepper.push({ key: 'memory', href: ROUTES.memory, label: 'What I know', icon: 'memory' });

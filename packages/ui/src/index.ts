@@ -63,6 +63,16 @@ export {
   type EveningWrapProps,
   type WeekProofProps,
 } from './feed/proof.js';
+export { Reports, type ReportsProps } from './reports/reports.js';
+export {
+  confirmAskWords,
+  percentOf,
+  percentWords,
+  REPORT_COUNTED,
+  reportHasNumbers,
+  reportTrend,
+  type ReportTrend,
+} from './reports/report-words.js';
 export { DraftEditor, type DraftEditorProps, type DraftWords } from './cards/draft-editor.js';
 export { MailingAddress, type MailingAddressProps } from './feed/mailing-address.js';
 export { ReviewLink, type ReviewLinkProps } from './feed/review-link.js';

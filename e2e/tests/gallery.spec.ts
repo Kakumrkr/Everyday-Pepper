@@ -211,6 +211,46 @@ for (const scheme of SCHEMES) {
   });
 }
 
+// Reports (S73, AC-X-277, AC-X-278): a busy month and a shop with nothing yet, at 375 px in light
+// and dark; every number's counting line is shown in full, wrapping, never cut off.
+for (const scheme of SCHEMES) {
+  test(`reports at 375 px, ${scheme}`, async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 900 });
+    await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
+    const response = await page.goto('/dev/gallery/reports');
+    expect(response?.status(), 'the stack needs PEPPER_GALLERY=1').toBe(200);
+    await page.evaluate(() => document.fonts.ready);
+    const month = page.getByTestId('gallery-reports-month');
+    await expect(month.getByText('$12,845', { exact: true })).toBeVisible();
+    await expect(month.getByTestId('report-no-shows')).toHaveText('4%');
+    await expect(month.getByTestId('report-confirm-ask')).toHaveText('6% vs 33%');
+    const lines = month.getByTestId('report-counted');
+    await expect(lines).toHaveCount(8);
+    for (const line of await page.getByTestId('report-counted').all()) {
+      await expect(line).toBeVisible();
+      expect(
+        await line.evaluate(
+          (el) => el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight + 1,
+        ),
+      ).toBe(false);
+    }
+    await expect(
+      page.getByTestId('gallery-reports-empty').getByRole('link', { name: 'Open the calendar' }),
+    ).toBeVisible();
+    const { violations } = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+    expect(violations.map(({ id }) => id)).toEqual([]);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBe(0);
+    await expect(page).toHaveScreenshot(`reports-375-${scheme}.png`, {
+      fullPage: true,
+      animations: 'disabled',
+      maxDiffPixelRatio: 0.01,
+    });
+  });
+}
+
 // Why? open, at 375 px in light and dark, and axe in both.
 for (const scheme of SCHEMES) {
   test(`the client text cards at 375 px, ${scheme}`, async ({ page }) => {

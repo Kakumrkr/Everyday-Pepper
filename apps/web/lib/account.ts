@@ -190,6 +190,8 @@ export const ROUTES = {
   waitlist: '/waitlist',
   /** Everything Pepper did (S52, ADR-0043, AC-W7-4). */
   activity: '/activity',
+  /** The business's numbers and what Pepper did (S73, ADR-0078). */
+  reports: '/reports',
   home: '/',
 } as const;
 
