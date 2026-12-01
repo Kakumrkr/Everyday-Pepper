@@ -221,8 +221,14 @@ for (const scheme of SCHEMES) {
     expect(response?.status(), 'the stack needs PEPPER_GALLERY=1').toBe(200);
     await page.evaluate(() => document.fonts.ready);
     const month = page.getByTestId('gallery-reports-month');
-    await expect(month.getByText('$12,845', { exact: true })).toBeVisible();
+    await expect(month.getByTestId('report-revenue')).toHaveText('$12,845');
     await expect(month.getByTestId('report-no-shows')).toHaveText('4%');
+    // The numbers the Phase 18 gate's C1 and C12 evidence cites, whole at 375 px (S87, AC-X-281).
+    for (const id of ['revenue', 'pepper-filled', 'released', 'texts', 'confirm-ask']) {
+      const number = month.getByTestId(`report-${id}`);
+      await expect(number).toBeVisible();
+      expect(await number.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(false);
+    }
     await expect(month.getByTestId('report-confirm-ask')).toHaveText('6%');
     await expect(month.getByText('vs 33% unasked')).toBeVisible();
     // A long service name is read whole, wrapping.

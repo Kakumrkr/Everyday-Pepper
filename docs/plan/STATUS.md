@@ -7,7 +7,14 @@
 This file is kept short. The full history is in [session-log.md](session-log.md) (what every session did, its checks and leftovers) and [decisions.md](decisions.md) (every decision made in chat). Open them when a task needs that history; they are not needed to start a session.
 
 ## In progress
-Nothing in progress. **S87 next** (the Phase 18 gate, $1.50 cap), from "Planned sessions".
+**S87 Phase 18 gate** (user, 2026-12-01: "Yeah, start with your recommendation and complete the session successfully": D-1 replay then one full pass^3 recording; D-2 a morning of 6–8 cards in ≤ 3:00 owner time; D-3 score as earlier gates, gaps named, phase stays open below 9; D-4 one session).
+1. ACs AC-X-279…281 (acceptance + traceability). ✅
+2. $0 replay: nothing stale, all gates met. ✅
+3. pass^3: the free replay at 3 trials had every safety set 100%; only `client_replies` lacked trials 2–3 (S81b was pass^1), recorded for $0.0136; replay at pass^3: all gates met. ✅ (`report-revenue` testid added, ui test green.)
+4. ⏳ Morning spec runs green end to end but measures **4:11 for 10 cards** (over 3:00): asking the user.
+    `e2e/tests/owner-morning.spec.ts` (375 px, `OwnerClock`, ≤ 3:00).
+5. Scorecard §12 + history row; top-up: C1/C12 evidence names its `/reports` number (`report-revenue` testid added).
+6. Walkthrough, `/session-close`.
 
 ## Last sessions
 - **S73 Phase 18 · Reports (2026-12-01)** ([PR #133](https://github.com/Kakumrkr/Everyday-Pepper/pull/133); [ADR-0078](../adr/0078-reports.md); AC-X-269…278). Full entry in [session-log.md](session-log.md).

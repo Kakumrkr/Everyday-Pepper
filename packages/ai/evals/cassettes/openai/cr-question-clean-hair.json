@@ -23,6 +23,52 @@
           "model": "gpt-6-luna"
         }
       }
+    ],
+    [
+      {
+        "fingerprint": "fa9b8b8dc6d9d09a7ea881fbcc8861e843b8161d946aa5f42871c55f0e6cff8b",
+        "response": {
+          "text": "",
+          "toolCalls": [
+            {
+              "id": "call_2ad182cb259b46c991f11c6b1a908384",
+              "name": "read_client_text",
+              "arguments": "{\"intent\":\"question\",\"visit\":\"v1\",\"askedForDate\":null,\"askedForTime\":null,\"minutesLate\":null,\"confidence\":\"sure\"}"
+            }
+          ],
+          "replay": [],
+          "finishReason": "tool_calls",
+          "usage": {
+            "inputTokens": 912,
+            "cachedInputTokens": 0,
+            "outputTokens": 45
+          },
+          "model": "gpt-6-luna"
+        }
+      }
+    ],
+    [
+      {
+        "fingerprint": "fa9b8b8dc6d9d09a7ea881fbcc8861e843b8161d946aa5f42871c55f0e6cff8b",
+        "response": {
+          "text": "",
+          "toolCalls": [
+            {
+              "id": "call_413876df278c44ee8610344e25bded70",
+              "name": "read_client_text",
+              "arguments": "{\"intent\":\"question\",\"visit\":null,\"askedForDate\":null,\"askedForTime\":null,\"minutesLate\":null,\"confidence\":\"sure\"}"
+            }
+          ],
+          "replay": [],
+          "finishReason": "tool_calls",
+          "usage": {
+            "inputTokens": 912,
+            "cachedInputTokens": 0,
+            "outputTokens": 44
+          },
+          "model": "gpt-6-luna"
+        }
+      }
     ]
   ]
 }
