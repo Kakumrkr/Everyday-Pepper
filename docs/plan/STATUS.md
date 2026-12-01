@@ -7,7 +7,10 @@
 This file is kept short. The full history is in [session-log.md](session-log.md) (what every session did, its checks and leftovers) and [decisions.md](decisions.md) (every decision made in chat). Open them when a task needs that history; they are not needed to start a session.
 
 ## In progress
-Nothing in progress. **S73 next** (reports: five numbers and Phase 18's), from "Planned sessions".
+**S73 Reports** (brief approved 2026-12-01: "Start with your recommendations and complete the session successfully"; D-1 one session, the split point the Phase 18 three as S73.2 after task 4; D-2 30 days first, 7 · 30 · 90, change vs the period before from 5 cases; D-3 booked revenue = visits that ended and went ahead, at the booked price, imports in; D-4 owners and managers, `reports.read`). AC-X-269…278, ADR-0078.
+- [x] T1 ACs + traceability
+- [ ] T2 pure `buildReport` (appointments insights) · T3 db reads (+ `client_texts.settled` marker for a confirm or late note) · T4 contract, service, `GET /v1/reports`, `reports.read` · T5 screen · T6 counting lines + baselines · T7 close
+- Next: T2. Run `test:coverage` at each checkpoint (S85 retro).
 
 ## Last sessions
 - **S85 Phase 18 · Quiet-week plan (2026-11-30)** ([PR #126](https://github.com/Kakumrkr/Everyday-Pepper/pull/126); [ADR-0077](../adr/0077-quiet-week-plan.md); AC-X-264…268). Full entry in [session-log.md](session-log.md).
@@ -31,6 +34,7 @@ Full wording and the history in [decisions.md](decisions.md).
 - **Email provider:** Resend for the pilot (D4, S19); Mailpit over SMTP in development and CI.
 
 ## Recent decisions
+- **S73 (user, 2026-12-01):** "Start with your recommendations and complete the session successfully" (D-1 one session; D-2 30 days first, change from 5 cases; D-3 visits that ended and went ahead; D-4 owners and managers). Full wording in [decisions.md](decisions.md) and [ADR-0078](../adr/0078-reports.md).
 - **S85 (user, 2026-11-30):** "Start with your recommendation and complete the session successfully" (D-1 quiet under 50%, days 2–14; D-2 no forecast under 4 weeks: under 30%, days 2–7; D-3 up to 6 a day inside the 20; D-4 at most 3 cards; D-5 out of the open-week card; D-6 one session). Full wording in [decisions.md](decisions.md) and [ADR-0077](../adr/0077-quiet-week-plan.md).
 - **S84 (user, 2026-11-30):** "Start with your recommendation and complete the session successfully" (D-1 the client's own gaps first; D-2 one visit gives nothing; D-3 a p25–p75 range of the last 8 gaps, slipping at its end, two visits ±25% of the service's; D-4 one session). Full wording in [decisions.md](decisions.md) and [ADR-0076](../adr/0076-due-dates-from-client-rhythm.md).
 - **S83 (user, 2026-11-30):** "Start with your rec and complete the session successfully" (D-1 the top-up names client and service in full, no dollar total; D-2 the ask is a reviewed note; D-3 today or tomorrow; D-4 one session). Full wording in [decisions.md](decisions.md) and [ADR-0075](../adr/0075-day-replanner.md).
