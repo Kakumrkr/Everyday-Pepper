@@ -722,3 +722,11 @@ Every decision the user made in chat, and the defaults Claude chose that the use
   - **Top-up** (the user's, at the brief): the card names who it asks first and why; the playbook row's "how full the day usually gets" became its body line.
   - **Claude (in the session):** a proposal lives 24 hours, so a card lasts a day and its regulars aren't asked again within their interval; `morning.ts` and `quiet-week.ts` join the unit-coverage excludes like the other transaction passes (proven on Postgres); commits keep the owner's identity (S78 D-1) when the hook flagged them.
   - Results in [ADR-0077](../adr/0077-quiet-week-plan.md).
+- **S73 (user, 2026-12-01):** "Start with your recommendations and complete the session successfully" (to the Session Brief). Taken:
+  - **D-1** one session; if it runs long, the three Phase 18 numbers move to S73.2 after the contract checkpoint.
+  - **D-2** the last 30 days first, with 7 · 30 · 90; each number shows its change against the period before only from 5 or more cases in both.
+  - **D-3** booked revenue is the visits that ended in the period and went ahead (confirmed or completed), at the price booked, else the service's; imported visits count; upcoming visits don't.
+  - **D-4** owners and managers only (a new `reports.read`); staff get no Reports place.
+  - **Top-up** (carried from S85's retro): each number says in one line how it was counted, never cut off at 375 px.
+  - **Claude (in the session):** "asked" and "held back" are read from each visit's own marks (asked and never held back; held back and never asked), so no switch-off time is needed (ADR-0071 item 22); a client text keeps what Pepper settled it as (`client_texts.settled`: a confirm or a late note), because the card's outcome is overwritten by the client's next text.
+  - Results in [ADR-0078](../adr/0078-reports.md).

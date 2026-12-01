@@ -32,6 +32,7 @@ import {
   findStaffMember,
   listMemberships,
   listPushSubscriptionsOf,
+  markClientTextSettled,
   setClientTextCardOutcome,
   withTenant,
   type Database,
@@ -183,12 +184,17 @@ async function act(
         at: at.now,
       });
       // Already confirmed (by link or a "C"): Pepper did nothing to say.
-      return outcome === 'confirmed' ? { kind: 'confirmed' } : null;
+      if (outcome !== 'confirmed') return null;
+      // Kept on the text for Reports (S73, AC-X-276): the card's outcome goes with the next text.
+      await markClientTextSettled(tx, text.textId, 'confirmed');
+      return { kind: 'confirmed' };
     }
     case 'late':
-      return (await tellStaff(tx, deps, text.textId, route.visit, route.minutesLate, at))
-        ? { kind: 'told_staff', minutesLate: route.minutesLate }
-        : null;
+      if (!(await tellStaff(tx, deps, text.textId, route.visit, route.minutesLate, at))) {
+        return null;
+      }
+      await markClientTextSettled(tx, text.textId, 'told_staff');
+      return { kind: 'told_staff', minutesLate: route.minutesLate };
     case 'cancel':
       return (await propose(tx, deps, text, 'cancel', { bookingId: route.visit.bookingId }))
         ? { kind: 'cancel_waiting' }

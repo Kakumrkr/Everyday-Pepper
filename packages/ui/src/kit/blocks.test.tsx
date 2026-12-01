@@ -76,6 +76,19 @@ describe('ListRow', () => {
     expect(link.querySelectorAll('svg')).toHaveLength(1);
     await expectAccessible(container);
   });
+
+  it('ends a long title in "…" unless it is asked to wrap (S73)', () => {
+    render(
+      <List>
+        <ListRow title="Balayage, gloss and blow-dry finish" />
+        <ListRow wrap title="Balayage, gloss and blow-dry finish, read whole" />
+      </List>,
+    );
+    expect(screen.getByText('Balayage, gloss and blow-dry finish').className).toContain('truncate');
+    const whole = screen.getByText('Balayage, gloss and blow-dry finish, read whole');
+    expect(whole.className).not.toContain('truncate');
+    expect(whole.className).toContain('break-words');
+  });
 });
 
 describe('DetailTable', () => {

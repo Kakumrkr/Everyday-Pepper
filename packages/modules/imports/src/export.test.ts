@@ -319,6 +319,7 @@ describe('buildBusinessExport (AC-W1-37)', () => {
               sentByUserId: null,
               wordsBy: null,
               answerFacts: null,
+              settled: 'confirmed',
               createdAt: AT,
             },
             {
@@ -329,6 +330,7 @@ describe('buildBusinessExport (AC-W1-37)', () => {
               sentByUserId: '0190a000-0000-7000-8000-000000000c99',
               wordsBy: 'member',
               answerFacts: null,
+              settled: null,
               createdAt: AT,
             },
             {
@@ -339,6 +341,7 @@ describe('buildBusinessExport (AC-W1-37)', () => {
               sentByUserId: '0190a000-0000-7000-8000-000000000c99',
               wordsBy: 'ai',
               answerFacts: ['hours'],
+              settled: null,
               createdAt: AT,
             },
           ],
@@ -352,6 +355,7 @@ describe('buildBusinessExport (AC-W1-37)', () => {
         from: 'client',
         words: 'Can I bring my daughter on Saturday?',
         sentBy: null,
+        handledByPepper: 'confirmed',
         at: AT.toISOString(),
       },
       {

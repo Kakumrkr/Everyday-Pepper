@@ -358,6 +358,8 @@ export function buildBusinessExport(
           // A reply says who wrote its words and, for an AI answer, the facts it used (S82a).
           ...(text.direction === 'out' && { writtenBy: text.wordsBy }),
           ...(Array.isArray(text.answerFacts) && { factsUsed: text.answerFacts }),
+          // What Pepper did with a client's text without the owner (S73): confirmed or told staff.
+          ...(text.settled !== null && { handledByPepper: text.settled }),
           at: at(text.createdAt),
         })),
       ),

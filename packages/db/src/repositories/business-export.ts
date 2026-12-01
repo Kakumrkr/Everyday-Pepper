@@ -235,6 +235,8 @@ export interface BusinessExportData {
     wordsBy: string | null;
     /** The facts an AI answer used, as references (S82a, AC-X-253). */
     answerFacts: unknown;
+    /** What Pepper settled a client's text as (S73): `confirmed` or `told_staff`; else `null`. */
+    settled: string | null;
     createdAt: Date;
   }[];
   /** Consents to the business's texts (S61, ADR-0065 §7): its TCPA records, revoked ones too. */

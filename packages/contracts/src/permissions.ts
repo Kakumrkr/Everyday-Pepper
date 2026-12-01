@@ -19,6 +19,9 @@ export const PermissionSchema = z.enum([
   'payments.read',
   'payments.manage',
   'usage.read',
+  // Reports (S73, ADR-0078): the business's revenue, no-shows and what Pepper did, so owners and
+  // managers only.
+  'reports.read',
   // Team.
   'members.read',
   'members.invite',

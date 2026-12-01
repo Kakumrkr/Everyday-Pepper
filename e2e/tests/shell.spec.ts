@@ -51,6 +51,7 @@ test('on a phone: five tabs, More holds the rest, and every tap target is 44 px 
   const pepper = page.getByRole('region', { name: 'Pepper' });
   await expect(pepper.getByRole('link')).toHaveText([
     'Activity',
+    'Reports',
     'What I know',
     'Autonomy',
     'Waitlist',
@@ -95,6 +96,7 @@ test('on a desktop: the sidebar has the everyday places, the Pepper and Business
     'Clients',
     'Chat',
     'Activity',
+    'Reports',
     'What I know',
     'Autonomy',
     'Waitlist',

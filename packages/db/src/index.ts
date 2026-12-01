@@ -21,6 +21,7 @@ export * from './repositories/feed.js';
 export * from './repositories/win-back.js';
 export * from './repositories/review-requests.js';
 export * from './repositories/proof.js';
+export * from './repositories/report.js';
 export * from './repositories/imports.js';
 export * from './repositories/imported-bookings.js';
 export * from './repositories/invites.js';
