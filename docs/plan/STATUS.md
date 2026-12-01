@@ -1,27 +1,21 @@
 # Project Status — read this first in every new session
 
-**Last updated:** 2026-11-30 · **Plan version:** 0.43 ([PCR-017](changes/PCR-017.md)) · **Current phase:** 18, the AI layer (planned in P2; before Phase 17; Phase 13's S58a–S60 go next the day the domain is bought) → **S73** next
+**Last updated:** 2026-12-01 · **Plan version:** 0.43 ([PCR-017](changes/PCR-017.md)) · **Current phase:** 18, the AI layer (planned in P2; before Phase 17; Phase 13's S58a–S60 go next the day the domain is bought) → **S87** next
 
 **The plan for every session from S39 to launch is the [V1 playbook](v1-playbook.md)** (one row per session, the session standard in §3, skills in §4). Phases end at a [scorecard](scorecard.md) gate. Screens follow [DESIGN.md](../design/DESIGN.md).
 
 This file is kept short. The full history is in [session-log.md](session-log.md) (what every session did, its checks and leftovers) and [decisions.md](decisions.md) (every decision made in chat). Open them when a task needs that history; they are not needed to start a session.
 
 ## In progress
-**S73 Reports** (brief approved 2026-12-01: "Start with your recommendations and complete the session successfully"; D-1 one session, the split point the Phase 18 three as S73.2 after task 4; D-2 30 days first, 7 · 30 · 90, change vs the period before from 5 cases; D-3 booked revenue = visits that ended and went ahead, at the booked price, imports in; D-4 owners and managers, `reports.read`). AC-X-269…278, ADR-0078.
-- [x] T1 ACs + traceability
-- [x] T2 pure `buildReport` (`insights/report.ts`, 8 unit tests) · T3 db reads (`repositories/report.ts`, migration 0097 `client_texts.settled`, set in `act.ts`; export + privacy line; int test caught an unqualified subquery column)
-- [x] T4 `readReportIn` (current + previous), `GET /v1/reports?days=` (400 otherwise), `reports.read` owner/manager; int + controller tests; coverage core 89 / appointments 94 / api 87
-- [x] T5 screen `/reports` (kit `Reports` in ui, Pepper group after Activity, `?days=`), gallery, `reports.spec.ts` · T6 counting lines in full at 375 (kit `ListRow wrap`), baselines: reports ×2, More ×6, privacy ×12
-- [ ] T7 close: ADR-0078, review, tier 3, PR
-- Next: T7. Run `test:coverage` at each checkpoint (S85 retro).
+Nothing in progress. **S87 next** (the Phase 18 gate, $1.50 cap), from "Planned sessions".
 
 ## Last sessions
+- **S73 Phase 18 · Reports (2026-12-01)** ([PR #133](https://github.com/Kakumrkr/Everyday-Pepper/pull/133); [ADR-0078](../adr/0078-reports.md); AC-X-269…278). Full entry in [session-log.md](session-log.md).
+  - **Built:** `/reports` for owners and managers (`reports.read`), 7 · 30 · 90 days: booked revenue, no-show and rebook rates, top services, booked thanks to Pepper, released and refilled, texts handled, asked early vs held back; pure `buildReport`, reads under RLS, change vs the period before from 5 cases; `client_texts.settled` (migration 0097). Top-up: each number's counting line in full at 375 px (kit `ListRow` `wrap`).
+  - **Checks:** `pnpm check` 50 tasks; integration 26/26 (13.7 min); e2e reports + gallery 3, screens + shell (18 baselines regenerated); review 1 important fixed (the day-before ask counted as early), 1 nit noted.
 - **S85 Phase 18 · Quiet-week plan (2026-11-30)** ([PR #126](https://github.com/Kakumrkr/Everyday-Pepper/pull/126); [ADR-0077](../adr/0077-quiet-week-plan.md); AC-X-264…268). Full entry in [session-log.md](session-log.md).
   - **Built:** pure `forecastDays` (booked share + the weekday's median gain from the same days out, last 8 weeks, Pepper bookings only; backtested); quiet under 50% (no history: under 30%, within 7 days), days 2–14, at most 3; `runQuietWeekFor` after the morning drafts proposes up to 6 nudges a day inside every cap, withdrawn when the day fills; one Home card per day with Send all. Top-up: "Asks Maya first: usually every 5 to 6 weeks, now 8." at 375 px.
   - **Checks:** `pnpm check` 50 tasks; integration 26/26 (10.6 min); e2e gallery + screens 69 (2 new baselines), feed/replan/win-back 8; review 1 important + 1 nit fixed.
-- **S84 Phase 18 · Due dates that fit each client (2026-11-30)** ([PR #125](https://github.com/Kakumrkr/Everyday-Pepper/pull/125); [ADR-0076](../adr/0076-due-dates-from-client-rhythm.md); AC-X-260…263). Full entry in [session-log.md](session-log.md).
-  - **Built:** pure `clientRhythm`: the client's own last 8 gaps from 3 visits (median, a 25th–75th percentile range, slipping at its end), the service's interval ±25% with 2, nothing from 1; the morning drafts take the most slipping first; caps and opt-outs unchanged; no prompt change. Top-up: "Usually every 5 to 6 weeks, now 8." on the card and under each grouped regular at 375 px.
-  - **Checks:** `pnpm check` 50 tasks; integration 25/26 (ai latency p95 over under parallel load, 17/17 alone); e2e gallery 17 (2 new baselines), feed/waitlist/win-back/screens 58; review 3 important + 3 nits fixed, 2 nits noted.
 ## Standing decisions (still in force)
 Full wording and the history in [decisions.md](decisions.md).
 - **Session standard (user, P1):** the M2 workflow plus playbook §3: owner value first, a scorecard gate per phase, a product walkthrough at every close (375 px, light and dark, screenshots in the PR), one top-up per session and a three-line retro carried into the next prompt, skills by kind of session (playbook §4).
@@ -136,13 +130,12 @@ Raised by Claude at the brief of the session named.
 (Done: "Require branches to be up to date before merging" is on for `main`, user, 2026-10-20.)
 
 ## Planned sessions (next first)
-S1–S56b, S59, S59.2, S59.2.2, S59.2.3, S59.3, S59.3.2, S59.4, S59.4.2, S59.5, S61, S61.2, S62, S62.2, S63, S63.2, S64, S65, S65.2, S66, S66.2, S67, S67.2, S68, S69, S70, S70.2, S71, S71.2, S72, S72.2, S77, S78, S78.2, S78.3, S79, S80, S81a, S81a.2, S81b, S82a, S82b, S83, S84, S85, M1–M2, P1 and P2 are done (Phases 0–12, 14, 15 (in sandbox) and 16 (Google in testing mode): the re-plan, the new look on every screen, the first 10 minutes, switching and privacy, the employee; Phase 9–12 gates met; P2 planned Phase 18). Each row's tasks, skills and gates are in the [V1 playbook](v1-playbook.md) §5; the brief reads them from there.
+S1–S56b, S59, S59.2, S59.2.2, S59.2.3, S59.3, S59.3.2, S59.4, S59.4.2, S59.5, S61, S61.2, S62, S62.2, S63, S63.2, S64, S65, S65.2, S66, S66.2, S67, S67.2, S68, S69, S70, S70.2, S71, S71.2, S72, S72.2, S77, S78, S78.2, S78.3, S79, S80, S81a, S81a.2, S81b, S82a, S82b, S83, S84, S85, S73, M1–M2, P1 and P2 are done (Phases 0–12, 14, 15 (in sandbox) and 16 (Google in testing mode): the re-plan, the new look on every screen, the first 10 minutes, switching and privacy, the employee; Phase 9–12 gates met; P2 planned Phase 18). Each row's tasks, skills and gates are in the [V1 playbook](v1-playbook.md) §5; the brief reads them from there.
 
 **The domain rule ([PCR-017](changes/PCR-017.md)):** the day the domain is bought, S58a, S57, S58b and S60 go next, after the session in progress, and the pilot runs alongside the rest of Phase 18.
 
 | # | Session target | Phase | Done when |
 |---|---|---|---|
-| S73 | Reports: five numbers and Phase 18's (moved from Phase 17) | 18 | Numbers equal fixture sums |
 | S87 | Phase 18 gate ($1.50 cap) | 18 | C1, C5, C12 at 9; C8 9 |
 | S58a | Operate, local: backups + restore drill, rate limits, load test, Sentry/OTel wired | 13 | Restore drill passes locally |
 | S57 | Deploy (once the domain is bought): VPS, TLS, Resend + SPF/DKIM/DMARC, inbound mail on, runbook | 13 | Mail-tester ≥ 9/10; HTTPS live |
