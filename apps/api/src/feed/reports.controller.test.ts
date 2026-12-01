@@ -66,7 +66,11 @@ class FakeAuth extends AuthService {
 
 let role: MembershipRole = 'owner';
 const tenancy = { roleIn: vi.fn(() => Promise.resolve(role)) };
-const reports = { get: vi.fn((_tenant: unknown, _days: number) => Promise.resolve(REPORT)) };
+const reports = {
+  get: vi.fn<(tenant: unknown, days: number) => Promise<ReportResponse>>(() =>
+    Promise.resolve(REPORT),
+  ),
+};
 
 @Global()
 @Module({ providers: [{ provide: DATABASE, useValue: { db: {} } }], exports: [DATABASE] })
