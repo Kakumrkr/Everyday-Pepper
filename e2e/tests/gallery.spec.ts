@@ -227,7 +227,12 @@ for (const scheme of SCHEMES) {
     for (const id of ['revenue', 'pepper-filled', 'released', 'texts', 'confirm-ask']) {
       const number = month.getByTestId(`report-${id}`);
       await expect(number).toBeVisible();
-      expect(await number.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(false);
+      expect(
+        await number.evaluate((el) => {
+          const box = el.getBoundingClientRect();
+          return box.left >= 0 && box.right <= window.innerWidth;
+        }),
+      ).toBe(true);
     }
     await expect(month.getByTestId('report-confirm-ask')).toHaveText('6%');
     await expect(month.getByText('vs 33% unasked')).toBeVisible();

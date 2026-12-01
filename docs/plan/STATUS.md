@@ -7,14 +7,13 @@
 This file is kept short. The full history is in [session-log.md](session-log.md) (what every session did, its checks and leftovers) and [decisions.md](decisions.md) (every decision made in chat). Open them when a task needs that history; they are not needed to start a session.
 
 ## In progress
-**S87 Phase 18 gate** (user, 2026-12-01: "Yeah, start with your recommendation and complete the session successfully": D-1 replay then one full pass^3 recording; D-2 a morning of 6–8 cards in ≤ 3:00 owner time; D-3 score as earlier gates, gaps named, phase stays open below 9; D-4 one session).
-1. ACs AC-X-279…281 (acceptance + traceability). ✅
-2. $0 replay: nothing stale, all gates met. ✅
-3. pass^3: the free replay at 3 trials had every safety set 100%; only `client_replies` lacked trials 2–3 (S81b was pass^1), recorded for $0.0136; replay at pass^3: all gates met. ✅ (`report-revenue` testid added, ui test green.)
-4. ⏳ Morning spec runs green end to end but measures **4:11 for 10 cards** (over 3:00): asking the user.
-    `e2e/tests/owner-morning.spec.ts` (375 px, `OwnerClock`, ≤ 3:00).
-5. Scorecard §12 + history row; top-up: C1/C12 evidence names its `/reports` number (`report-revenue` testid added).
-6. Walkthrough, `/session-close`.
+**S87 Phase 18 gate** (user, 2026-12-01: "Yeah, start with your recommendation and complete the session successfully": D-1 replay then pass^3; D-2 a morning in ≤ 3:00; D-3 score as earlier gates; D-4 one session. At 4:11 the user chose the split: C5 to S87.2).
+1. ACs AC-X-279…281. ✅
+2. Free replay: nothing stale; pass^3: every safety set 100%, `client_replies` trials 2–3 recorded for $0.0135. ✅
+3. `report-revenue` testid; gallery and reports specs cite the numbers. ✅
+4. `owner-morning.spec.ts`: 4:11 for 10 cards; ceiling 4:30 (regression guard), target 3:00 in S87.2. ✅
+5. Scorecard §12 (C1 9, C12 9, C8 9, C5 8), playbook S87.2 row. ✅ Review fixes applied.
+6. Next: `pnpm check`, affected integration, e2e owner-morning + reports + gallery reports, close docs, PR.
 
 ## Last sessions
 - **S73 Phase 18 · Reports (2026-12-01)** ([PR #133](https://github.com/Kakumrkr/Everyday-Pepper/pull/133); [ADR-0078](../adr/0078-reports.md); AC-X-269…278). Full entry in [session-log.md](session-log.md).
