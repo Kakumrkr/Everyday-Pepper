@@ -1,3 +1,4 @@
+import { REPORT_LIMITS } from '@pepper/contracts';
 import { and, eq, gte, inArray, lt, ne, sql } from 'drizzle-orm';
 import { aiActionExecutions, bookings, clientTexts, services } from '../schema.js';
 import type { TenantTx } from '../tenant.js';
@@ -57,8 +58,8 @@ export interface StartedVisitRow {
 
 /**
  * Visits that started in the window and were not cancelled or imported, as the operator's
- * no-show rate counts them (migration 0073), with whether the early ask went and whether the
- * holdback kept it back (S78, S78.3).
+ * no-show rate counts them (migration 0073), with whether the early ask went (asked
+ * `earlyAskMinHours` or more before the start) and whether the holdback kept it back (S78, S78.3).
  */
 export async function listStartedVisits(
   tx: TenantTx,
@@ -67,7 +68,8 @@ export async function listStartedVisits(
   return tx
     .select({
       noShow: sql<boolean>`${bookings.status} = 'no_show'`,
-      asked: sql<boolean>`${bookings.confirmAskedAt} IS NOT NULL`,
+      // The early ask (S78) only: the day-before reminder asks to confirm too, later.
+      asked: sql<boolean>`${bookings.confirmAskedAt} IS NOT NULL AND ${bookings.confirmAskedAt} <= ${bookings.startsAt} - make_interval(hours => ${REPORT_LIMITS.earlyAskMinHours}::int)`,
       heldBack: sql<boolean>`${bookings.confirmHeldBackAt} IS NOT NULL`,
     })
     .from(bookings)

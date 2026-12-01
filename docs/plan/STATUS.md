@@ -11,8 +11,9 @@ This file is kept short. The full history is in [session-log.md](session-log.md)
 - [x] T1 ACs + traceability
 - [x] T2 pure `buildReport` (`insights/report.ts`, 8 unit tests) · T3 db reads (`repositories/report.ts`, migration 0097 `client_texts.settled`, set in `act.ts`; export + privacy line; int test caught an unqualified subquery column)
 - [x] T4 `readReportIn` (current + previous), `GET /v1/reports?days=` (400 otherwise), `reports.read` owner/manager; int + controller tests; coverage core 89 / appointments 94 / api 87
-- [ ] T5 screen · T6 counting lines + baselines · T7 close
-- Next: T5 (screen at `/reports`, Pepper group after Activity). Run `test:coverage` at each checkpoint (S85 retro).
+- [x] T5 screen `/reports` (kit `Reports` in ui, Pepper group after Activity, `?days=`), gallery, `reports.spec.ts` · T6 counting lines in full at 375 (kit `ListRow wrap`), baselines: reports ×2, More ×6, privacy ×12
+- [ ] T7 close: ADR-0078, review, tier 3, PR
+- Next: T7. Run `test:coverage` at each checkpoint (S85 retro).
 
 ## Last sessions
 - **S85 Phase 18 · Quiet-week plan (2026-11-30)** ([PR #126](https://github.com/Kakumrkr/Everyday-Pepper/pull/126); [ADR-0077](../adr/0077-quiet-week-plan.md); AC-X-264…268). Full entry in [session-log.md](session-log.md).

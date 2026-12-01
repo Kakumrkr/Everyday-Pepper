@@ -118,6 +118,8 @@ interface VisitOptions {
   priceFromCents?: number | null;
   createdAt?: Date;
   asked?: boolean;
+  /** Asked only by the day-before reminder: 20 hours before the start. */
+  askedDayBefore?: boolean;
   heldBack?: boolean;
 }
 
@@ -145,7 +147,13 @@ async function visit(tx: TenantTx, options: VisitOptions): Promise<string> {
        SET created_at = ${options.createdAt ?? daysAgo(60)},
            status = ${status},
            cancelled_at = ${status === 'cancelled' ? daysAgo(5) : null},
-           confirm_asked_at = ${options.asked === true ? daysAgo(31) : null},
+           confirm_asked_at = ${
+             options.asked === true
+               ? daysAgo(31)
+               : options.askedDayBefore === true
+                 ? new Date(options.startsAt.getTime() - 20 * HOUR_MS)
+                 : null
+           },
            confirm_held_back_at = ${options.heldBack === true ? daysAgo(31) : null}
      WHERE id = ${row.id}
   `);
@@ -250,7 +258,14 @@ async function seed(b: Business) {
       heldBack: true,
       asked: true,
     });
-    await visit(tx, { client: lena, service: b.consult, staff: b.ana, startsAt: at(4) });
+    // Asked only by the day-before reminder: not an early ask.
+    await visit(tx, {
+      client: lena,
+      service: b.consult,
+      staff: b.ana,
+      startsAt: at(4),
+      askedDayBefore: true,
+    });
     // Not revenue: cancelled; a no-show (asked early); ended before the period; still to come.
     await visit(tx, {
       client: lena,
@@ -413,6 +428,8 @@ describe('the reports reads (S73, AC-X-269…277)', () => {
         { noShow: true, asked: true, heldBack: false },
       ]);
       expect(started.filter((row) => row.heldBack)).toHaveLength(2);
+      // The day-before reminder's ask is not the early ask (AC-X-275).
+      expect(started.filter((row) => row.asked)).toHaveLength(2);
 
       expect(await countRebooked(tx, { ...WINDOW, now: NOW })).toEqual({ part: 1, of: 2 });
 

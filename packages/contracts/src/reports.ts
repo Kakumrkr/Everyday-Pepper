@@ -16,6 +16,12 @@ export const REPORT_LIMITS = {
   topServices: 3,
   /** A number is compared with the period before, and asked with held back, from this many cases on each side. */
   minimumToCompare: 5,
+  /**
+   * A visit counts as asked early (S78's ask, 72 h ahead, kept out of the night: 60 h or more)
+   * when it was asked at least this many hours before it started; the day-before reminder,
+   * which also asks to confirm, lands 36 h ahead at most.
+   */
+  earlyAskMinHours: 48,
 } as const;
 
 export const ReportDaysSchema = z.union([z.literal(7), z.literal(30), z.literal(90)]);
