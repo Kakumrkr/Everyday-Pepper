@@ -26,7 +26,7 @@ x-app-env: &app-env
 
 services:
   postgres:
-    image: pgvector/pgvector:pg17@sha256:ac08538c6f8b9904c33c8224c5e5706dbe760aca29db1d096972b4052c22a75d
+    image: pgvector/pgvector:pg17@sha256:b513c48566e4777cd3370451400000c78eda6a08131d68f4c31d4a76f27bd8fd
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-pepper}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-pepper_dev}
@@ -40,7 +40,7 @@ services:
       retries: 10
 
   redis:
-    image: redis:8-alpine@sha256:3811787313eba226a2ef38658c6ccb91cd5e110edc89c37767de373120a0e5a0
+    image: redis:8-alpine@sha256:5af80107c1eeecb484a2269b80a26d12bfa6521787da4663bd9f19f60a163483
     # BullMQ needs keys to stay put: never evict under memory pressure.
     command: ['redis-server', '--appendonly', 'yes', '--maxmemory-policy', 'noeviction']
     ports: ['127.0.0.1:6379:6379']
@@ -52,7 +52,7 @@ services:
       retries: 10
 
   mailpit:
-    image: axllent/mailpit:v1.31.6@sha256:23fe39e81bde596a918000b3135c0f85dc8bb4c9ea6be274b051143f3e300387
+    image: axllent/mailpit:v1.34.0@sha256:23a2ef85bc50853ab3093645d1d64679afd8887e89da5e48a88940c172591a4e
     ports: ['127.0.0.1:1025:1025', '127.0.0.1:8025:8025']
     healthcheck:
       test: ['CMD', '/mailpit', 'readyz']
@@ -63,7 +63,7 @@ services:
   # S3-compatible object storage (ADR-0011, ADR-0048): business photos. Signed requests only, with
   # the local-only keys below (override them in .env); the api makes the bucket on start.
   seaweedfs:
-    image: chrislusf/seaweedfs:4.01@sha256:d91cdf769018b143f1c944085b36d29893d9af199e656b2537367c35744fc221
+    image: chrislusf/seaweedfs:4.55@sha256:7ca46aeae2f223b37e5d91593c17ab37738eec6df6ab69b48a0487f7643342b9
     # Small volumes, grown one at a time, and an explicit maximum: left to size itself from
     # the free disk, a runner with less disk gets too few volumes and a new bucket's first
     # write fails with InternalError (S47.2's first CI run).
