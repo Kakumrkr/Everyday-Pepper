@@ -28,22 +28,22 @@
   },
   "devDependencies": {
     "@pepper/config": "workspace:*",
-    "@testing-library/dom": "10.4.1",
+    "@testing-library/dom": "10.4.2",
     "@testing-library/react": "16.3.3",
-    "@testing-library/user-event": "14.6.7",
-    "@types/react": "^19.3.0",
+    "@testing-library/user-event": "14.6.13",
+    "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "@vitest/coverage-v8": "^5.0.5",
-    "axe-core": "4.13.0",
-    "fast-check": "^4.10.2",
+    "@vitest/coverage-v8": "^5.1.2",
+    "axe-core": "4.14.1",
+    "fast-check": "^4.11.0",
     "jsdom": "28.1.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "vitest": "^5.0.5"
+    "vitest": "^5.1.2"
   },
   "dependencies": {
     "@pepper/contracts": "workspace:*",
-    "@radix-ui/react-dialog": "1.1.23",
+    "@radix-ui/react-dialog": "1.3.1",
     "@radix-ui/react-tabs": "1.2.1",
     "@radix-ui/react-toast": "1.3.1",
     "@radix-ui/react-toggle-group": "1.2.1"
