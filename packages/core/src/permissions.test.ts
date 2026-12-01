@@ -26,6 +26,7 @@ const EXPECTED: Record<Permission, [PermissionScope, PermissionScope, Permission
   'payments.read': ['all', 'all', null],
   'payments.manage': ['all', null, null],
   'usage.read': ['all', null, null],
+  'reports.read': ['all', 'all', null],
   'members.read': ['all', 'all', null],
   'members.invite': ['all', 'all', null],
   'members.manage': ['all', 'all', null],

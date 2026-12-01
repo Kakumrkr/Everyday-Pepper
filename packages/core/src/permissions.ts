@@ -53,6 +53,8 @@ export const PERMISSION_MATRIX: Readonly<
   'payments.read': OWNER_AND_MANAGER,
   'payments.manage': OWNER_ONLY,
   'usage.read': OWNER_ONLY,
+  // ADR-0078: the business's money and no-shows, as for Payments.
+  'reports.read': OWNER_AND_MANAGER,
   'members.read': OWNER_AND_MANAGER,
   'members.invite': OWNER_AND_MANAGER,
   'members.manage': OWNER_AND_MANAGER,

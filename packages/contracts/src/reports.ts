@@ -23,65 +23,57 @@ export type ReportDays = z.infer<typeof ReportDaysSchema>;
 
 const count = z.number().int().nonnegative();
 
-/** A share of a whole: `part` of `of` (no rate is stored, so nothing rounds twice). */
+/** A share of a whole: `part` of `of`. Responses strip what isn't here, so nothing more leaves. */
 export const ReportShareSchema = z
   .object({ part: count, of: count })
-  .strict()
   .refine((share) => share.part <= share.of, 'A part is never more than its whole');
 export type ReportShare = z.infer<typeof ReportShareSchema>;
 
-export const TopServiceSchema = z
-  .object({
-    serviceId: ServiceIdSchema,
-    name: z.string().min(1),
-    visits: count,
-    cents: count,
-  })
-  .strict();
+export const TopServiceSchema = z.object({
+  serviceId: ServiceIdSchema,
+  name: z.string().min(1),
+  visits: count,
+  cents: count,
+});
 export type TopService = z.infer<typeof TopServiceSchema>;
 
 /** One period's numbers. */
-export const ReportNumbersSchema = z
-  .object({
-    /** Visits that ended in the period and went ahead, at the price booked (AC-X-269). */
-    revenue: z.object({ cents: count, visits: count, unpriced: count }).strict(),
-    /** Visits that started in the period, marked no-show, of all that weren't cancelled (AC-X-270). */
-    noShows: ReportShareSchema,
-    /** Visits whose rebook interval ended in the period, rebooked by then (AC-X-271). */
-    rebooked: ReportShareSchema,
-    /** Up to `REPORT_LIMITS.topServices` (AC-X-272). */
-    topServices: z.array(TopServiceSchema).max(REPORT_LIMITS.topServices),
-    /** The week card's rule over the period (AC-X-273). */
-    pepperFilled: z.object({ cents: count, visits: count }).strict(),
-    /** Releases in the period, and those whose time another visit took (AC-X-274). */
-    released: z.object({ released: count, refilled: count }).strict(),
-    /** No-shows of visits asked early and of held-back ones; `null` with no held-back visit (AC-X-275). */
-    confirmAsk: z
-      .object({
-        asked: ReportShareSchema,
-        heldBack: ReportShareSchema,
-        /** Which had the lower no-show rate, from `minimumToCompare` visits on each side; else `null`. */
-        lower: z.enum(['asked', 'held_back', 'same']).nullable(),
-      })
-      .strict()
-      .nullable(),
-    /** Client texts that came in the period, settled without the owner (AC-X-276). */
-    textsHandled: ReportShareSchema,
-  })
-  .strict();
+export const ReportNumbersSchema = z.object({
+  /** Visits that ended in the period and went ahead, at the price booked (AC-X-269). */
+  revenue: z.object({ cents: count, visits: count, unpriced: count }),
+  /** Visits that started in the period, marked no-show, of all that weren't cancelled (AC-X-270). */
+  noShows: ReportShareSchema,
+  /** Visits whose rebook interval ended in the period, rebooked by then (AC-X-271). */
+  rebooked: ReportShareSchema,
+  /** Up to `REPORT_LIMITS.topServices` (AC-X-272). */
+  topServices: z.array(TopServiceSchema).max(REPORT_LIMITS.topServices),
+  /** The week card's rule over the period (AC-X-273). */
+  pepperFilled: z.object({ cents: count, visits: count }),
+  /** Releases in the period, and those whose time another visit took (AC-X-274). */
+  released: z.object({ released: count, refilled: count }),
+  /** No-shows of visits asked early and of held-back ones; `null` with no held-back visit (AC-X-275). */
+  confirmAsk: z
+    .object({
+      asked: ReportShareSchema,
+      heldBack: ReportShareSchema,
+      /** Which had the lower no-show rate, from `minimumToCompare` visits on each side; else `null`. */
+      lower: z.enum(['asked', 'held_back', 'same']).nullable(),
+    })
+    .nullable(),
+  /** Client texts that came in the period, settled without the owner (AC-X-276). */
+  textsHandled: ReportShareSchema,
+});
 export type ReportNumbers = z.infer<typeof ReportNumbersSchema>;
 
-export const ReportResponseSchema = z
-  .object({
-    days: ReportDaysSchema,
-    /** The period: `from` is `days` before `to` (now). */
-    from: UtcDateTimeSchema,
-    to: UtcDateTimeSchema,
-    current: ReportNumbersSchema,
-    /** The same numbers for the `days` before `from`. */
-    previous: ReportNumbersSchema,
-  })
-  .strict();
+export const ReportResponseSchema = z.object({
+  days: ReportDaysSchema,
+  /** The period: `from` is `days` before `to` (now). */
+  from: UtcDateTimeSchema,
+  to: UtcDateTimeSchema,
+  current: ReportNumbersSchema,
+  /** The same numbers for the `days` before `from`. */
+  previous: ReportNumbersSchema,
+});
 export type ReportResponse = z.infer<typeof ReportResponseSchema>;
 
 /** `GET /v1/reports?days=`: the period, 30 when not given. */

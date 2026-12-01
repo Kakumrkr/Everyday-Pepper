@@ -24,6 +24,7 @@ export * from './services/import-visits.js';
 export * from './services/insights.js';
 export * from './services/win-back.js';
 export * from './services/proof.js';
+export * from './services/report.js';
 export * from './services/briefing.js';
 export * from './services/morning.js';
 export * from './services/notices.js';
