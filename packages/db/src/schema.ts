@@ -3627,6 +3627,10 @@ export const clientTexts = pgTable(
     // only, `ShopFactRefSchema`), shown again in the client's export.
     wordsBy: text('words_by'),
     answerFacts: jsonb('answer_facts'),
+    // `in` (S73, ADR-0078): what Pepper settled the text as without the owner, for Reports
+    // (`confirmed` its visit, `told_staff` the client is late); the card's outcome is replaced by
+    // the client's next text, this isn't. An approved answer is its reply (`words_by` `ai`).
+    settled: text('settled'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
@@ -3663,6 +3667,10 @@ export const clientTexts = pgTable(
     check(
       'client_texts_answer_facts_shape',
       sql`${table.answerFacts} IS NULL OR (${table.wordsBy} = 'ai' AND jsonb_typeof(${table.answerFacts}) = 'array' AND jsonb_array_length(${table.answerFacts}) BETWEEN 1 AND 6 AND octet_length(${table.answerFacts}::text) <= 1024)`,
+    ),
+    check(
+      'client_texts_settled_known',
+      sql`${table.settled} IS NULL OR (${table.direction} = 'in' AND ${table.settled} IN ('confirmed', 'told_staff'))`,
     ),
     check(
       'client_texts_provider_event_format',

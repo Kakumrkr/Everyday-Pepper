@@ -17,6 +17,7 @@ import {
   countOutboxMessagesByKey,
   listDueOutboxMessages,
   findBooking,
+  findClientText,
   insertInboundClientText,
   savePushSubscription,
   withMember,
@@ -166,6 +167,11 @@ async function pending(w: World) {
   return (await listPendingProposals(db, w.owner, { clock: w.clock })).map((p) => p.action);
 }
 
+/** What the text was settled as, for Reports (S73, AC-X-276). */
+async function settledOf(w: World, textId: string) {
+  return (await withTenant(db, w.tenantId, (tx) => findClientText(tx, textId)))?.settled ?? null;
+}
+
 async function confirmedAt(w: World, booking: Booking) {
   const row = await withTenant(db, w.tenantId, (tx) =>
     findBooking(tx, BookingIdSchema.parse(booking.id)),
@@ -200,6 +206,7 @@ describe('a client text read and acted on (AC-X-242…247)', () => {
       withTenant(db, w.tenantId, (tx) => countOutboxMessagesByKey(tx, 'push.client_late:'));
     expect(await pushes()).toBe(1);
     expect(await outcomeOf(w)).toEqual({ kind: 'told_staff', minutesLate: 10 });
+    expect(await settledOf(w, textId)).toBe('told_staff');
     // A retry tells nobody twice.
     await actOnClientText(deps(w, provider), w.tenantId, { textId });
     expect(await pushes()).toBe(1);
@@ -216,6 +223,8 @@ describe('a client text read and acted on (AC-X-242…247)', () => {
     const provider = new ScriptedProvider([answer({ intent: 'running_late', visit: 'v1' })]);
     await actOnClientText(deps(w, provider), w.tenantId, { textId });
     expect(await outcomeOf(w)).toBeUndefined();
+    // Nobody was told: the owner still has it to handle.
+    expect(await settledOf(w, textId)).toBeNull();
   });
 
   it('confirms the visit the text names, and the card moves to it', async () => {
@@ -229,6 +238,7 @@ describe('a client text read and acted on (AC-X-242…247)', () => {
     expect(await confirmedAt(w, first)).toBeNull();
     const { item, payload } = await card(w);
     expect(payload.outcome).toEqual({ kind: 'confirmed' });
+    expect(await settledOf(w, textId)).toBe('confirmed');
     expect(payload.nextVisitStartsAt).toBe(second.startsAt);
     expect(item.subjects.bookingId).toBe(second.id);
   });

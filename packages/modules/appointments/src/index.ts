@@ -51,3 +51,4 @@ export * from './insights/rhythm.js';
 export * from './insights/types.js';
 export * from './insights/win-back.js';
 export * from './insights/proof.js';
+export * from './insights/report.js';

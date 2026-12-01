@@ -1,0 +1,2 @@
+ALTER TABLE "client_texts" ADD COLUMN "settled" text;--> statement-breakpoint
+ALTER TABLE "client_texts" ADD CONSTRAINT "client_texts_settled_known" CHECK ("client_texts"."settled" IS NULL OR ("client_texts"."direction" = 'in' AND "client_texts"."settled" IN ('confirmed', 'told_staff')));

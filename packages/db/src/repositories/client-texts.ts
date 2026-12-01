@@ -7,7 +7,7 @@ import {
   type ShopFactRef,
   type TenantId,
 } from '@pepper/contracts';
-import { and, asc, desc, eq, gt, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gt, isNull, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import type { Database } from '../client.js';
 import {
@@ -153,6 +153,30 @@ export async function listClientTexts(
     .limit(max);
 }
 
+/**
+ * Keeps what Pepper settled a client's text as (S73, ADR-0078; AC-X-276): it confirmed the visit
+ * or told the staff member the client is late. A client's text only; set once (a retried read
+ * keeps the first). Whether it changed.
+ */
+export async function markClientTextSettled(
+  tx: TenantTx,
+  textId: string,
+  settled: 'confirmed' | 'told_staff',
+): Promise<boolean> {
+  const rows = await tx
+    .update(clientTexts)
+    .set({ settled: z.enum(['confirmed', 'told_staff']).parse(settled) })
+    .where(
+      and(
+        eq(clientTexts.id, Id.parse(textId)),
+        eq(clientTexts.direction, 'in'),
+        isNull(clientTexts.settled),
+      ),
+    )
+    .returning({ id: clientTexts.id });
+  return rows.length > 0;
+}
+
 /** How many texts the client sent in `[from, to)` (the card says "3 texts"). */
 export async function countInboundClientTexts(
   tx: TenantTx,
@@ -231,6 +255,7 @@ export async function listClientTextsForExport(tx: TenantTx): Promise<
     sentByUserId: string | null;
     wordsBy: string | null;
     answerFacts: unknown;
+    settled: string | null;
     createdAt: Date;
   }[]
 > {
@@ -243,6 +268,7 @@ export async function listClientTextsForExport(tx: TenantTx): Promise<
       sentByUserId: clientTexts.sentByUserId,
       wordsBy: clientTexts.wordsBy,
       answerFacts: clientTexts.answerFacts,
+      settled: clientTexts.settled,
       createdAt: clientTexts.createdAt,
     })
     .from(clientTexts)
