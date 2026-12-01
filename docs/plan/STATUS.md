@@ -143,7 +143,7 @@ S1–S56b, S59, S59.2, S59.2.2, S59.2.3, S59.3, S59.3.2, S59.4, S59.4.2, S59.5, 
 
 | # | Session target | Phase | Done when |
 |---|---|---|---|
-| S87 | Phase 18 gate ($1.50 cap) | 18 | C1, C5, C12 at 9; C8 9 |
+| S87.2 | Phase 18 gate, C5: cut the wordiest cards' words, re-time the morning, close Phase 18 | 18 | Morning ≤ 3:00; C5 at 9 |
 | S58a | Operate, local: backups + restore drill, rate limits, load test, Sentry/OTel wired | 13 | Restore drill passes locally |
 | S57 | Deploy (once the domain is bought): VPS, TLS, Resend + SPF/DKIM/DMARC, inbound mail on, runbook | 13 | Mail-tester ≥ 9/10; HTTPS live |
 | S58b | Operate on the VPS: restore drill, alerts, load test, uptime check | 13 | Restore drill passes; SLOs met |

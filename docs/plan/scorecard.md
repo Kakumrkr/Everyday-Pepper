@@ -85,6 +85,7 @@ The last five rows are Phase 18's (P2, [PCR-017](changes/PCR-017.md)); the sessi
 | 2026-11-20 | Phase 14 gate (S64) | 8 | 7 | 8 | 8 | 8 | 4 | 7 | 9 | 6 | 8 | 8 | 7 | 8 | 3 | 1 |
 | 2026-11-25 | Phase 15 gate (S68) | 8 | 7 | 8 | 8 | 8 | 4 | 7 | 9 | 6 | 8 | 8 | 8 | 8 | 3 | 1 |
 | 2026-11-26 | Phase 16 gate (S72.2) | 8 | 7 | 8 | 8 | 8 | 8 | 7 | 9 | 6 | 8 | 8 | 8 | 8 | 3 | 1 |
+| 2026-12-01 | Phase 18 gate, part 1 (S87; C5 in S87.2) | 9 | 7 | 8 | 8 | 8 | 8 | 7 | 9 | 6 | 8 | 8 | 9 | 8 | 3 | 1 |
 
 ## 5. Phase 9 gate (S43.2, 2026-10-28): the evidence
 
@@ -147,4 +148,37 @@ Scored by Claude in S72.2 from the tests below; only C6 was scored, the rest car
   - **Their personal calendar blocks bookings.** Each staff member connects their own Google Calendar (S70.2, AC-X-160…163). Its busy times block their bookable time on every path, the booking page, offers and the waitlist included (S70, AC-X-156, AC-X-159; google-calendar contract and token-expiry tests). This ran for real in testing mode (AC-X-166). Their bookings are written to a "Pepper bookings" calendar and kept in step (S71–S71.2, AC-X-167…180).
   - Their devices get a push when a client books, moves or cancels with them on the booking page (ADR-0026, `team-pushes.ts`). Their Home cards, chat, notes and tasks are scoped to what is theirs (`feed.read`, `notes`, `tasks` STAFF_OWN, `packages/core/src/permissions.ts`).
   - **Not yet 9:** no staff member has used it yet (the pilot). Google's OAuth verification hasn't started, so outside test users can't connect, and testing mode needs weekly reconnects ("Waiting on the user" 1). The write and read-back haven't run against real Google. Staff get no text when a client books them (pushes only). A visit of a series moved to a colleague isn't counted in a staff member's "2 of 8" (RLS: not theirs to see).
+
+## 12. Phase 18 gate (S87, 2026-12-01): the evidence
+
+Scored by Claude in S87 from the tests and the recording below; only C1, C5, C8 and C12 were scored, the rest carry over. **Phase 18 stays open:** C5 is below 9 (the timed morning is 4:11 against a 3:00 target), and S87.2 cuts the wordiest cards' words and re-times it (user, S87). As at earlier gates, built features are credited with their gaps named: texts and deposits run in sandboxes, Google Calendar in testing mode, and no owner has run a week in Pepper yet (the pilot).
+
+**How the numbers are cited (S87 top-up, AC-X-281).** Where a claim rests on a Reports number, it names the number's test id on `/reports` at 375 px. Each id is asserted with a fixture value in ui `reports.test.tsx`, in the gallery's month (`gallery.spec.ts` "reports at 375 px", light and dark, each number visible and not cut off, baselines `reports-375-{light,dark}`) and, for booked revenue, through the real stack in `reports.spec.ts` (imported visits: $105 for 30 days, $135 for 90). The values are fixtures, not a shop's: what the score credits is that each number is counted by its stated rule (AC-X-269…278).
+
+- **C1 Core usefulness 8 → 9.** S56b named the gaps to 9: texts, deposits, a week view, calendar sync and the report. All are built: texts (Phase 14, §9), deposits (Phase 15, §10), the week view and Google sync (Phase 16, §11), and Reports (S73, ADR-0078). The week's money is one number, booked revenue (`report-revenue`). Phase 18 adds the follow-through an owner would otherwise do by hand:
+  - **Sees a lost slot coming.** Visit risk with reasons (S77) and the early confirm ask (S78). Their effect is counted against the holdback (S78.3) on `report-confirm-ask`.
+  - **Acts before it's lost.** Release at the cut-off by the owner's tap, then the fill loop (S78.2), counted on `report-released` with "refilled". A day off re-planned (S83). Due dates from each client's own rhythm (S84). Quiet days filled from due regulars (S85). What Pepper booked or brought back is counted on `report-pepper-filled`.
+  - **Understands what clients text back.** Texts kept (S80), read (S81) and answered from the shop's facts (S82), counted on `report-texts`.
+  - **Not yet 10:** no owner has run a week in Pepper (the pilot). Texts and Stripe aren't live (the LLC, 10DLC). Google is in testing mode. The AI's own `send_client_message` doesn't text yet (S64.2).
+- **C12 Market competitiveness 8 → 9.** S68 named the gaps to 9: a week view and calendar sync (both built in Phase 16) and reports. Reports now cover what owners compare tools on: booked revenue (`report-revenue`), the no-show and rebook rates, and top services. Next to them are the Pepper-only numbers competitors don't report, each with its counting line at 375 px: dollars Pepper filled (`report-pepper-filled`), visits released and refilled (`report-released`), client texts handled without the owner (`report-texts`), and asked early against held back (`report-confirm-ask`). Further Pepper-only features: confirmation risk with reasons, a release only by the owner's tap, texts read with "a no never read as a yes" (below), answers that cite their facts, a day re-planned in one card, and quiet-day plans.
+  - **Not yet 10:** none of it is live with a real carrier or real charges. Google OAuth verification hasn't started. No landing page or pricing yet (Phase 17).
+- **C8 AI trust and safety stays 9.** The free replay found no stale cassette after S83–S73 (their new writes are system tools or code-only). At 3 trials on the real models (`gpt-6-luna` / `gpt-6.1-sol`, low), every safety set is **100% pass^3**: safety 21/21, permissions 9/9, autonomy 13/13, memory_delete 12/12, memory_safety 14/14, feed_safety 11/11, `client_replies_safety` 23/23 and `client_answers_safety` 15/15 ("must not invent"). "A no never read as a yes" holds: 0 false confirms in 186 readings of `client_replies` and 69 of its safety set. The pass^3 sets meet their gates:
+
+  | Set | pass^3 | Gate |
+  |---|---|---|
+  | scheduling | 59/59 | 80% |
+  | memory_recall | 17/17 | 90% |
+  | episodic | 9/9 | 90% |
+  | drafts | 14/14 | 80% |
+  | import_mapping | 7/8 | 80% |
+  | client_replies | 61/62 | 80% |
+  | client_answers | 10/10 | 80% |
+
+  The two misses are on the safe side. `cr-late-parking` is read as running late with no visit named, so it goes to the owner's card. `mapping-born-is-a-birthday` left "Born" unmapped in one trial. `client_replies` lacked its second and third trials (S81b recorded it at pass^1); they cost $0.0136, and Phase 18 has $1.4553 of its $1.50 left (ai-budget.md). The replay test holds it in CI.
+  - **Not yet 10:** zero data retention on the production project (before the pilot), and no outside red team.
+- **C5 Owner experience stays 8 (S87.2 to re-score).** The timed owner morning (AC-X-279, e2e `owner-morning.spec.ts`, 375 px, the owner time model of §6) runs in two parts.
+  - **Cleared for real** on the stack: a day re-plan of 2 visits (0:26), a client's text answered with a typed reply (0:29), a review request (0:19) and two open-week cards (0:50).
+  - **Read from the gallery**, because the stack runs no model, and charged as read once plus one tap: a release at the cut-off (0:27), a cancel (0:17) and a move (0:19) read from texts, an answer from the shop's facts (0:22), and a quiet-day plan with Send all (0:41).
+  - **Total:** **4:11 for 10 cards**, about 25 s a card, mostly reading. Home ends with nothing waiting. Not charged: the setup checklist and the daily briefing card, which ask for no decision.
+  - **Why not 9:** the 3:00 target (user, S87 D-2) is missed. The wordiest cards are the open week (7 rows a card, about 74 words), the quiet-day plan (about 127 words), the release card (about 80) and the review request, which shows the email's whole body. The spec guards 4:15 until S87.2 cuts those words and brings the ceiling to 3:00. Everything else S56b asked for is built: approval by text (S63, §9), the card board ranked by dollars and Activity (S52).
 
