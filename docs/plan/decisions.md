@@ -730,3 +730,15 @@ Every decision the user made in chat, and the defaults Claude chose that the use
   - **Top-up** (carried from S85's retro): each number says in one line how it was counted, never cut off at 375 px.
   - **Claude (in the session):** "asked" and "held back" are read from each visit's own marks (asked and never held back; held back and never asked), so no switch-off time is needed (ADR-0071 item 22); a client text keeps what Pepper settled it as (`client_texts.settled`: a confirm or a late note), because the card's outcome is overwritten by the client's next text.
   - Results in [ADR-0078](../adr/0078-reports.md).
+- **S87 (user, 2026-12-01):** "Yeah, start with your recommendation and complete the session successfully" (to the Session Brief). Taken:
+  - **D-1** the free replay first, then pass^3 on the gated sets inside the $1.50 cap.
+  - **D-2** a morning of 6 to 8 mixed cards in 3:00 or less of owner time.
+  - **D-3** scored the way earlier gates scored, with gaps named; a category below 9 leaves the phase open.
+  - **D-4** one session.
+  - **Split at 4:11 (user, in the session):** "Split: S87.2 trims". The morning measured 4:11 for 10 cards. S87 scores C1, C12 and C8 and keeps C5 at 8. The spec guards a ceiling, and S87.2 cuts the wordiest cards' words, re-times the morning to 3:00 and scores C5.
+  - **Top-up** (carried from S73's retro): the gate's evidence for C1 and C12 names the Reports number each claim rests on, at 375 px (`report-revenue` added).
+  - **Claude (in the session):**
+    - The e2e stack runs no model, so the model-written cards (release, texts read, answer, quiet-day plan) are timed from the gallery: read once, then one tap.
+    - The ceiling is 4:30 rather than the 4:15 offered at the split, because the review showed the words change with the hour the test runs.
+    - pass^3 came from the free replay at 3 trials. Only `client_replies` needed new trials ($0.0135). A whole-suite pack was dropped after the run cap refused one case's 3-trial estimate.
+  - Results in [scorecard §12](scorecard.md).

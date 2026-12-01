@@ -1,27 +1,21 @@
 # Project Status — read this first in every new session
 
-**Last updated:** 2026-12-01 · **Plan version:** 0.43 ([PCR-017](changes/PCR-017.md)) · **Current phase:** 18, the AI layer (planned in P2; before Phase 17; Phase 13's S58a–S60 go next the day the domain is bought) → **S87** next
+**Last updated:** 2026-12-01 · **Plan version:** 0.43 ([PCR-017](changes/PCR-017.md)) · **Current phase:** 18, the AI layer (planned in P2; before Phase 17; Phase 13's S58a–S60 go next the day the domain is bought) → **S87.2** next
 
 **The plan for every session from S39 to launch is the [V1 playbook](v1-playbook.md)** (one row per session, the session standard in §3, skills in §4). Phases end at a [scorecard](scorecard.md) gate. Screens follow [DESIGN.md](../design/DESIGN.md).
 
 This file is kept short. The full history is in [session-log.md](session-log.md) (what every session did, its checks and leftovers) and [decisions.md](decisions.md) (every decision made in chat). Open them when a task needs that history; they are not needed to start a session.
 
 ## In progress
-**S87 Phase 18 gate** (user, 2026-12-01: "Yeah, start with your recommendation and complete the session successfully": D-1 replay then pass^3; D-2 a morning in ≤ 3:00; D-3 score as earlier gates; D-4 one session. At 4:11 the user chose the split: C5 to S87.2).
-1. ACs AC-X-279…281. ✅
-2. Free replay: nothing stale; pass^3: every safety set 100%, `client_replies` trials 2–3 recorded for $0.0135. ✅
-3. `report-revenue` testid; gallery and reports specs cite the numbers. ✅
-4. `owner-morning.spec.ts`: 4:11 for 10 cards; ceiling 4:30 (regression guard), target 3:00 in S87.2. ✅
-5. Scorecard §12 (C1 9, C12 9, C8 9, C5 8), playbook S87.2 row. ✅ Review fixes applied.
-6. Next: `pnpm check`, affected integration, e2e owner-morning + reports + gallery reports, close docs, PR.
+Nothing in progress. **S87.2 next** (Phase 18 gate, C5: a shorter morning), from "Planned sessions".
 
 ## Last sessions
+- **S87 Phase 18 gate, part 1 (2026-12-01)** ([PR #134](https://github.com/Kakumrkr/Everyday-Pepper/pull/134); [scorecard §12](scorecard.md); AC-X-279…281). Full entry in [session-log.md](session-log.md).
+  - **Built:** every safety set 100% pass^3, with `client_replies` trials 2–3 recorded for $0.0135. A timed owner morning at 375 px: 4:11 for 10 cards against a 3:00 target, guarded at 4:30. Scores: C1 9, C12 9, C8 9, C5 8, so **Phase 18 stays open** until S87.2. Top-up: C1/C12 evidence names its `/reports` number.
+  - **Checks:** `pnpm check` 50 tasks; integration 19/19 (7 min); e2e 4 passed; review 3 important + 4 nits fixed.
 - **S73 Phase 18 · Reports (2026-12-01)** ([PR #133](https://github.com/Kakumrkr/Everyday-Pepper/pull/133); [ADR-0078](../adr/0078-reports.md); AC-X-269…278). Full entry in [session-log.md](session-log.md).
   - **Built:** `/reports` for owners and managers (`reports.read`), 7 · 30 · 90 days: booked revenue, no-show and rebook rates, top services, booked thanks to Pepper, released and refilled, texts handled, asked early vs held back; pure `buildReport`, reads under RLS, change vs the period before from 5 cases; `client_texts.settled` (migration 0097). Top-up: each number's counting line in full at 375 px (kit `ListRow` `wrap`).
   - **Checks:** `pnpm check` 50 tasks; integration 26/26 (13.7 min); e2e reports + gallery 3, screens + shell (18 baselines regenerated); review 1 important fixed (the day-before ask counted as early), 1 nit noted.
-- **S85 Phase 18 · Quiet-week plan (2026-11-30)** ([PR #126](https://github.com/Kakumrkr/Everyday-Pepper/pull/126); [ADR-0077](../adr/0077-quiet-week-plan.md); AC-X-264…268). Full entry in [session-log.md](session-log.md).
-  - **Built:** pure `forecastDays` (booked share + the weekday's median gain from the same days out, last 8 weeks, Pepper bookings only; backtested); quiet under 50% (no history: under 30%, within 7 days), days 2–14, at most 3; `runQuietWeekFor` after the morning drafts proposes up to 6 nudges a day inside every cap, withdrawn when the day fills; one Home card per day with Send all. Top-up: "Asks Maya first: usually every 5 to 6 weeks, now 8." at 375 px.
-  - **Checks:** `pnpm check` 50 tasks; integration 26/26 (10.6 min); e2e gallery + screens 69 (2 new baselines), feed/replan/win-back 8; review 1 important + 1 nit fixed.
 ## Standing decisions (still in force)
 Full wording and the history in [decisions.md](decisions.md).
 - **Session standard (user, P1):** the M2 workflow plus playbook §3: owner value first, a scorecard gate per phase, a product walkthrough at every close (375 px, light and dark, screenshots in the PR), one top-up per session and a three-line retro carried into the next prompt, skills by kind of session (playbook §4).
@@ -37,6 +31,7 @@ Full wording and the history in [decisions.md](decisions.md).
 - **Email provider:** Resend for the pilot (D4, S19); Mailpit over SMTP in development and CI.
 
 ## Recent decisions
+- **S87 (user, 2026-12-01):** "Yeah, start with your recommendation and complete the session successfully" (D-1 replay then pass^3; D-2 ≤ 3:00 morning; D-3 scored like earlier gates; D-4 one session); at 4:11, "Split: S87.2 trims". Full wording in [decisions.md](decisions.md).
 - **S73 (user, 2026-12-01):** "Start with your recommendations and complete the session successfully" (D-1 one session; D-2 30 days first, change from 5 cases; D-3 visits that ended and went ahead; D-4 owners and managers). Full wording in [decisions.md](decisions.md) and [ADR-0078](../adr/0078-reports.md).
 - **S85 (user, 2026-11-30):** "Start with your recommendation and complete the session successfully" (D-1 quiet under 50%, days 2–14; D-2 no forecast under 4 weeks: under 30%, days 2–7; D-3 up to 6 a day inside the 20; D-4 at most 3 cards; D-5 out of the open-week card; D-6 one session). Full wording in [decisions.md](decisions.md) and [ADR-0077](../adr/0077-quiet-week-plan.md).
 - **S84 (user, 2026-11-30):** "Start with your recommendation and complete the session successfully" (D-1 the client's own gaps first; D-2 one visit gives nothing; D-3 a p25–p75 range of the last 8 gaps, slipping at its end, two visits ±25% of the service's; D-4 one session). Full wording in [decisions.md](decisions.md) and [ADR-0076](../adr/0076-due-dates-from-client-rhythm.md).
@@ -136,7 +131,7 @@ Raised by Claude at the brief of the session named.
 (Done: "Require branches to be up to date before merging" is on for `main`, user, 2026-10-20.)
 
 ## Planned sessions (next first)
-S1–S56b, S59, S59.2, S59.2.2, S59.2.3, S59.3, S59.3.2, S59.4, S59.4.2, S59.5, S61, S61.2, S62, S62.2, S63, S63.2, S64, S65, S65.2, S66, S66.2, S67, S67.2, S68, S69, S70, S70.2, S71, S71.2, S72, S72.2, S77, S78, S78.2, S78.3, S79, S80, S81a, S81a.2, S81b, S82a, S82b, S83, S84, S85, S73, M1–M2, P1 and P2 are done (Phases 0–12, 14, 15 (in sandbox) and 16 (Google in testing mode): the re-plan, the new look on every screen, the first 10 minutes, switching and privacy, the employee; Phase 9–12 gates met; P2 planned Phase 18). Each row's tasks, skills and gates are in the [V1 playbook](v1-playbook.md) §5; the brief reads them from there.
+S1–S56b, S59, S59.2, S59.2.2, S59.2.3, S59.3, S59.3.2, S59.4, S59.4.2, S59.5, S61, S61.2, S62, S62.2, S63, S63.2, S64, S65, S65.2, S66, S66.2, S67, S67.2, S68, S69, S70, S70.2, S71, S71.2, S72, S72.2, S77, S78, S78.2, S78.3, S79, S80, S81a, S81a.2, S81b, S82a, S82b, S83, S84, S85, S73, S87 (part 1), M1–M2, P1 and P2 are done (Phases 0–12, 14, 15 (in sandbox) and 16 (Google in testing mode): the re-plan, the new look on every screen, the first 10 minutes, switching and privacy, the employee; Phase 9–12 gates met; P2 planned Phase 18). Each row's tasks, skills and gates are in the [V1 playbook](v1-playbook.md) §5; the brief reads them from there.
 
 **The domain rule ([PCR-017](changes/PCR-017.md)):** the day the domain is bought, S58a, S57, S58b and S60 go next, after the session in progress, and the pilot runs alongside the rest of Phase 18.
 
