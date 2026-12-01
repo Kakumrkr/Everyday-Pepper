@@ -10,8 +10,9 @@ This file is kept short. The full history is in [session-log.md](session-log.md)
 **S73 Reports** (brief approved 2026-12-01: "Start with your recommendations and complete the session successfully"; D-1 one session, the split point the Phase 18 three as S73.2 after task 4; D-2 30 days first, 7 · 30 · 90, change vs the period before from 5 cases; D-3 booked revenue = visits that ended and went ahead, at the booked price, imports in; D-4 owners and managers, `reports.read`). AC-X-269…278, ADR-0078.
 - [x] T1 ACs + traceability
 - [x] T2 pure `buildReport` (`insights/report.ts`, 8 unit tests) · T3 db reads (`repositories/report.ts`, migration 0097 `client_texts.settled`, set in `act.ts`; export + privacy line; int test caught an unqualified subquery column)
-- [ ] T4 contract, service, `GET /v1/reports`, `reports.read` · T5 screen · T6 counting lines + baselines · T7 close
-- Next: T4. Run `test:coverage` at each checkpoint (S85 retro).
+- [x] T4 `readReportIn` (current + previous), `GET /v1/reports?days=` (400 otherwise), `reports.read` owner/manager; int + controller tests; coverage core 89 / appointments 94 / api 87
+- [ ] T5 screen · T6 counting lines + baselines · T7 close
+- Next: T5 (screen at `/reports`, Pepper group after Activity). Run `test:coverage` at each checkpoint (S85 retro).
 
 ## Last sessions
 - **S85 Phase 18 · Quiet-week plan (2026-11-30)** ([PR #126](https://github.com/Kakumrkr/Everyday-Pepper/pull/126); [ADR-0077](../adr/0077-quiet-week-plan.md); AC-X-264…268). Full entry in [session-log.md](session-log.md).
