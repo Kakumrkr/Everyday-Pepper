@@ -28,17 +28,14 @@ import { daytimeZone, newPhone, textIn, textTo } from './sms-helpers.js';
 //      the cut-off (S78.2), a cancel and a move read from texts (S81), an answer from the shop's
 //      facts (S82) and a quiet-day plan with Send all (S85).
 // The test prints each step, so the scorecard can cite them. S87 measured 4:11 for these 10
-// cards, over the 3:00 target (user, S87 D-2); reading is most of it. Split at S87 (user): the
-// ceiling below guards today's morning from getting longer; S87.2 cuts the wordiest cards' words
-// and lowers it to MORNING_TARGET_SECONDS.
+// cards, over the 3:00 target (user, S87 D-2); reading is most of it. S87.2 cut the wordiest
+// cards' words (AC-X-282, AC-X-283) to 2:57, and the test now fails above the target: a morning
+// that grows past it is cut again, never given a higher ceiling (user, S87.2 D-3). The words no
+// longer move with the hour it runs: S87's spread came from the open week's day rows (now under
+// Why?), and the staff work all day, so the week cards say "N h" and each time keeps its format.
 
-/** The target for a morning's cards (AC-X-279), met when the ceiling comes down to it (S87.2). */
+/** The target for a morning's cards (AC-X-279), and the test's ceiling since S87.2. */
 const MORNING_TARGET_SECONDS = 180;
-/**
- * A regression guard, not the target: S87's 4:11 plus room for the words that change with the
- * hour the test runs (today's open time on the week cards, the re-plan's days and times).
- */
-const MORNING_CEILING_SECONDS = 270;
 const ALL_DAY = {
   intervals: [1, 2, 3, 4, 5, 6, 7].map((weekday) => ({ weekday, start: '00:00', end: '24:00' })),
 };
@@ -296,6 +293,6 @@ test('an owner clears a morning of 10 cards at 375 px, timed (AC-X-279)', async 
     expect(step.seconds, `${step.name}: charged`).toBeGreaterThan(0);
   }
   expect(clock.total(), 'the morning by the owner time model, seconds').toBeLessThanOrEqual(
-    MORNING_CEILING_SECONDS,
+    MORNING_TARGET_SECONDS,
   );
 });

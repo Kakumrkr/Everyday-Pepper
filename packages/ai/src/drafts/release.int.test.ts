@@ -146,7 +146,7 @@ describe('the release card at the cut-off (AC-X-207)', () => {
     const card = await oneCard(w);
     const preview = card.preview as { summary?: string };
     expect(preview.summary).toMatch(
-      /^Maria L\.? hasn’t confirmed Thu, Nov 5, 2:00 pm\. Release it and offer it\?$/,
+      /^Maria L\.? hasn’t confirmed Thu, Nov 5, 2:00 pm\. Release it\?$/,
     );
     expect(card.requestedByUserId).toBeNull();
 

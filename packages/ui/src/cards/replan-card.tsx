@@ -158,10 +158,8 @@ export function ReplanCard({
         <h3 id={headingId} className="m-0 type-subheading break-words text-ink">
           {staffName} is off: {plural(visits, 'visit')} to re-plan
         </h3>
-        <p className="m-0 type-body text-ink-2">
-          Each one keeps your booking rules. Nothing changes and no client hears anything until you
-          tap.
-        </p>
+        {/* S87.2 (AC-X-283): the consequence; each move's rules are under its Why?. */}
+        <p className="m-0 type-body text-ink-2">No client hears anything until you tap.</p>
       </div>
       {pending > 1 && onApproveAll !== undefined ? (
         <div>

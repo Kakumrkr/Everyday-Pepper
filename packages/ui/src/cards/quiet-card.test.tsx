@@ -57,8 +57,7 @@ function row(overrides: Partial<ChangeCardProps> = {}): ChangeCardProps {
 describe('quietLines', () => {
   it('says the day, its forecast, how full it usually ends up, and who is asked first', () => {
     expect(quietLines(maya, 6, NOW)).toEqual({
-      title: 'Thursday, Dec 10 looks 40% full. Offer Thursday times to 6 due regulars?',
-      usual: 'Thursdays usually end up 75% full.',
+      title: 'Thursday, Dec 10 looks 40% full (usually 75%). Offer times to 6 due regulars?',
       first: 'Asks Maya first: usually every 5 to 6 weeks, now 8.',
     });
   });
@@ -69,10 +68,7 @@ describe('quietLines', () => {
       1,
       NOW,
     );
-    expect(lines.title).toBe(
-      'Thursday, Dec 10 is 20% booked. Offer Thursday times to 1 due regular?',
-    );
-    expect(lines.usual).toBeNull();
+    expect(lines.title).toBe('Thursday, Dec 10 is 20% booked. Offer times to 1 due regular?');
     expect(lines.first).toBe('Asks Ana R. first: usually every 5 to 6 weeks, now 8.');
   });
 
@@ -102,18 +98,20 @@ describe('QuietCard', () => {
     );
     expect(
       screen.getByRole('heading', {
-        name: 'Thursday, Dec 10 looks 40% full. Offer Thursday times to 2 due regulars?',
+        name: 'Thursday, Dec 10 looks 40% full (usually 75%). Offer times to 2 due regulars?',
       }),
     ).toBeTruthy();
     expect(screen.getByTestId('quiet-first').textContent).toBe(
       'Asks Maya first: usually every 5 to 6 weeks, now 8.',
     );
-    expect(screen.getByText(/Nothing is sent until you tap/)).toBeTruthy();
+    expect(screen.getByText(/^Each gets one open time by email\.$/)).toBeTruthy();
+    // Each row's rhythm is under its Why?, not on the card (S87.2, AC-X-283).
+    expect(screen.getAllByText(/usually every/)).toHaveLength(1);
     expect(screen.getAllByTestId('quiet-who').map((el) => el.textContent)).toEqual([
       'Maya · Haircut',
       'Sam · Haircut',
     ]);
-    expect(screen.getAllByText('Thu, Dec 10 · 2:00 pm with Jess')).toHaveLength(1);
+    expect(screen.getAllByText('2:00 pm with Jess')).toHaveLength(1);
     await userEvent.click(screen.getByRole('button', { name: 'Send all 2' }));
     expect(onSendAll).toHaveBeenCalledOnce();
     const [send] = screen.getAllByRole('button', { name: 'Send' });
@@ -140,7 +138,7 @@ describe('QuietCard', () => {
       </QuietCard>,
     );
     expect(screen.queryByRole('button', { name: /Send all/ })).toBeNull();
-    expect(screen.getByText(/Each gets an email with one open time/)).toBeTruthy();
+    expect(screen.getByText(/Each gets one open time by email/)).toBeTruthy();
     expect(screen.getByText('Sent')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Undo' })).toBeTruthy();
   });

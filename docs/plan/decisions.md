@@ -742,3 +742,15 @@ Every decision the user made in chat, and the defaults Claude chose that the use
     - The ceiling is 4:30 rather than the 4:15 offered at the split, because the review showed the words change with the hour the test runs.
     - pass^3 came from the free replay at 3 trials. Only `client_replies` needed new trials ($0.0135). A whole-suite pack was dropped after the run cap refused one case's 3-trial estimate.
   - Results in [scorecard §12](scorecard.md).
+- **S87.2 (user, 2026-12-02):** "Start with your rec and complete successfully" (to the Session Brief). Taken:
+  - **D-1** the review request's email (fixed words, ADR-0059) waits behind "See the email", with Edit one tap away; a model's words (rebooking notes) stay shown.
+  - **D-2** the open week's days under an inline *Why?* on the card, like the client-text card's.
+  - **D-3** a run over 3:00 means cutting more words, never raising the ceiling.
+  - **D-4** one session.
+  - **Top-up** (carried from S87's retro): the open week in one line, its days under *Why?*, under 10 s (AC-X-282).
+  - **Claude (in the session):**
+    - The first round of cuts (the four cards in the brief) made 3:16. Under D-3, a second round cut words that repeat the title or a button: the re-plan's caption, the client-text lines, the quiet rows' date, the review's rows and the ask cards' settings line. That made 2:57.
+    - The release's Client, When, Service and With rows became one Visit row; the end time went on purpose (ADR-0071).
+    - The regulars-due group card stays listed: each row is a client to act on.
+    - The integration run covered ai, api and worker. Turbo marked every package affected because of a comment in contracts and appointments; the runtime changes are in ui, web and the release tool's summary.
+  - Results in [scorecard §12](scorecard.md).

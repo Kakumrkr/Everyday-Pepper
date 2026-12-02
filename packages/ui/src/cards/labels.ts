@@ -374,12 +374,8 @@ export function changeRows(
       add('Offered to', null, text(after, 'offeredTo'));
       return rows;
     case 'message.review_request': {
-      // A review request (S55.2): to whom, and the visit it follows.
-      const visitDay = text(after, 'date');
-      add('To', null, text(after, 'clientName'));
-      add('Visit', null, text(after, 'serviceName'));
-      add('On', null, visitDay === null ? null : formatDate(visitDay));
-      add('With', null, text(after, 'staffName'));
+      // A review request (S55.2): the summary names the client, the service and who did it,
+      // and *Why?* the day they came in, so it has no rows (S87.2, AC-X-283).
       return rows;
     }
     case 'message.client':
@@ -394,11 +390,9 @@ export function changeRows(
       return rows;
     case 'booking.release': {
       // `release_unconfirmed_booking` (S78.2): the visit, its top risk reason (S77, AC-X-213)
-      // and what approving does.
-      add('Client', null, text(before, 'clientName'));
-      add('When', null, span(before, 'time', 'endTime'));
-      add('Service', null, text(before, 'serviceName'));
-      add('With', null, text(before, 'staffName'));
+      // and what approving does. The summary names the client and the time, so the rows don't
+      // repeat them (S87.2, AC-X-283).
+      add('Visit', null, visitLine(before));
       add('Top reason', null, releaseReasonLine(after));
       add('Then', null, releaseThenLine(after));
       return rows;
@@ -452,6 +446,14 @@ export function releaseReasonLine(side: ChangeSide | null): string | null {
   return line === null ? null : line.charAt(0).toUpperCase() + line.slice(1);
 }
 
+/** "Haircut with Jess", or whichever of the two is known. */
+function visitLine(side: ChangeSide | null): string | null {
+  const service = text(side, 'serviceName');
+  const staff = text(side, 'staffName');
+  if (staff === null) return service;
+  return service === null ? `With ${staff}` : `${service} with ${staff}`;
+}
+
 /**
  * What approving a release does, in one line (DESIGN §6: name the consequence), the email named
  * with its client (S78.3 top-up, AC-X-219): the card has no separate email line.
@@ -460,11 +462,11 @@ function releaseThenLine(side: ChangeSide | null): string {
   // A client with no email address gets none (the card then says "No email to the client").
   const client = text(side, 'clientName') ?? 'the client';
   const steps = [
-    ...(side?.['emailed'] === false ? [] : [`email ${client} that it’s cancelled`]),
-    ...(side?.['refund'] === true ? ['refund the deposit in full'] : []),
+    ...(side?.['emailed'] === false ? [] : [`email ${client} it’s cancelled`]),
+    ...(side?.['refund'] === true ? ['refund the deposit'] : []),
+    'offer the time to your waitlist and regulars',
   ];
-  const offer = 'offer the time to your waitlist and regulars';
-  const line = steps.length === 0 ? offer : `${steps.join(', ')}, and ${offer}`;
+  const line = steps.join(', ');
   return line.charAt(0).toUpperCase() + line.slice(1);
 }
 
@@ -545,7 +547,7 @@ const WOULD_SEND: Record<WouldBeEmail['template'], (name: string) => string> = {
   cancelled: (name) => `Emails ${name} that it’s cancelled.`,
   rebooking_nudge: (name) => `Emails ${name} the rebooking note below.`,
   waitlist_offer: (name) => `Emails ${name} the open time, first to claim it books it.`,
-  review_request: (name) => `Emails ${name} the thank-you below, with your review link.`,
+  review_request: (name) => `Emails ${name} a thank-you with your review link.`,
   client_message: (name) => `Emails ${name} the message above.`,
 };
 

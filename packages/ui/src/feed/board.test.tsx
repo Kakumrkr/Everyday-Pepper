@@ -124,7 +124,7 @@ describe('boardOf (AC-W4-3, AC-W4-4)', () => {
       'Maria Lopez',
       'Sam Ortiz',
     ]);
-    expect(groupLine(week).title).toBe('Randy has 15 h open on 5 of the next 7 days');
+    expect(groupLine(week).title).toBe('Randy has 15 h open in the next 7 days');
     expect(groupLine(regulars)).toEqual({
       title: '3 regulars are due back',
       why: 'Lee Park, Maria Lopez and Sam Ortiz. Each is past their usual time, with nothing booked yet.',
@@ -206,9 +206,21 @@ describe('the grouped card (AC-W4-3)', () => {
     const cards = screen.getAllByTestId('feed-suggestion');
     expect(cards).toHaveLength(2);
     const week = screen.getByRole('article', {
-      name: 'Randy has 15 h open on 5 of the next 7 days',
+      name: 'Randy has 15 h open in the next 7 days',
     });
     expect(within(week).getByText('about $1,350')).toBeTruthy();
+    // One line first: the days wait under Why? (S87.2, AC-X-282), and open on a tap.
+    expect(within(week).queryByRole('link')).toBeNull();
+    expect(within(week).queryByText(/Inside working hours/)).toBeNull();
+    const why = within(week).getByRole('button', { name: 'Why?' });
+    expect(why.getAttribute('aria-expanded')).toBe('false');
+    expect(why.getAttribute('aria-controls')).toBeNull();
+    expect(
+      (await axe.run(container, { rules: { 'color-contrast': { enabled: false } } })).violations,
+    ).toEqual([]);
+    await userEvent.click(why);
+    expect(why.getAttribute('aria-expanded')).toBe('true');
+    expect(within(week).getByText(/^Inside working hours, from now on\./)).toBeTruthy();
     const rows = within(week).getAllByRole('link');
     expect(rows.map((row) => row.getAttribute('href'))).toEqual(
       ['03', '04', '05', '06', '07'].map((day) => `/calendar?date=2026-11-${day}`),
@@ -216,6 +228,22 @@ describe('the grouped card (AC-W4-3)', () => {
     expect(rows[0]?.textContent).toContain('Tue, Nov 3 · 3 h');
     const result = await axe.run(container, { rules: { 'color-contrast': { enabled: false } } });
     expect(result.violations.map((violation) => violation.id)).toEqual([]);
+  });
+
+  it('reads the open week in under 10 s on the owner time model (S87.2, AC-X-282)', () => {
+    setup(RANDY_WEEK);
+    const week = screen.getByRole('article', { name: 'Randy has 15 h open in the next 7 days' });
+    // What the owner skims before deciding: the card's visible words, Dismiss all included, at
+    // the owner time model's 0.3 s a word (`@pepper/testing` owner-time.ts), plus its decision
+    // and tap (2.85 s).
+    const words = week.textContent.replace(/([a-z?])([A-Z$])/gu, '$1 $2').split(/\s+/u);
+    expect(words.filter(Boolean).length * 0.3 + 2.85).toBeLessThan(10);
+    // The regulars who are due stay listed: each row is a client to act on.
+    cleanup();
+    setup(REGULARS);
+    const regulars = screen.getByRole('article', { name: '3 regulars are due back' });
+    expect(within(regulars).queryByRole('button', { name: 'Why?' })).toBeNull();
+    expect(within(regulars).getAllByRole('link')).toHaveLength(3);
   });
 
   it('says under each regular why their day was chosen, wrapping, never cut off (S84, AC-X-263)', () => {
@@ -243,7 +271,7 @@ describe('the grouped card (AC-W4-3)', () => {
     expect(onClose).toHaveBeenCalledWith(REGULARS[1]?.id, 'done');
 
     const week = screen.getByRole('article', {
-      name: 'Randy has 15 h open on 5 of the next 7 days',
+      name: 'Randy has 15 h open in the next 7 days',
     });
     await userEvent.click(within(week).getByRole('button', { name: 'Dismiss all' }));
     for (const item of RANDY_WEEK) expect(onClose).toHaveBeenCalledWith(item.id, 'dismissed');

@@ -236,6 +236,13 @@ export function LiveChangeCard({
           draft={live.proposal.draft}
           canEdit={live.proposal.status === 'pending' && live.proposal.canDecide}
           onSave={saveDraft}
+          // A review request's words are the business's fixed thank-you (ADR-0059).
+          folded={live.proposal.action === 'message.review_request'}
+          {...(live.proposal.action === 'message.review_request' && {
+            // ADR-0059: the words, "Leave a review here:" and the link, then the nudge's footer.
+            addedLine:
+              'Below it I add your review link, your business name and address, and an unsubscribe link.',
+          })}
         />
       ) : null}
       {slots === null ? null : (

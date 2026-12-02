@@ -85,7 +85,7 @@ describe('ChangeCard', () => {
       <ChangeCard
         {...change({
           action: 'booking.release',
-          summary: 'Maria L. hasn’t confirmed Tue, Oct 27, 5:15 pm. Release it and offer it?',
+          summary: 'Maria L. hasn’t confirmed Tue, Oct 27, 5:15 pm. Release it?',
           before,
           after: {
             ...before,
@@ -104,15 +104,13 @@ describe('ChangeCard', () => {
       />,
     );
     const card = screen.getByRole('article', { name: 'Not confirmed' });
-    expect(within(card).getByText(/Release it and offer it\?$/)).toBeTruthy();
+    expect(within(card).getByText(/Release it\?$/)).toBeTruthy();
     expect(within(card).getByText('Missed 2 of 5 visits')).toBeTruthy();
-    expect(within(card).getByText(/refund the deposit in full/)).toBeTruthy();
+    expect(within(card).getByText(/refund the deposit,/)).toBeTruthy();
     // One line names the email (S78.3 top-up, AC-X-219): no separate "Emails …" line.
-    expect(within(card).getByText(/^Email Maria L\. that it’s cancelled, refund/)).toBeTruthy();
+    expect(within(card).getByText(/^Email Maria L\. it’s cancelled, refund/)).toBeTruthy();
     expect(within(card).queryByText(/^Emails /)).toBeNull();
-    expect(
-      within(card).getByText('Nothing changes until you tap. A release can’t be undone.'),
-    ).toBeTruthy();
+    expect(within(card).getByText('A release can’t be undone.')).toBeTruthy();
     // Always asks: no setting to point at.
     expect(within(card).queryByRole('link', { name: 'Change' })).toBeNull();
     expect(within(card).getByRole('button', { name: 'Keep it' })).toBeTruthy();

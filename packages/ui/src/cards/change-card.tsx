@@ -189,7 +189,7 @@ export function ChangeCard(props: ChangeCardProps) {
       action !== 'payment.no_show_fee' &&
       action !== 'booking.release' ? (
         <p className="m-0 type-caption text-ink-2">
-          Your settings ask me to check with you first. {props.settingsLink}
+          Your settings ask me to check first. {props.settingsLink}
         </p>
       ) : null}
       {/* Money always asks the owner (S68): no setting to change. */}
@@ -198,9 +198,7 @@ export function ChangeCard(props: ChangeCardProps) {
       ) : null}
       {/* A release always asks and can't be taken back (S78.2, D-5). */}
       {decide && action === 'booking.release' ? (
-        <p className="m-0 type-caption text-ink-2">
-          Nothing changes until you tap. A release can’t be undone.
-        </p>
+        <p className="m-0 type-caption text-ink-2">A release can’t be undone.</p>
       ) : null}
     </article>
   );

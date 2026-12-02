@@ -656,7 +656,7 @@ export function Gallery() {
             <ChangeCard
               action="booking.release"
               status="proposed"
-              summary="Maria L. hasn’t confirmed Tue, Dec 1, 2:00 pm. Release it and offer it?"
+              summary="Maria L. hasn’t confirmed Tue, Dec 1, 2:00 pm. Release it?"
               before={RELEASE_VISIT}
               after={{
                 ...RELEASE_VISIT,

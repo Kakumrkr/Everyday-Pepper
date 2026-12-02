@@ -283,7 +283,7 @@ describe('a released visit (S78.2, AC-X-211)', () => {
       action: 'booking.release',
       tool: 'release_unconfirmed_booking',
       outcome: 'propose',
-      summary: 'Maria L. hasn’t confirmed Tue, Dec 1, 2:00 pm. Release it and offer it?',
+      summary: 'Maria L. hasn’t confirmed Tue, Dec 1, 2:00 pm. Release it?',
       before: { date: '2026-12-01', time: '14:00', endTime: '15:00', clientName: 'Maria L.' },
       undoUntil: null,
       canUndo: false,

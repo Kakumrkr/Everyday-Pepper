@@ -362,6 +362,11 @@ function GroupCard({
   onDismissAll: () => void;
 }) {
   const line = groupLine(card);
+  // A staff member's open week reads in one line; its days wait under *Why?* (S87.2,
+  // AC-X-282). The regulars who are due stay listed: each row is a client to act on.
+  const folded = card.kind === 'schedule_gaps';
+  const [open, setOpen] = useState(!folded);
+  const detailId = useId();
   return (
     <article
       aria-label={line.title}
@@ -371,48 +376,65 @@ function GroupCard({
       data-group={String(card.items.length)}
     >
       <CardTitle title={line.title} valueCents={card.valueCents} />
-      <p className="m-0 type-body text-ink-2">{line.why}</p>
-      <List label={line.title}>
-        {card.items.map((item) => {
-          const action = actionFor(item);
-          // The row's link records the visit as acted on, as a single card's action does.
-          const link: KitLink | undefined =
-            action === null
-              ? undefined
-              : (props) => (
-                  <span
-                    className="contents"
-                    onClickCapture={() => {
-                      onFollow(item);
-                    }}
-                  >
-                    {renderLink === undefined ? (
-                      <a href={props.href} className={props.className}>
-                        {props.children}
-                      </a>
-                    ) : (
-                      renderLink(props)
-                    )}
-                  </span>
-                );
-          return (
-            <ListRow
-              key={item.id}
-              title={groupRowLine(item)}
-              meta={groupRowMeta(item, now)}
-              trailing={
-                item.valueCents === undefined ||
-                item.valueCents === null ||
-                item.valueCents === 0 ? undefined : (
-                  <MoneyChip cents={item.valueCents} kind="estimate" />
-                )
-              }
-              href={action?.href}
-              renderLink={link}
-            />
-          );
-        })}
-      </List>
+      {folded ? (
+        <button
+          type="button"
+          className={`${buttonStyle({ variant: 'quiet', size: 'sm' })} self-start`}
+          aria-expanded={open}
+          aria-controls={open ? detailId : undefined}
+          onClick={() => {
+            setOpen(!open);
+          }}
+        >
+          Why?
+        </button>
+      ) : null}
+      {open ? (
+        <div id={detailId} className="flex flex-col gap-2">
+          <p className="m-0 type-body text-ink-2">{line.why}</p>
+          <List label={line.title}>
+            {card.items.map((item) => {
+              const action = actionFor(item);
+              // The row's link records the visit as acted on, as a single card's action does.
+              const link: KitLink | undefined =
+                action === null
+                  ? undefined
+                  : (props) => (
+                      <span
+                        className="contents"
+                        onClickCapture={() => {
+                          onFollow(item);
+                        }}
+                      >
+                        {renderLink === undefined ? (
+                          <a href={props.href} className={props.className}>
+                            {props.children}
+                          </a>
+                        ) : (
+                          renderLink(props)
+                        )}
+                      </span>
+                    );
+              return (
+                <ListRow
+                  key={item.id}
+                  title={groupRowLine(item)}
+                  meta={groupRowMeta(item, now)}
+                  trailing={
+                    item.valueCents === undefined ||
+                    item.valueCents === null ||
+                    item.valueCents === 0 ? undefined : (
+                      <MoneyChip cents={item.valueCents} kind="estimate" />
+                    )
+                  }
+                  href={action?.href}
+                  renderLink={link}
+                />
+              );
+            })}
+          </List>
+        </div>
+      ) : null}
       <div className="mt-1 flex flex-wrap gap-2">
         <button
           type="button"

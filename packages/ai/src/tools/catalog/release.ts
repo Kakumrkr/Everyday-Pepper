@@ -133,7 +133,8 @@ export const releaseUnconfirmedBooking: WriteTool = {
         refund: refundsDeposit,
       },
       inverse: null,
-      summary: `${was.clientName} hasn’t confirmed ${slot}. Release it and offer it?`,
+      // The approve button says "Release and offer it" (S87.2: fewer words on the card).
+      summary: `${was.clientName} hasn’t confirmed ${slot}. Release it?`,
       facts: [
         { kind: 'not_started', ref: null, value: { date: was.date, time: was.time } },
         ...(risk === undefined

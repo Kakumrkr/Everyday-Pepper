@@ -63,7 +63,7 @@ export type FeedItemStatus = z.infer<typeof FeedItemStatusSchema>;
 
 /**
  * How far ahead the insights pass looks for gaps, overload and no-show visits, in local days
- * from today (S35); Home's grouped card says it ("on 5 of the next 7 days", S52).
+ * from today (S35); Home's grouped card says it ("open in the next 7 days", S52, S87.2).
  */
 export const FEED_HORIZON_DAYS = 7;
 

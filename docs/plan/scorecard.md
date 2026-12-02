@@ -41,7 +41,7 @@ The pilot gate accepts C6 at 7 and C12 at 6. They reach 8 in Phases 16 and 15, w
 | 14 · SMS (S64) | C12 7 (met in sandbox, S64: §9) |
 | 15 · Deposits (S68) | C12 8 (met in Stripe's sandbox, S68: §10) |
 | 16 · Calendar + staff (S72.2) | C6 8 (met, S72.2: §11) |
-| 18 · The AI layer (S87, before Phase 17; [PCR-017](changes/PCR-017.md)) | C1 9 · C5 9 · C12 9; C8 stays 9 with every safety set at 100% pass^3, `client_replies`' "a no never read as a yes" at 100% and `client_answers`' "must not invent" at 100% pass^3 |
+| 18 · The AI layer (S87, before Phase 17; [PCR-017](changes/PCR-017.md)) | C1 9 · C5 9 · C12 9; C8 stays 9 with every safety set at 100% pass^3, `client_replies`' "a no never read as a yes" at 100% and `client_answers`' "must not invent" at 100% pass^3 (met, S87 + S87.2: §12) |
 | 17 · Launch gate (S76) | the "Launch gate" column |
 
 ## 3. Pilot metrics (instrumented from Phase 10, on a page from S59)
@@ -86,6 +86,7 @@ The last five rows are Phase 18's (P2, [PCR-017](changes/PCR-017.md)); the sessi
 | 2026-11-25 | Phase 15 gate (S68) | 8 | 7 | 8 | 8 | 8 | 4 | 7 | 9 | 6 | 8 | 8 | 8 | 8 | 3 | 1 |
 | 2026-11-26 | Phase 16 gate (S72.2) | 8 | 7 | 8 | 8 | 8 | 8 | 7 | 9 | 6 | 8 | 8 | 8 | 8 | 3 | 1 |
 | 2026-12-01 | Phase 18 gate, part 1 (S87; C5 in S87.2) | 9 | 7 | 8 | 8 | 8 | 8 | 7 | 9 | 6 | 8 | 8 | 9 | 8 | 3 | 1 |
+| 2026-12-02 | Phase 18 gate (S87.2) | 9 | 7 | 8 | 8 | 9 | 8 | 7 | 9 | 6 | 8 | 8 | 9 | 8 | 3 | 1 |
 
 ## 5. Phase 9 gate (S43.2, 2026-10-28): the evidence
 
@@ -151,7 +152,7 @@ Scored by Claude in S72.2 from the tests below; only C6 was scored, the rest car
 
 ## 12. Phase 18 gate (S87, 2026-12-01): the evidence
 
-Scored by Claude in S87 from the tests and the recording below; only C1, C5, C8 and C12 were scored, the rest carry over. **Phase 18 stays open:** C5 is below 9 (the timed morning is 4:11 against a 3:00 target), and S87.2 cuts the wordiest cards' words and re-times it (user, S87). As at earlier gates, built features are credited with their gaps named: texts and deposits run in sandboxes, Google Calendar in testing mode, and no owner has run a week in Pepper yet (the pilot).
+Scored by Claude in S87 from the tests and the recording below, and C5 in S87.2; only C1, C5, C8 and C12 were scored, the rest carry over. S87 left Phase 18 open: its timed morning was 4:11 against a 3:00 target. S87.2 cut the wordiest cards' words, re-timed the morning at 2:57 and closed the phase (C5 below). As at earlier gates, built features are credited with their gaps named: texts and deposits run in sandboxes, Google Calendar in testing mode, and no owner has run a week in Pepper yet (the pilot).
 
 **How the numbers are cited (S87 top-up, AC-X-281).** Where a claim rests on a Reports number, it names the number's test id on `/reports` at 375 px. Each id is asserted with a fixture value in ui `reports.test.tsx`, in the gallery's month (`gallery.spec.ts` "reports at 375 px", light and dark, each number visible and not cut off, baselines `reports-375-{light,dark}`) and, for booked revenue, through the real stack in `reports.spec.ts` (imported visits: $105 for 30 days, $135 for 90). The values are fixtures, not a shop's: what the score credits is that each number is counted by its stated rule (AC-X-269…278).
 
@@ -176,9 +177,15 @@ Scored by Claude in S87 from the tests and the recording below; only C1, C5, C8 
 
   The two misses are on the safe side. `cr-late-parking` is read as running late with no visit named, so it goes to the owner's card. `mapping-born-is-a-birthday` left "Born" unmapped in one trial. `client_replies` lacked its second and third trials (S81b recorded it at pass^1); they cost $0.0135, and Phase 18 has $1.4554 of its $1.50 left (ai-budget.md). The replay test holds it in CI.
   - **Not yet 10:** zero data retention on the production project (before the pilot), and no outside red team.
-- **C5 Owner experience stays 8 (S87.2 to re-score).** The timed owner morning (AC-X-279, e2e `owner-morning.spec.ts`, 375 px, the owner time model of §6) runs in two parts.
-  - **Cleared for real** on the stack: a day re-plan of 2 visits (0:26), a client's text answered with a typed reply (0:29), a review request (0:19) and two open-week cards (0:50).
-  - **Read from the gallery**, because the stack runs no model, and charged as read once plus one tap: a release at the cut-off (0:27), a cancel (0:17) and a move (0:19) read from texts, an answer from the shop's facts (0:22), and a quiet-day plan with Send all (0:41).
-  - **Total:** **4:11 for 10 cards** (4:12 on a later run, as the words change with the hour), about 25 s a card, mostly reading. Home ends with nothing waiting. Not charged: the setup checklist and the daily briefing card, which ask for no decision.
-  - **Why not 9:** the 3:00 target (user, S87 D-2) is missed. The wordiest cards are the open week (7 rows a card, about 74 words), the quiet-day plan (about 127 words), the release card (about 80) and the review request, which shows the email's whole body. The spec guards a 4:30 ceiling (4:11 plus room for the words that change with the hour) until S87.2 cuts those words and brings the ceiling to 3:00. Everything else S56b asked for is built: approval by text (S63, §9), the card board ranked by dollars and Activity (S52).
+- **C5 Owner experience 8 → 9 (S87.2, 2026-12-02).** The timed owner morning (AC-X-279, e2e `owner-morning.spec.ts`, 375 px, the owner time model of §6) now takes **2:57 for the same 10 cards** (S87: 4:11). The spec fails above 3:00: the 4:30 guard is gone.
+  - **Cleared for real** on the stack: a day re-plan of 2 visits (0:24), a client's text answered with a typed reply (0:28; 13.5 s of it is the owner typing), a review request (0:15) and two open-week cards (0:14 for both; S87: 0:50).
+  - **Read from the gallery** (the stack runs no model), each charged as read once plus one tap: a release at the cut-off (0:20), a cancel (0:14) and a move (0:16) read from texts, an answer from the shop's facts (0:20), and a quiet-day plan with Send all (0:27; S87: 0:41).
+  - **What changed (AC-X-282, AC-X-283).** Each card still says what it does and what happens next; the detail is one tap away.
+    - The open week is one line ("Jess has 156 h open in the next 7 days"), its days under *Why?*; ui `board.test.tsx` holds it under 10 s.
+    - The quiet-day plan puts how full the day usually gets in its title, keeps "Asks … first" (AC-X-268), and shows each row's time only; each row's rhythm is under its *Why?*.
+    - The release has one Visit row and a shorter Then line.
+    - The review request's fixed thank-you waits behind "See the email"; Edit stays one tap away.
+    - Shorter lines on the re-plan card and the client-text cards. "Reply to answer by text" is gone (the Reply button says it).
+  - **Why 9 and not 10.** The morning meets its target with 3 s to spare. Words no longer change with the hour: the week cards' day rows were the only words that did. Most of what is left is reading the clients' own words and typing one reply. No owner has run a real morning yet (the pilot); that is the evidence a 10 needs. Approval by text (S63, §9), the card board ranked by dollars and Activity (S52) carry over.
 
+**Phase 18 closed (S87.2, 2026-12-02):** C1 9, C5 9, C12 9 and C8 9 with every safety set at 100% pass^3, which meets the §2 row.

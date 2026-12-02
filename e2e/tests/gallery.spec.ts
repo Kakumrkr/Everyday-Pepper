@@ -175,7 +175,7 @@ for (const scheme of SCHEMES) {
     await page.evaluate(() => document.fonts.ready);
     const waiting = page.getByTestId('gallery-quiet-waiting');
     await expect(waiting.getByRole('heading', { level: 3 })).toHaveText(
-      'Thursday, Dec 10 looks 40% full. Offer Thursday times to 3 due regulars?',
+      'Thursday, Dec 10 looks 40% full (usually 75%). Offer times to 3 due regulars?',
     );
     await expect(waiting.getByTestId('quiet-first')).toHaveText(
       'Asks Alexandria Montgomery-F. first: usually every 5 to 6 weeks, now 8.',
@@ -188,9 +188,9 @@ for (const scheme of SCHEMES) {
     await expect(waiting.getByRole('button', { name: 'Send all 3' })).toBeVisible();
     await expect(
       page.getByTestId('gallery-quiet-new').getByRole('heading', { level: 3 }),
-    ).toHaveText('Thursday, Dec 10 is 10% booked. Offer Thursday times to 1 due regular?');
+    ).toHaveText('Thursday, Dec 10 is 10% booked. Offer times to 1 due regular?');
     await expect(page.getByTestId('gallery-quiet-new')).toContainText(
-      'They get an email with one open time.',
+      'They get one open time by email.',
     );
     for (const line of await page
       .locator('[data-testid="quiet-first"], [data-testid="quiet-who"]')

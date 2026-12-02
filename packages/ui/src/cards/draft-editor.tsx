@@ -17,7 +17,17 @@ export interface DraftEditorProps {
   canEdit: boolean;
   /** Saves new words: `null` when it worked (the card then shows the new proposal), else why not. */
   onSave: (words: DraftWords) => Promise<string | null>;
+  /**
+   * Fixed words (a review request's, ADR-0059) wait behind "See the email" (S87.2, AC-X-283);
+   * a model's words (a rebooking note) are always shown, so the owner reads what they approve.
+   */
+  folded?: boolean;
+  /** What the business adds below the words; a rebooking note's by default. */
+  addedLine?: string;
 }
+
+const NUDGE_ADDED =
+  'Below it I add the open time, your booking link, your business name and address, and an unsubscribe link.';
 
 const field = cx(fieldStyle, 'min-h-12 py-3');
 
@@ -27,7 +37,15 @@ const field = cx(fieldStyle, 'min-h-12 py-3');
  * may approve it may edit it first; saving replaces the proposal (a new fingerprint), so the
  * card then approves the edited words, never the old ones.
  */
-export function DraftEditor({ draft, canEdit, onSave }: DraftEditorProps) {
+export function DraftEditor({
+  draft,
+  canEdit,
+  onSave,
+  folded = false,
+  addedLine = NUDGE_ADDED,
+}: DraftEditorProps) {
+  const emailId = useId();
+  const [shown, setShown] = useState(!folded);
   const subjectId = useId();
   const bodyId = useId();
   const countId = useId();
@@ -45,28 +63,44 @@ export function DraftEditor({ draft, canEdit, onSave }: DraftEditorProps) {
         className="flex flex-col gap-2 rounded-md bg-surface-2 p-4 type-body text-ink"
         data-testid="nudge-draft"
       >
-        <p className="m-0">
-          <span className="font-semibold">Subject:</span> {draft.subject}
-        </p>
-        <p className="m-0 whitespace-pre-wrap">{draft.body}</p>
-        <p className="m-0 type-caption text-ink-2">
-          Below it I add the open time, your booking link, your business name and address, and an
-          unsubscribe link.
-        </p>
-        {canEdit ? (
-          <div>
-            <button
-              type="button"
-              className={buttonStyle({ variant: 'secondary', size: 'sm' })}
-              onClick={() => {
-                setSubject(draft.subject);
-                setBody(draft.body);
-                setError(null);
-                setEditing(true);
-              }}
-            >
-              Edit the words
-            </button>
+        {shown ? (
+          <div id={emailId} className="flex flex-col gap-2">
+            <p className="m-0">
+              <span className="font-semibold">Subject:</span> {draft.subject}
+            </p>
+            <p className="m-0 whitespace-pre-wrap">{draft.body}</p>
+            <p className="m-0 type-caption text-ink-2">{addedLine}</p>
+          </div>
+        ) : null}
+        {folded || canEdit ? (
+          <div className="flex flex-wrap gap-2">
+            {folded ? (
+              <button
+                type="button"
+                className={buttonStyle({ variant: 'quiet', size: 'sm' })}
+                aria-expanded={shown}
+                aria-controls={shown ? emailId : undefined}
+                onClick={() => {
+                  setShown(!shown);
+                }}
+              >
+                See the email
+              </button>
+            ) : null}
+            {canEdit ? (
+              <button
+                type="button"
+                className={buttonStyle({ variant: 'secondary', size: 'sm' })}
+                onClick={() => {
+                  setSubject(draft.subject);
+                  setBody(draft.body);
+                  setError(null);
+                  setEditing(true);
+                }}
+              >
+                Edit the words
+              </button>
+            ) : null}
           </div>
         ) : null}
       </section>

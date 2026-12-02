@@ -22,6 +22,28 @@ describe('DraftEditor', () => {
     expect((await axe.run(container, noContrast)).violations).toEqual([]);
   });
 
+  it('keeps fixed words behind "See the email", with Edit one tap away (S87.2, AC-X-283)', async () => {
+    const user = userEvent.setup();
+    const { container } = render(<DraftEditor draft={draft} canEdit onSave={vi.fn()} folded />);
+    const see = screen.getByRole('button', { name: 'See the email' });
+    expect(see.getAttribute('aria-expanded')).toBe('false');
+    expect(screen.getByTestId('nudge-draft').textContent).not.toContain('Time for a trim?');
+    expect(screen.getByRole('button', { name: 'Edit the words' })).toBeTruthy();
+    await user.click(see);
+    expect(see.getAttribute('aria-expanded')).toBe('true');
+    expect(screen.getByTestId('nudge-draft').textContent).toContain('Time for a trim?');
+    expect((await axe.run(container, noContrast)).violations).toEqual([]);
+    // Folded again, nothing points at the hidden email; axe is clean there too.
+    await user.click(see);
+    expect(see.getAttribute('aria-controls')).toBeNull();
+    expect((await axe.run(container, noContrast)).violations).toEqual([]);
+    // Unfolded (a model's words), there is nothing to open: the words show.
+    cleanup();
+    render(<DraftEditor draft={draft} canEdit={false} onSave={vi.fn()} />);
+    expect(screen.queryByRole('button', { name: 'See the email' })).toBeNull();
+    expect(screen.getByTestId('nudge-draft').textContent).toContain('Time for a trim?');
+  });
+
   it('edits and saves the words; the card then shows the new ones', async () => {
     const user = userEvent.setup();
     const onSave = vi.fn(() => Promise.resolve(null));
