@@ -248,9 +248,15 @@ test('the morning’s review request waits on Home, drafted without a model (S56
     await expect(card).toBeVisible({ timeout: 2_000 });
   }).toPass({ timeout: 90_000, intervals: [2_000, 5_000] });
   await expect(card).toContainText('Maria');
-  await expect(card).toContainText('Haircut');
+  await expect(card).toContainText('haircut');
   await expect(card).toContainText('with your review link');
   await expect(card.getByRole('button', { name: 'Approve' })).toBeVisible();
+  // The business's fixed thank-you waits behind "See the email" (S87.2, AC-X-283).
+  const email = needs.getByTestId('nudge-draft');
+  await expect(email).not.toContainText('Subject:');
+  await (await hydrated(email.getByRole('button', { name: 'See the email' }))).click();
+  await expect(email).toContainText('Subject:');
+  await expect(email.getByRole('button', { name: 'Edit the words' })).toBeVisible();
 });
 
 test('an unsubscribe link that is not valid says so, without signing in (S36)', async ({

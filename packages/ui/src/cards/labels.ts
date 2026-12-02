@@ -374,12 +374,10 @@ export function changeRows(
       add('Offered to', null, text(after, 'offeredTo'));
       return rows;
     case 'message.review_request': {
-      // A review request (S55.2): to whom, and the visit it follows.
+      // A review request (S55.2): the day of the visit it follows. The summary names the
+      // client, the service and who did it, so the rows don't repeat them (S87.2, AC-X-283).
       const visitDay = text(after, 'date');
-      add('To', null, text(after, 'clientName'));
-      add('Visit', null, text(after, 'serviceName'));
-      add('On', null, visitDay === null ? null : formatDate(visitDay));
-      add('With', null, text(after, 'staffName'));
+      add('Visit', null, visitDay === null ? null : formatDate(visitDay));
       return rows;
     }
     case 'message.client':
@@ -551,7 +549,7 @@ const WOULD_SEND: Record<WouldBeEmail['template'], (name: string) => string> = {
   cancelled: (name) => `Emails ${name} that it’s cancelled.`,
   rebooking_nudge: (name) => `Emails ${name} the rebooking note below.`,
   waitlist_offer: (name) => `Emails ${name} the open time, first to claim it books it.`,
-  review_request: (name) => `Emails ${name} the thank-you below, with your review link.`,
+  review_request: (name) => `Emails ${name} a thank-you with your review link.`,
   client_message: (name) => `Emails ${name} the message above.`,
 };
 

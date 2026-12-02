@@ -236,6 +236,8 @@ export function LiveChangeCard({
           draft={live.proposal.draft}
           canEdit={live.proposal.status === 'pending' && live.proposal.canDecide}
           onSave={saveDraft}
+          // A review request's words are the business's fixed thank-you (ADR-0059).
+          folded={live.proposal.action === 'message.review_request'}
         />
       ) : null}
       {slots === null ? null : (

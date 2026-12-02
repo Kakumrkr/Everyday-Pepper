@@ -107,7 +107,7 @@ describe('changeRows', () => {
       { label: 'Open time', before: null, after: 'Tue, Nov 3 · 9:00 am' },
       { label: 'With', before: null, after: 'Jess' },
     ]);
-    // A review request (S55.2): to whom, the visit and the 90-day rule.
+    // A review request (S55.2): the visit's day; the summary names the rest (S87.2).
     expect(
       changeRows('message.review_request', null, {
         email: 'review',
@@ -116,12 +116,7 @@ describe('changeRows', () => {
         staffName: 'Jess',
         date: '2026-11-04',
       }),
-    ).toEqual([
-      { label: 'To', before: null, after: 'Ana' },
-      { label: 'Visit', before: null, after: 'Haircut' },
-      { label: 'On', before: null, after: 'Wed, Nov 4' },
-      { label: 'With', before: null, after: 'Jess' },
-    ]);
+    ).toEqual([{ label: 'Visit', before: null, after: 'Wed, Nov 4' }]);
     expect(factLine({ kind: 'review_visit', value: { date: '2026-11-04' } })).toBe(
       'They came in on Wed, Nov 4, and I haven’t asked them for a review in the last 90 days.',
     );
@@ -191,7 +186,7 @@ describe('changeRows', () => {
     ]);
     expect(stepLabel('review_requests')).toBe('Looked at yesterday’s visits');
     expect(emailLine({ template: 'review_request' }, 'Ana', 'America/New_York', 0)).toBe(
-      'Emails Ana the thank-you below, with your review link.',
+      'Emails Ana a thank-you with your review link.',
     );
     expect(factLine({ kind: 'nudge_last_visit', value: { date: '2026-09-28' } })).toBe(
       'Their last visit was on Mon, Sep 28.',
