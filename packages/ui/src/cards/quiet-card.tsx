@@ -7,7 +7,9 @@ import { formatDate, formatTime, undoLine, usualRange } from './labels.js';
 // The quiet-week card (S85, ADR-0077; AC-X-267, AC-X-268): a quiet day ahead as one raised card,
 // a row per due regular with the time it offers them and its own Send, Not this and Undo, and
 // "Send all n" sending each row exactly as shown, in order. Under the title, one line names who
-// it asks first and why (the S84 rhythm line), wrapping at 375 px, never cut off.
+// it asks first and why (the S84 rhythm line), wrapping at 375 px, never cut off. Shorter in
+// S87.2 (AC-X-283): how full the day usually ends up joins the title, and each row's own rhythm
+// is under its *Why?* (the nudge's `rebooking_due` fact), not on the card.
 
 const DAY_MS = 86_400_000;
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -57,20 +59,21 @@ export function quietLines(
   first: ChangeSide | null,
   regulars: number,
   now: number,
-): { title: string; usual: string | null; first: string } {
+): { title: string; first: string } {
   const day = text(first, 'quietDay') ?? '';
   const { weekday, date } = dayWords(day);
   const forecast = number(first, 'quietForecast');
   const booked = number(first, 'quietBooked') ?? 0;
   const usual = number(first, 'quietUsual');
   const state =
-    forecast === null ? `is ${String(booked)}% booked` : `looks ${String(forecast)}% full`;
+    forecast === null
+      ? `is ${String(booked)}% booked`
+      : `looks ${String(forecast)}% full${usual === null ? '' : ` (usually ${String(usual)}%)`}`;
   const name = text(first, 'clientName') ?? 'the most overdue regular';
   const why = quietRhythm(first, now);
   const asks = `Asks ${name} first`;
   return {
-    title: `${weekday}, ${date} ${state}. Offer ${weekday} times to ${plural(regulars, 'due regular')}?`,
-    usual: usual === null ? null : `${weekday}s usually end up ${String(usual)}% full.`,
+    title: `${weekday}, ${date} ${state}. Offer times to ${plural(regulars, 'due regular')}?`,
     first: why === null ? `${asks}: the longest overdue.` : `${asks}: ${why}.`,
   };
 }
@@ -93,7 +96,6 @@ export function QuietRow(props: ChangeCardProps) {
   const time = text(after, 'time');
   const when = date === null || time === null ? null : `${formatDate(date)} · ${formatTime(time)}`;
   const offer = [when, staff === null ? null : `with ${staff}`].filter(Boolean).join(' ');
-  const why = quietRhythm(after, props.now);
   const decide = status === 'proposed' && props.canDecide;
   const undoText =
     status === 'done' && props.canUndo
@@ -116,11 +118,6 @@ export function QuietRow(props: ChangeCardProps) {
         <span className="sr-only">Offers </span>
         {offer}
       </p>
-      {why === null ? null : (
-        <p className="m-0 type-caption break-words text-ink-2">
-          {why.charAt(0).toUpperCase() + why.slice(1)}.
-        </p>
-      )}
       {undoText === null ? null : <p className="m-0 type-caption text-ink-2">{undoText}</p>}
       <p role="status" className="m-0 type-label text-ink empty:hidden">
         {notice}
@@ -193,9 +190,8 @@ export function QuietCard({
           {lines.first}
         </p>
         <p className="m-0 type-body text-ink-2">
-          {lines.usual === null ? '' : `${lines.usual} `}
-          {regulars === 1 ? 'They get' : 'Each gets'} an email with one open time. Nothing is sent
-          until you tap.
+          {regulars === 1 ? 'They get' : 'Each gets'} one open time by email. Nothing goes until you
+          tap.
         </p>
       </div>
       {pending > 1 && onSendAll !== undefined ? (
