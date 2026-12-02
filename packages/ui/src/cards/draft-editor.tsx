@@ -22,7 +22,12 @@ export interface DraftEditorProps {
    * a model's words (a rebooking note) are always shown, so the owner reads what they approve.
    */
   folded?: boolean;
+  /** What the business adds below the words; a rebooking note's by default. */
+  addedLine?: string;
 }
+
+const NUDGE_ADDED =
+  'Below it I add the open time, your booking link, your business name and address, and an unsubscribe link.';
 
 const field = cx(fieldStyle, 'min-h-12 py-3');
 
@@ -32,7 +37,13 @@ const field = cx(fieldStyle, 'min-h-12 py-3');
  * may approve it may edit it first; saving replaces the proposal (a new fingerprint), so the
  * card then approves the edited words, never the old ones.
  */
-export function DraftEditor({ draft, canEdit, onSave, folded = false }: DraftEditorProps) {
+export function DraftEditor({
+  draft,
+  canEdit,
+  onSave,
+  folded = false,
+  addedLine = NUDGE_ADDED,
+}: DraftEditorProps) {
   const emailId = useId();
   const [shown, setShown] = useState(!folded);
   const subjectId = useId();
@@ -58,10 +69,7 @@ export function DraftEditor({ draft, canEdit, onSave, folded = false }: DraftEdi
               <span className="font-semibold">Subject:</span> {draft.subject}
             </p>
             <p className="m-0 whitespace-pre-wrap">{draft.body}</p>
-            <p className="m-0 type-caption text-ink-2">
-              Below it I add the open time, your booking link, your business name and address, and
-              an unsubscribe link.
-            </p>
+            <p className="m-0 type-caption text-ink-2">{addedLine}</p>
           </div>
         ) : null}
         {folded || canEdit ? (
@@ -71,7 +79,7 @@ export function DraftEditor({ draft, canEdit, onSave, folded = false }: DraftEdi
                 type="button"
                 className={buttonStyle({ variant: 'quiet', size: 'sm' })}
                 aria-expanded={shown}
-                aria-controls={emailId}
+                aria-controls={shown ? emailId : undefined}
                 onClick={() => {
                   setShown(!shown);
                 }}

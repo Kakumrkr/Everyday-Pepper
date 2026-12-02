@@ -70,7 +70,7 @@ test('Home shows a gap suggestion; Dismiss snoozes it and Pause hides the rest',
   await expect(week.getByRole('listitem')).toHaveCount(0);
   await (await hydrated(week.getByRole('button', { name: 'Why?' }))).click();
   const days = week.getByRole('listitem');
-  expect(await days.count()).toBeGreaterThan(1);
+  await expect(days.nth(1)).toBeVisible();
   await expect(page.getByRole('region', { name: 'Needs your OK' })).toContainText(
     'Nothing waiting.',
   );

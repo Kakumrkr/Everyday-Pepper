@@ -33,6 +33,10 @@ describe('DraftEditor', () => {
     expect(see.getAttribute('aria-expanded')).toBe('true');
     expect(screen.getByTestId('nudge-draft').textContent).toContain('Time for a trim?');
     expect((await axe.run(container, noContrast)).violations).toEqual([]);
+    // Folded again, nothing points at the hidden email; axe is clean there too.
+    await user.click(see);
+    expect(see.getAttribute('aria-controls')).toBeNull();
+    expect((await axe.run(container, noContrast)).violations).toEqual([]);
     // Unfolded (a model's words), there is nothing to open: the words show.
     cleanup();
     render(<DraftEditor draft={draft} canEdit={false} onSave={vi.fn()} />);

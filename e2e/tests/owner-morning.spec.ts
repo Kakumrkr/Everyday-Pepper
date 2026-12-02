@@ -30,7 +30,9 @@ import { daytimeZone, newPhone, textIn, textTo } from './sms-helpers.js';
 // The test prints each step, so the scorecard can cite them. S87 measured 4:11 for these 10
 // cards, over the 3:00 target (user, S87 D-2); reading is most of it. S87.2 cut the wordiest
 // cards' words (AC-X-282, AC-X-283) to 2:57, and the test now fails above the target: a morning
-// that grows past it is cut again, never given a higher ceiling (user, S87.2 D-3).
+// that grows past it is cut again, never given a higher ceiling (user, S87.2 D-3). The words no
+// longer move with the hour it runs: S87's spread came from the open week's day rows (now under
+// Why?), and the staff work all day, so the week cards say "N h" and each time keeps its format.
 
 /** The target for a morning's cards (AC-X-279), and the test's ceiling since S87.2. */
 const MORNING_TARGET_SECONDS = 180;

@@ -214,6 +214,10 @@ describe('the grouped card (AC-W4-3)', () => {
     expect(within(week).queryByText(/Inside working hours/)).toBeNull();
     const why = within(week).getByRole('button', { name: 'Why?' });
     expect(why.getAttribute('aria-expanded')).toBe('false');
+    expect(why.getAttribute('aria-controls')).toBeNull();
+    expect(
+      (await axe.run(container, { rules: { 'color-contrast': { enabled: false } } })).violations,
+    ).toEqual([]);
     await userEvent.click(why);
     expect(why.getAttribute('aria-expanded')).toBe('true');
     expect(within(week).getByText(/^Inside working hours, from now on\./)).toBeTruthy();

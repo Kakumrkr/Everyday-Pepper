@@ -381,7 +381,7 @@ function GroupCard({
           type="button"
           className={`${buttonStyle({ variant: 'quiet', size: 'sm' })} self-start`}
           aria-expanded={open}
-          aria-controls={detailId}
+          aria-controls={open ? detailId : undefined}
           onClick={() => {
             setOpen(!open);
           }}
