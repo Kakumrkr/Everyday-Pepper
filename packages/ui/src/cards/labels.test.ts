@@ -556,14 +556,11 @@ describe('the release card (S78.2, AC-X-208, AC-X-213)', () => {
       riskVisits: 5,
     });
     expect(rows.map((row) => [row.label, row.after])).toEqual([
-      ['Client', 'Maria L.'],
-      ['When', 'Tue, Dec 1 · 2:00 pm–3:00 pm'],
-      ['Service', 'Haircut'],
-      ['With', 'Jess'],
+      ['Visit', 'Haircut with Jess'],
       ['Top reason', 'Missed 2 of 5 visits'],
       [
         'Then',
-        'Email Maria L. that it’s cancelled, refund the deposit in full, and offer the time to your waitlist and regulars',
+        'Email Maria L. it’s cancelled, refund the deposit, offer the time to your waitlist and regulars',
       ],
     ]);
   });
@@ -576,13 +573,13 @@ describe('the release card (S78.2, AC-X-208, AC-X-213)', () => {
     });
     expect(rows.map((row) => row.label)).not.toContain('Top reason');
     expect(rows.at(-1)?.after).toBe(
-      'Email Maria L. that it’s cancelled, and offer the time to your waitlist and regulars',
+      'Email Maria L. it’s cancelled, offer the time to your waitlist and regulars',
     );
     // A client with no email address: no email promised.
     expect(
       changeRows('booking.release', before, { ...before, emailed: false, refund: true }).at(-1)
         ?.after,
-    ).toBe('Refund the deposit in full, and offer the time to your waitlist and regulars');
+    ).toBe('Refund the deposit, offer the time to your waitlist and regulars');
     expect(releaseReasonLine({ riskSignal: 'booked_far_ahead', riskDays: 21 })).toBe(
       'Booked 21 days ahead',
     );

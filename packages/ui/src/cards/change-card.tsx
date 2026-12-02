@@ -198,9 +198,7 @@ export function ChangeCard(props: ChangeCardProps) {
       ) : null}
       {/* A release always asks and can't be taken back (S78.2, D-5). */}
       {decide && action === 'booking.release' ? (
-        <p className="m-0 type-caption text-ink-2">
-          Nothing changes until you tap. A release can’t be undone.
-        </p>
+        <p className="m-0 type-caption text-ink-2">A release can’t be undone.</p>
       ) : null}
     </article>
   );

@@ -394,11 +394,9 @@ export function changeRows(
       return rows;
     case 'booking.release': {
       // `release_unconfirmed_booking` (S78.2): the visit, its top risk reason (S77, AC-X-213)
-      // and what approving does.
-      add('Client', null, text(before, 'clientName'));
-      add('When', null, span(before, 'time', 'endTime'));
-      add('Service', null, text(before, 'serviceName'));
-      add('With', null, text(before, 'staffName'));
+      // and what approving does. The summary names the client and the time, so the rows don't
+      // repeat them (S87.2, AC-X-283).
+      add('Visit', null, visitLine(before));
       add('Top reason', null, releaseReasonLine(after));
       add('Then', null, releaseThenLine(after));
       return rows;
@@ -452,6 +450,14 @@ export function releaseReasonLine(side: ChangeSide | null): string | null {
   return line === null ? null : line.charAt(0).toUpperCase() + line.slice(1);
 }
 
+/** "Haircut with Jess", or whichever of the two is known. */
+function visitLine(side: ChangeSide | null): string | null {
+  const service = text(side, 'serviceName');
+  const staff = text(side, 'staffName');
+  if (staff === null) return service;
+  return service === null ? `With ${staff}` : `${service} with ${staff}`;
+}
+
 /**
  * What approving a release does, in one line (DESIGN §6: name the consequence), the email named
  * with its client (S78.3 top-up, AC-X-219): the card has no separate email line.
@@ -460,11 +466,11 @@ function releaseThenLine(side: ChangeSide | null): string {
   // A client with no email address gets none (the card then says "No email to the client").
   const client = text(side, 'clientName') ?? 'the client';
   const steps = [
-    ...(side?.['emailed'] === false ? [] : [`email ${client} that it’s cancelled`]),
-    ...(side?.['refund'] === true ? ['refund the deposit in full'] : []),
+    ...(side?.['emailed'] === false ? [] : [`email ${client} it’s cancelled`]),
+    ...(side?.['refund'] === true ? ['refund the deposit'] : []),
+    'offer the time to your waitlist and regulars',
   ];
-  const offer = 'offer the time to your waitlist and regulars';
-  const line = steps.length === 0 ? offer : `${steps.join(', ')}, and ${offer}`;
+  const line = steps.join(', ');
   return line.charAt(0).toUpperCase() + line.slice(1);
 }
 

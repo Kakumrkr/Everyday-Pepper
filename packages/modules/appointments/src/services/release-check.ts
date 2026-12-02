@@ -11,7 +11,7 @@ import {
 
 // The release card (S78.2, ADR-0071 §S78.2; AC-X-207…210): while the business asks clients to
 // confirm, a visit asked early enough and still unconfirmed at the cut-off gets one owner card,
-// "Release it and offer it?". Approving it cancels the visit as the business's cancel (never the
+// "Release it?". Approving it cancels the visit as the business's cancel (never the
 // client's miss), emails the client kindly, refunds a paid deposit in full (the caller's
 // `onCancelled`) and frees the time for the fill loop. A confirm, a move or a cancel takes the
 // card away. The model plays no part: these are domain rules with named constants.
