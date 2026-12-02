@@ -15,7 +15,7 @@ Review requests are a baseline feature in every booking tool the target owners u
    - the client (not deleted, has an email, not unsubscribed);
    - the visit (this client's, confirmed or completed, over).
 
-   It then queues one email (`review_request`, deduped by client and visit): the words, "Leave a review here:" and the link, then the nudge's footer. Owners and managers decide it; staff don't see it. The words can be edited on the card like a nudge's (`reviseNudgeDraft` takes either tool).
+   It then queues one email (`review_request`, deduped by client and visit): the words, "Leave a review here:" and the link, then the nudge's footer. Owners and managers decide it; staff don't see it. The words can be edited on the card like a nudge's (`reviseNudgeDraft` takes either tool). Since S87.2 (AC-X-283) the card shows them behind "See the email" (fixed words, read once), with Edit one tap away, and has no rows: the summary names the client, the service and who did it, and *Why?* the day.
 3. **Drafted by the morning pass the day after (D-2).** After the nudges, the pass takes each client's latest visit that started in the last 48 hours and is over. The visit must be kept and not imported. The 48 hours cover a missed morning; the 90 days stop a second request.
    - A business gets at most 20 a day, the earliest visit first.
    - The words come from the domain (`reviewWords`): no model call, and no client's name goes to a model.
