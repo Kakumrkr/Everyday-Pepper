@@ -1998,3 +1998,17 @@ Phases 2, 3 and 4 are done and merged. Phase 5 (messaging + jobs) was split into
   - **Walkthrough:** the owner's morning board at 375 px, light and dark, from the spec's screenshots. No screen changed visibly; DESIGN §7 not affected.
   - **Timing:** build + scripted replay ~6 min; free replays ~3 min each; recording ~2 min; e2e stack start ~5 min ×2; spec runs ~20 s; `pnpm check` 3.7 min; integration 7 min; CI 17 min, green first time.
   - **Retro:** _went well_ replaying at 3 trials before recording found that only one set needed new calls, which cost $0.0135 instead of the $0.40 estimate · _do better_ check what the e2e stack can produce (it has no model) before promising a card mix in an AC · _top-up for S87.2_ the open-week card says in one line how much time is open and lists days only under *Why?*, so a week reads in under 10 s at 375 px.
+- **S87.2 Phase 18 gate, C5: a shorter morning (2026-12-02)** ([PR #135](https://github.com/Kakumrkr/Everyday-Pepper/pull/135); [scorecard §12](scorecard.md); AC-X-282, AC-X-283; AC-X-279 met).
+  - **Built:**
+    - The owner's morning in **2:57** for the same 10 cards (S87: 4:11). `owner-morning.spec.ts` now fails above 3:00.
+    - First round (3:16): the open week in one line with its days under *Why?* (top-up); the quiet-day plan's usual fullness in its title and each row's rhythm under its *Why?*; the release with one Visit row and a shorter Then; the review's fixed email behind "See the email", no rows.
+    - Second round (D-3, 2:57): the re-plan's caption, the client-text lines, the quiet rows' date and the ask cards' settings line.
+    - C5 8 → 9 and Phase 18 closed (scorecard §12, §4).
+  - **Checks:** `pnpm check` 50 tasks (2.7 min). Integration: ai, api and worker. One replayed eval missed in the full ai run and passed alone (13/13) and on a second full run (245/245); details under For later. e2e: owner-morning 2:57, feed 7, gallery 21 (12 baselines regenerated, checked by eye), screens 50 (7.5 min).
+  - **Review:** `/code-review` medium found 1 important and 6 nits. The margin is explained in the spec (the words no longer vary by hour). Fixed: the review email's caption (it named an open time and booking link), aria-controls only while open, a retrying days check, AC-W4-3/X-207/X-219 text, traceability. The release's end time was dropped on purpose (ADR-0071).
+  - **For later:**
+    - The intermittent `memory_delete` replay miss: `md-forget-business-fact`, "still stores 4471 (2 places)", seen only under the full ai integration run. A maintenance session should find which stored rows keep the value after `forgetFact` under load.
+    - The morning has 3 s to spare: the next card that adds words must cut some.
+  - **Walkthrough:** the morning board at 375 px, light and dark, from the spec's screenshots; the quiet-week gallery baseline by eye. DESIGN §7: one primary action per card; axe clean both open and folded.
+  - **Timing:** build and tasks ~2 h (unmeasured); stack start ~4 min ×3; spec runs 13–45 s; gallery update ~1 min; screens 7.5 min; integration 6.9 min plus a 13-min ai re-run as a diagnostic.
+  - **Retro:** _went well_ dumping each card's visible words showed where the seconds were (repeats of the title or of a button), so the second round cut only redundancy · _do better_ check what a timed spec actually reads (the review's email sat outside the measured card) before estimating savings · _top-up for S58a_ the restore drill prints its own timing and row counts, so the runbook can cite them.

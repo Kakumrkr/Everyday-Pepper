@@ -1,23 +1,21 @@
 # Project Status — read this first in every new session
 
-**Last updated:** 2026-12-01 · **Plan version:** 0.43 ([PCR-017](changes/PCR-017.md)) · **Current phase:** 18, the AI layer (planned in P2; before Phase 17; Phase 13's S58a–S60 go next the day the domain is bought) → **S87.2** next
+**Last updated:** 2026-12-02 · **Plan version:** 0.43 ([PCR-017](changes/PCR-017.md)) · **Current phase:** 18 closed (S87.2, 2026-12-02); next the rest of Phase 13 (S58a), then Phase 17 → **S58a** next
 
 **The plan for every session from S39 to launch is the [V1 playbook](v1-playbook.md)** (one row per session, the session standard in §3, skills in §4). Phases end at a [scorecard](scorecard.md) gate. Screens follow [DESIGN.md](../design/DESIGN.md).
 
 This file is kept short. The full history is in [session-log.md](session-log.md) (what every session did, its checks and leftovers) and [decisions.md](decisions.md) (every decision made in chat). Open them when a task needs that history; they are not needed to start a session.
 
 ## In progress
-**S87.2 Phase 18 gate, C5: a shorter morning** (user, 2026-12-02: "Start with your rec and complete successfully": D-1 the review email behind "See the email"; D-2 an inline Why? toggle on the open week; D-3 over 3:00 means cut more, never raise the ceiling; D-4 one session). Plan: 1 ACs (AC-X-282/283) · 2 open week in one line · 3 quiet-day plan · 4 release · 5 review email collapsed · 6 re-time, ceiling 180 s · 7 baselines · 8 score C5, close Phase 18.
-- Done: 1 ACs; 2 open week; 3 quiet plan; 4 release; 5 review email; 6 re-timed 2:57 (second round of cuts: re-plan caption, client-text lines, quiet rows time only, review no rows), ceiling 180 s.
-- Next: 7 baselines (feed, gallery, screens specs), then 8 score C5.
+Nothing in progress. **Phase 18 is closed** (S87.2). Next from "Planned sessions": S58a (Phase 13, local operations), unless the domain is bought first (then S57).
 
 ## Last sessions
+- **S87.2 Phase 18 gate, C5 (2026-12-02)** ([PR #135](https://github.com/Kakumrkr/Everyday-Pepper/pull/135); [scorecard §12](scorecard.md); AC-X-282, AC-X-283). Full entry in [session-log.md](session-log.md).
+  - **Built:** the owner's morning in **2:57** (from 4:11), its ceiling now the 3:00 target. Open week in one line, days under *Why?* (top-up). Quiet-day plan, release and review request in fewer words, the review's fixed email behind "See the email". Shorter re-plan and client-text lines. **C5 9, Phase 18 closed.**
+  - **Checks:** `pnpm check` 50 tasks; integration ai/api/worker (one intermittent `memory_delete` replay miss under load, passed alone and on a second full run, logged); e2e morning, feed, gallery (12 baselines), screens 50; review 1 important + 6 nits handled.
 - **S87 Phase 18 gate, part 1 (2026-12-01)** ([PR #134](https://github.com/Kakumrkr/Everyday-Pepper/pull/134); [scorecard §12](scorecard.md); AC-X-279…281). Full entry in [session-log.md](session-log.md).
   - **Built:** every safety set 100% pass^3, with `client_replies` trials 2–3 recorded for $0.0135. A timed owner morning at 375 px: 4:11 for 10 cards against a 3:00 target, guarded at 4:30. Scores: C1 9, C12 9, C8 9, C5 8, so **Phase 18 stays open** until S87.2. Top-up: C1/C12 evidence names its `/reports` number.
   - **Checks:** `pnpm check` 50 tasks; integration 19/19 (7 min); e2e 4 passed; review 3 important + 4 nits fixed.
-- **S73 Phase 18 · Reports (2026-12-01)** ([PR #133](https://github.com/Kakumrkr/Everyday-Pepper/pull/133); [ADR-0078](../adr/0078-reports.md); AC-X-269…278). Full entry in [session-log.md](session-log.md).
-  - **Built:** `/reports` for owners and managers (`reports.read`), 7 · 30 · 90 days: booked revenue, no-show and rebook rates, top services, booked thanks to Pepper, released and refilled, texts handled, asked early vs held back; pure `buildReport`, reads under RLS, change vs the period before from 5 cases; `client_texts.settled` (migration 0097). Top-up: each number's counting line in full at 375 px (kit `ListRow` `wrap`).
-  - **Checks:** `pnpm check` 50 tasks; integration 26/26 (13.7 min); e2e reports + gallery 3, screens + shell (18 baselines regenerated); review 1 important fixed (the day-before ask counted as early), 1 nit noted.
 ## Standing decisions (still in force)
 Full wording and the history in [decisions.md](decisions.md).
 - **Session standard (user, P1):** the M2 workflow plus playbook §3: owner value first, a scorecard gate per phase, a product walkthrough at every close (375 px, light and dark, screenshots in the PR), one top-up per session and a three-line retro carried into the next prompt, skills by kind of session (playbook §4).
@@ -33,6 +31,7 @@ Full wording and the history in [decisions.md](decisions.md).
 - **Email provider:** Resend for the pilot (D4, S19); Mailpit over SMTP in development and CI.
 
 ## Recent decisions
+- **S87.2 (user, 2026-12-02):** "Start with your rec and complete successfully" (D-1 the review email behind "See the email"; D-2 an inline *Why?* on the open week; D-3 over 3:00 means cut more, never raise the ceiling; D-4 one session). Full wording in [decisions.md](decisions.md).
 - **S87 (user, 2026-12-01):** "Yeah, start with your recommendation and complete the session successfully" (D-1 replay then pass^3; D-2 ≤ 3:00 morning; D-3 scored like earlier gates; D-4 one session); at 4:11, "Split: S87.2 trims". Full wording in [decisions.md](decisions.md).
 - **S73 (user, 2026-12-01):** "Start with your recommendations and complete the session successfully" (D-1 one session; D-2 30 days first, change from 5 cases; D-3 visits that ended and went ahead; D-4 owners and managers). Full wording in [decisions.md](decisions.md) and [ADR-0078](../adr/0078-reports.md).
 - **S85 (user, 2026-11-30):** "Start with your recommendation and complete the session successfully" (D-1 quiet under 50%, days 2–14; D-2 no forecast under 4 weeks: under 30%, days 2–7; D-3 up to 6 a day inside the 20; D-4 at most 3 cards; D-5 out of the open-week card; D-6 one session). Full wording in [decisions.md](decisions.md) and [ADR-0077](../adr/0077-quiet-week-plan.md).
@@ -59,7 +58,6 @@ Full wording and the history in [decisions.md](decisions.md).
 - **S68 (stored prompt, 2026-11-25):** pre-approved recommendations (D-1 one session; D-2 the fee from the stored terms; D-3 a kept deposit counts; D-4 owners only, ask-only; D-5 Undo a day; D-6 the card in the no-show's transaction). Full wording in [decisions.md](decisions.md).
 - **S67.2 (user, 2026-11-25):** "go ahead, start with your recommendations" (D-1 one session; D-2 the notice is the refund window; D-3 nothing/amount/percent, fees only with payments, "may be charged"; D-4 the old text stays as the owner's note; D-5 the words in contracts). Full wording in [decisions.md](decisions.md).
 - **S67 (user, 2026-11-24):** "go with the recommended options" (D-1 split → S67.2 the policy builder, [PCR-015](changes/PCR-015.md); D-2 one setting per business; D-3 fixed definitions: a visit that has ended, a no-show in 12 months). Full wording in [decisions.md](decisions.md).
-- **S66.2 (user, 2026-11-24):** "go ahead with your recommendations" (D-1 one session; D-2 `@stripe/stripe-js` only; D-3 a percent shows its dollars; D-4 CI normally, the repo is public); the weekly scheduled CI run explained (minutes used up, no runner). Full wording in [decisions.md](decisions.md).
 - **S66 (user, 2026-11-22):** "Go ahead with your recommendations and complete the session" (D-1 split → S66.2; D-2 destination charges; D-3 a rule per service; D-4 the window, 24 h; D-5 authorize then book; D-6 sandbox); "continue with your recommendation" (the refund window stored, [PCR-014](changes/PCR-014.md)). Full wording in [decisions.md](decisions.md).
 - **S65.2 (user, 2026-11-22):** managers read Payments without buttons (recommendation); CI minutes fine, PR opened normally. Full wording in [decisions.md](decisions.md).
 - **S65 (user, 2026-11-20):** recommendations on all four (split, owner only, no SDK), "don't compromise"; Express by `controller`, a fresh read wins, reconnect after a mode change. Actions minutes ran out: the user made the repo public for the one CI run, private again after, no paid minutes. Full wording in [decisions.md](decisions.md).
@@ -133,13 +131,12 @@ Raised by Claude at the brief of the session named.
 (Done: "Require branches to be up to date before merging" is on for `main`, user, 2026-10-20.)
 
 ## Planned sessions (next first)
-S1–S56b, S59, S59.2, S59.2.2, S59.2.3, S59.3, S59.3.2, S59.4, S59.4.2, S59.5, S61, S61.2, S62, S62.2, S63, S63.2, S64, S65, S65.2, S66, S66.2, S67, S67.2, S68, S69, S70, S70.2, S71, S71.2, S72, S72.2, S77, S78, S78.2, S78.3, S79, S80, S81a, S81a.2, S81b, S82a, S82b, S83, S84, S85, S73, S87 (part 1), M1–M2, P1 and P2 are done (Phases 0–12, 14, 15 (in sandbox) and 16 (Google in testing mode): the re-plan, the new look on every screen, the first 10 minutes, switching and privacy, the employee; Phase 9–12 gates met; P2 planned Phase 18). Each row's tasks, skills and gates are in the [V1 playbook](v1-playbook.md) §5; the brief reads them from there.
+S1–S56b, S59, S59.2, S59.2.2, S59.2.3, S59.3, S59.3.2, S59.4, S59.4.2, S59.5, S61, S61.2, S62, S62.2, S63, S63.2, S64, S65, S65.2, S66, S66.2, S67, S67.2, S68, S69, S70, S70.2, S71, S71.2, S72, S72.2, S77, S78, S78.2, S78.3, S79, S80, S81a, S81a.2, S81b, S82a, S82b, S83, S84, S85, S73, S87, S87.2 (part 1), M1–M2, P1 and P2 are done (Phases 0–12, 14, 15 (in sandbox) and 16 (Google in testing mode): the re-plan, the new look on every screen, the first 10 minutes, switching and privacy, the employee; Phase 9–12 gates met; P2 planned Phase 18). Each row's tasks, skills and gates are in the [V1 playbook](v1-playbook.md) §5; the brief reads them from there.
 
 **The domain rule ([PCR-017](changes/PCR-017.md)):** the day the domain is bought, S58a, S57, S58b and S60 go next, after the session in progress, and the pilot runs alongside the rest of Phase 18.
 
 | # | Session target | Phase | Done when |
 |---|---|---|---|
-| S87.2 | Phase 18 gate, C5: cut the wordiest cards' words, re-time the morning, close Phase 18 | 18 | Morning ≤ 3:00; C5 at 9 |
 | S58a | Operate, local: backups + restore drill, rate limits, load test, Sentry/OTel wired | 13 | Restore drill passes locally |
 | S57 | Deploy (once the domain is bought): VPS, TLS, Resend + SPF/DKIM/DMARC, inbound mail on, runbook | 13 | Mail-tester ≥ 9/10; HTTPS live |
 | S58b | Operate on the VPS: restore drill, alerts, load test, uptime check | 13 | Restore drill passes; SLOs met |
