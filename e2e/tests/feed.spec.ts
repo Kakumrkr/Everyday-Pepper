@@ -59,13 +59,16 @@ test('Home shows a gap suggestion; Dismiss snoozes it and Pause hides the rest',
   // New hours ask for a run; the worker's next pass writes Jess's open days, which Home shows
   // as one card for the week (S52, AC-W4-3), each day a row under it.
   const week = suggestions.getByRole('article', {
-    name: /^Jess has .* open on \d+ of the next 7 days$/,
+    name: /^Jess has .* open in the next 7 days$/,
   });
   await expect(async () => {
     await page.goto('/');
     await expect(week).toBeVisible({ timeout: 2_000 });
   }).toPass({ timeout: 90_000, intervals: [2_000, 5_000] });
   await expect(suggestions.getByRole('article', { name: /^Jess has/ })).toHaveCount(1);
+  // One line; the days are under Why? (S87.2, AC-X-282).
+  await expect(week.getByRole('listitem')).toHaveCount(0);
+  await (await hydrated(week.getByRole('button', { name: 'Why?' }))).click();
   const days = week.getByRole('listitem');
   expect(await days.count()).toBeGreaterThan(1);
   await expect(page.getByRole('region', { name: 'Needs your OK' })).toContainText(

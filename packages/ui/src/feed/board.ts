@@ -110,7 +110,8 @@ export function groupLine(card: Extract<BoardCard, { type: 'group' }>): {
       0,
     );
     return {
-      title: `${staff} has ${roughDuration(minutes)} open on ${String(card.items.length)} of the next ${String(FEED_HORIZON_DAYS)} days`,
+      // One line (S87.2, AC-X-282): the days are listed under *Why?*.
+      title: `${staff} has ${roughDuration(minutes)} open in the next ${String(FEED_HORIZON_DAYS)} days`,
       why: 'Inside working hours, from now on. A day goes away when it’s booked or it ends.',
     };
   }
