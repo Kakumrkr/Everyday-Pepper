@@ -8,8 +8,8 @@ This file is kept short. The full history is in [session-log.md](session-log.md)
 
 ## In progress
 **S87.2 Phase 18 gate, C5: a shorter morning** (user, 2026-12-02: "Start with your rec and complete successfully": D-1 the review email behind "See the email"; D-2 an inline Why? toggle on the open week; D-3 over 3:00 means cut more, never raise the ceiling; D-4 one session). Plan: 1 ACs (AC-X-282/283) · 2 open week in one line · 3 quiet-day plan · 4 release · 5 review email collapsed · 6 re-time, ceiling 180 s · 7 baselines · 8 score C5, close Phase 18.
-- Done: 1.
-- Next: 2.
+- Done: 1 ACs; 2 open week; 3 quiet plan; 4 release; 5 review email; 6 re-timed 2:57 (second round of cuts: re-plan caption, client-text lines, quiet rows time only, review no rows), ceiling 180 s.
+- Next: 7 baselines (feed, gallery, screens specs), then 8 score C5.
 
 ## Last sessions
 - **S87 Phase 18 gate, part 1 (2026-12-01)** ([PR #134](https://github.com/Kakumrkr/Everyday-Pepper/pull/134); [scorecard §12](scorecard.md); AC-X-279…281). Full entry in [session-log.md](session-log.md).
