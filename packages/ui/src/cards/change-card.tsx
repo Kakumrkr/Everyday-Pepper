@@ -189,7 +189,7 @@ export function ChangeCard(props: ChangeCardProps) {
       action !== 'payment.no_show_fee' &&
       action !== 'booking.release' ? (
         <p className="m-0 type-caption text-ink-2">
-          Your settings ask me to check with you first. {props.settingsLink}
+          Your settings ask me to check first. {props.settingsLink}
         </p>
       ) : null}
       {/* Money always asks the owner (S68): no setting to change. */}

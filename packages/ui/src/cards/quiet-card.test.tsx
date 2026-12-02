@@ -104,14 +104,14 @@ describe('QuietCard', () => {
     expect(screen.getByTestId('quiet-first').textContent).toBe(
       'Asks Maya first: usually every 5 to 6 weeks, now 8.',
     );
-    expect(screen.getByText(/Nothing goes until you tap/)).toBeTruthy();
+    expect(screen.getByText(/^Each gets one open time by email\.$/)).toBeTruthy();
     // Each row's rhythm is under its Why?, not on the card (S87.2, AC-X-283).
     expect(screen.getAllByText(/usually every/)).toHaveLength(1);
     expect(screen.getAllByTestId('quiet-who').map((el) => el.textContent)).toEqual([
       'Maya · Haircut',
       'Sam · Haircut',
     ]);
-    expect(screen.getAllByText('Thu, Dec 10 · 2:00 pm with Jess')).toHaveLength(1);
+    expect(screen.getAllByText('2:00 pm with Jess')).toHaveLength(1);
     await userEvent.click(screen.getByRole('button', { name: 'Send all 2' }));
     expect(onSendAll).toHaveBeenCalledOnce();
     const [send] = screen.getAllByRole('button', { name: 'Send' });

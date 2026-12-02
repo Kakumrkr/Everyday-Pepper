@@ -217,10 +217,8 @@ export function feedLine(item: FeedItem, timeZone: string, now: number): FeedLin
         title: sent,
         why:
           nextVisitStartsAt === null
-            ? // S82b: the card already offers the reply; don't ask for one.
-              question
-              ? 'No visit booked.'
-              : 'No visit booked. Reply to answer by text.'
+            ? // S82b, S87.2: the card's Reply button already offers the reply.
+              'No visit booked.'
             : read
               ? `About their visit ${formatInstant(nextVisitStartsAt, timeZone)}${service}${withStaff}.`
               : `Likely about their next visit: ${formatInstant(nextVisitStartsAt, timeZone)}${service}${withStaff}.`,
@@ -251,9 +249,10 @@ export function clientTextOutcomeLine(
         ? `I let ${staff} know ${client} is running late.`
         : `I let ${staff} know ${client} is about ${String(outcome.minutesLate)} min late.`;
     case 'cancel_waiting':
-      return `I lined up the cancel. It waits in Needs your OK, and ${client} gets an email once you OK it.`;
+      // S87.2 (AC-X-283): what waits, and what the OK does, in one sentence.
+      return `The cancel waits for your OK; ${client} is emailed then.`;
     case 'move_waiting':
-      return `I lined up a move to ${formatInstant(outcome.to, timeZone)}. It waits in Needs your OK, and ${client} gets an email once you OK it.`;
+      return `A move to ${formatInstant(outcome.to, timeZone)} waits for your OK; ${client} is emailed then.`;
     case 'free_times':
       return item.names.staff === null
         ? `Free then: ${freeTimes(outcome.times, timeZone)}. Reply to offer one.`
@@ -262,7 +261,7 @@ export function clientTextOutcomeLine(
       return `${item.names.client ?? 'The client'} has more than one visit booked. Reply to ask which one.`;
     // A question (S82a, AC-X-252): the answer or the holding reply shows below this line.
     case 'answer':
-      return 'I drafted an answer from your shop’s facts. Send it, or edit it first.';
+      return 'I drafted this from your shop’s facts.';
     case 'holding':
       return 'None of your shop’s facts answers this, so I wrote no answer. Send “I’ll check with the team”, or reply yourself.';
   }

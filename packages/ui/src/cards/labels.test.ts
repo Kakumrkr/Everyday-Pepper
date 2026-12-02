@@ -107,7 +107,7 @@ describe('changeRows', () => {
       { label: 'Open time', before: null, after: 'Tue, Nov 3 · 9:00 am' },
       { label: 'With', before: null, after: 'Jess' },
     ]);
-    // A review request (S55.2): the visit's day; the summary names the rest (S87.2).
+    // A review request (S55.2): no rows; the summary and Why? say it all (S87.2).
     expect(
       changeRows('message.review_request', null, {
         email: 'review',
@@ -116,7 +116,7 @@ describe('changeRows', () => {
         staffName: 'Jess',
         date: '2026-11-04',
       }),
-    ).toEqual([{ label: 'Visit', before: null, after: 'Wed, Nov 4' }]);
+    ).toEqual([]);
     expect(factLine({ kind: 'review_visit', value: { date: '2026-11-04' } })).toBe(
       'They came in on Wed, Nov 4, and I haven’t asked them for a review in the last 90 days.',
     );

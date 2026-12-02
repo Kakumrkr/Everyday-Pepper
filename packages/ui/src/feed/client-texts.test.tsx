@@ -76,7 +76,7 @@ describe('feedLine for a client text', () => {
     });
     expect(feedLine(item({ count: 3, nextVisitStartsAt: null }), NY, NOW)).toEqual({
       title: 'Maria L. sent 3 texts, the last at 9:42\u00a0am',
-      why: 'No visit booked. Reply to answer by text.',
+      why: 'No visit booked.',
     });
   });
 
@@ -117,10 +117,10 @@ describe('what Pepper did with a text (S81a.2, AC-X-247)', () => {
       'I let Jess know Maria L. is running late.',
     );
     expect(line({ kind: 'cancel_waiting' })).toBe(
-      'I lined up the cancel. It waits in Needs your OK, and Maria L. gets an email once you OK it.',
+      'The cancel waits for your OK; Maria L. is emailed then.',
     );
     expect(line({ kind: 'move_waiting', to: '2026-11-05T20:00:00.000Z' as never })).toBe(
-      'I lined up a move to Thu, Nov 5, 3:00\u00a0pm. It waits in Needs your OK, and Maria L. gets an email once you OK it.',
+      'A move to Thu, Nov 5, 3:00\u00a0pm waits for your OK; Maria L. is emailed then.',
     );
     expect(line({ kind: 'which_visit' })).toBe(
       'Maria L. has more than one visit booked. Reply to ask which one.',
@@ -314,7 +314,7 @@ describe('an answer from the shop’s facts (S82a, AC-X-252)', () => {
     const user = userEvent.setup();
     const { props, container } = renderCards({ items: [item({ outcome: ANSWER })] });
     expect(screen.getByTestId('client-text-outcome').textContent).toBe(
-      'I drafted an answer from your shop’s facts. Send it, or edit it first.',
+      'I drafted this from your shop’s facts.',
     );
     expect(screen.getByTestId('client-text-answer').textContent).toContain(
       'Yes, kids are welcome. A kids cut is $20.',

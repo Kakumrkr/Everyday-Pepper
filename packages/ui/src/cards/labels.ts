@@ -374,10 +374,8 @@ export function changeRows(
       add('Offered to', null, text(after, 'offeredTo'));
       return rows;
     case 'message.review_request': {
-      // A review request (S55.2): the day of the visit it follows. The summary names the
-      // client, the service and who did it, so the rows don't repeat them (S87.2, AC-X-283).
-      const visitDay = text(after, 'date');
-      add('Visit', null, visitDay === null ? null : formatDate(visitDay));
+      // A review request (S55.2): the summary names the client, the service and who did it,
+      // and *Why?* the day they came in, so it has no rows (S87.2, AC-X-283).
       return rows;
     }
     case 'message.client':

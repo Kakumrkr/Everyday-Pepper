@@ -2,7 +2,7 @@ import type { ChangeSide } from '@pepper/contracts';
 import { useId, type ReactNode } from 'react';
 import { Button } from '../kit/button.js';
 import { StatusPill, type ChangeCardProps, type ChangeStatus } from './change-card.js';
-import { formatDate, formatTime, undoLine, usualRange } from './labels.js';
+import { formatTime, undoLine, usualRange } from './labels.js';
 
 // The quiet-week card (S85, ADR-0077; AC-X-267, AC-X-268): a quiet day ahead as one raised card,
 // a row per due regular with the time it offers them and its own Send, Not this and Undo, and
@@ -94,7 +94,8 @@ export function QuietRow(props: ChangeCardProps) {
   const staff = text(after, 'staffName');
   const date = text(after, 'date');
   const time = text(after, 'time');
-  const when = date === null || time === null ? null : `${formatDate(date)} · ${formatTime(time)}`;
+  // The card's title names the day, so a row says only the time (S87.2, AC-X-283).
+  const when = date === null || time === null ? null : formatTime(time);
   const offer = [when, staff === null ? null : `with ${staff}`].filter(Boolean).join(' ');
   const decide = status === 'proposed' && props.canDecide;
   const undoText =
@@ -190,8 +191,7 @@ export function QuietCard({
           {lines.first}
         </p>
         <p className="m-0 type-body text-ink-2">
-          {regulars === 1 ? 'They get' : 'Each gets'} one open time by email. Nothing goes until you
-          tap.
+          {regulars === 1 ? 'They get' : 'Each gets'} one open time by email.
         </p>
       </div>
       {pending > 1 && onSendAll !== undefined ? (
